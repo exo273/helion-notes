@@ -57,3 +57,64 @@ fn codex() -> Option<PathBuf> {
         path.is_file().then_some(path)
     })
 }
+fn command(provider: Provider, space: Option<usize>) -> Result<gio::Subprocess, String> {
+    let launcher =
+        gio::SubprocessLauncher::new(Flags::STDIN_PIPE | Flags::STDOUT_PIPE | Flags::STDERR_PIPE);
+    let dir = glib::user_cache_dir().join("niva-docs/chat");
+    std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
+    launcher.set_cwd(dir);
+    if provider == Provider::Kiro {
+        let exe = glib::find_program_in_path("kirocrew")
+            .unwrap_or_else(|| glib::home_dir().join(".local/bin/kirocrew"));
+        if !exe.is_file() {
+            return Err("No se encontró Kiro Crew.".into());
+        }
+        return launcher
+            .spawn(&[
+                exe.as_os_str(),
+                "chat".as_ref(),
+                "-m".as_ref(),
+                "-".as_ref(),
+            ])
+            .map_err(|e| e.to_string());
+    }
+    let bin = codex().ok_or("Instala Codex CLI para usar el chat integrado.")?;
+    let mut args = vec![bin.to_string_lossy().to_string()];
+    args.extend(
+        [
+            "exec",
+            "--ephemeral",
+            "--ignore-user-config",
+            "--skip-git-repo-check",
+            "--sandbox",
+            "read-only",
+            "--disable",
+            "shell_tool",
+            "--disable",
+            "unified_exec",
+            "--no-subagents",
+            "--web-search",
+            "disabled",
+        ]
+        .map(String::from),
+    );
+    if let Some(id) = space {
+        let path = std::env::current_exe().map_err(|e| e.to_string())?;
+        args.extend([
+            "-c".into(),
+            format!(
+                "mcp_servers.niva.env={{XDG_DATA_HOME={},NIVA_EJEMPLOS=\"{}\"}}",
+                serde_json::json!(glib::user_data_dir()),
+                u8::from(examples())
+            ),
+            "-c".into(),
+            format!("mcp_servers.niva.command={}", serde_json::json!(path)),
+            "-c".into(),
+            format!("mcp_servers.niva.args=[\"--mcp\",\"{id}\"]"),
+        ]);
+    }
+    args.push("-".into());
+    launcher
+        .spawn(&args.iter().map(|s| s.as_ref()).collect::<Vec<_>>())
+        .map_err(|e| e.to_string())
+}
