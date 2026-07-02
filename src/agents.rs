@@ -118,3 +118,8 @@ fn command(provider: Provider, space: Option<usize>) -> Result<gio::Subprocess, 
         .spawn(&args.iter().map(|s| s.as_ref()).collect::<Vec<_>>())
         .map_err(|e| e.to_string())
 }
+fn append(view: &TextView, who: &str, msg: &str) {
+    let b = view.buffer();
+    b.insert(&mut b.end_iter(), &format!("{who}\n{msg}\n\n"));
+    view.scroll_to_iter(&mut b.end_iter(), 0., false, 0., 1.);
+}
