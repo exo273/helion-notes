@@ -123,3 +123,9 @@ fn append(view: &TextView, who: &str, msg: &str) {
     b.insert(&mut b.end_iter(), &format!("{who}\n{msg}\n\n"));
     view.scroll_to_iter(&mut b.end_iter(), 0., false, 0., 1.);
 }
+fn note(text: &str) -> Label {
+    let l = label(text, "subdued");
+    l.set_wrap(true);
+    l.set_max_width_chars(66);
+    l
+}
