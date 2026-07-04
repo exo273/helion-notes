@@ -127,4 +127,145 @@ impl Ui {
         }
         h.future.clear();
     }
+    pub fn travel(self: &Rc<Self>, redo: bool) {
+        let mut h = self.history.borrow_mut();
+        let now = self.snapshot();
+        let from = if redo { &mut h.future } else { &mut h.past };
+        while from.last().is_some_and(|x| x.0 == now.0) {
+            from.pop();
+        }
+        let Some((p, offset)) = from.pop() else {
+            return;
+        };
+        if redo {
+            h.past.push(now)
+        } else {
+            h.future.push(now)
+        }
+        h.last = 0;
+        drop(h);
+        self.loading.set(true);
+        self.restore_body(&p);
+        let b = self.view.buffer();
+        b.place_cursor(&b.iter_at_offset(offset.min(b.char_count())));
+        self.loading.set(false);
+        self.dirty.set(true);
+        self.view.grab_focus();
+    }
+    pub fn restore_body(self: &Rc<Self>, p: &Page) {
+        self.live.borrow_mut().clear();
+        let b = self.view.buffer();
+        b.set_text(&p.text);
+        for (at, data) in &p.blocks {
+            if *at < 0 || *at >= b.char_count() {
+                continue;
+            }
+            let mut a = b.iter_at_offset(*at);
+            if a.char() != '\u{fffc}' || a.child_anchor().is_some() {
+                continue;
+            }
+            let mut z = a;
+            z.forward_char();
+            b.delete(&mut a, &mut z);
+            self.mount(&mut a, data.clone());
+        }
+        editor::styles(&b, p);
+    }
+    fn mount(self: &Rc<Self>, at: &mut gtk::TextIter, block: Block) {
+        let b = self.view.buffer();
+        let anchor = b.create_child_anchor(at);
+        let data = Rc::new(RefCell::new(block));
+        let outer = Row::new(Vertical, 6);
+        outer.add_css_class("embedded");
+        let header = Row::new(Horizontal, 4);
+        outer.append(&header);
+        let body = Row::new(Vertical, 0);
+        outer.append(&body);
+        let initial = data.borrow().clone();
+        let text = label(
+            match &initial {
+                Block::Collection(_) => "Colección",
+                Block::Link(..) => "Subpágina",
+                Block::Table(_) => "Tabla",
+                Block::Code(..) => "Código",
+                Block::Media(m) => &m.kind,
+                Block::Diagram(_) => "Diagrama",
+            },
+            "heading",
+        );
+        header.append(&text);
+        let tools = Row::new(Horizontal, 3);
+        tools.set_hexpand(true);
+        header.append(&tools);
+        for (name, hint, down) in [
+            ("go-up-symbolic", "Subir bloque", false),
+            ("go-down-symbolic", "Bajar bloque", true),
+        ] {
+            let btn = icon(name, hint);
+            header.append(&btn);
+            let a = anchor.clone();
+            bind(&btn, self, move |u| {
+                if !a.is_deleted() {
+                    let line = u.view.buffer().iter_at_child_anchor(&a).line();
+                    u.shift_line(line, down)
+                }
+            });
+        }
+        let copy = icon("edit-copy-symbolic", "Copiar contenido");
+        header.append(&copy);
+        let del = icon(
+            "edit-delete-symbolic",
+            "Eliminar bloque · Ctrl+Z para recuperar",
+        );
+        header.append(&del);
+        let d = data.clone();
+        bind(&copy, self, move |u| {
+            u.view.clipboard().set_text(&d.borrow().plain())
+        });
+        let mark = anchor.clone();
+        bind(&del, self, move |u| {
+            if mark.is_deleted() {
+                return;
+            }
+            u.checkpoint(true);
+            let b = u.view.buffer();
+            let mut a = b.iter_at_child_anchor(&mark);
+            let mut z = a;
+            z.forward_char();
+            if z.ends_line() {
+                z.forward_char();
+            }
+            b.delete(&mut a, &mut z);
+            u.view.grab_focus();
+        });
+        match &initial {
+            Block::Collection(c) => collection::build(self, &tools, &body, &data, c.mode),
+            Block::Link(i, old) => {
+                let l = self.lib.borrow();
+                if let Some(p) = l.pages.get(*i).filter(|p| !p.trash && p.space == l.active) {
+                    let btn = self.child_button(*i, p);
+                    body.append(&btn);
+                    *data.borrow_mut() = Block::Link(*i, p.name().into());
+                    text.set_text(if p.card { "Tarjeta" } else { "Página" });
+                    copy.set_visible(false);
+                } else {
+                    body.append(&label(&format!("{old} · Página no disponible"), "subdued"))
+                }
+                del.set_tooltip_text(Some(
+                    "Quitar el enlace. Se conserva la página en el índice.",
+                ));
+            }
+            Block::Table(_) => table::build(self, &tools, &body, &data),
+            Block::Diagram(_) => diagram::build(self, &tools, &body, &data),
+            Block::Media(m) => studio::build(self, &tools, &body, &data, m),
+            Block::Code(k, s) => code::build(self, &tools, &body, &data, k, s),
+        }
+        outer.set_width_request((self.view.width() - 12).max(300));
+        self.view.add_child_at_anchor(&outer, &anchor);
+        self.live.borrow_mut().push(Live {
+            anchor,
+            data,
+            container: outer,
+        });
+    }
 }
