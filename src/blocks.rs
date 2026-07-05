@@ -268,4 +268,118 @@ impl Ui {
             container: outer,
         });
     }
+    pub fn insert_block(self: &Rc<Self>, block: Block) {
+        self.checkpoint(true);
+        let b = self.view.buffer();
+        let mut a = b.iter_at_offset(b.cursor_position());
+        if !a.starts_line() {
+            b.insert(&mut a, "\n")
+        }
+        self.mount(&mut a, block);
+        b.insert(&mut a, "\n");
+        b.place_cursor(&a);
+        self.dirty.set(true);
+        self.view.grab_focus();
+    }
+}
+pub fn wire(u: &Rc<Ui>) {
+    let weak = Rc::downgrade(u);
+    u.view.buffer().connect_begin_user_action(move |_| {
+        if let Some(u) = weak.upgrade() {
+            u.checkpoint(false)
+        }
+    });
+    let weak = Rc::downgrade(u);
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    keys.connect_key_pressed(move |_, k, _, m| {
+        if let Some(u) = weak.upgrade()
+            && u.view.has_focus()
+            && m.contains(gdk::ModifierType::CONTROL_MASK)
+            && matches!(k, gdk::Key::z | gdk::Key::Z | gdk::Key::y)
+        {
+            u.travel(k == gdk::Key::y || m.contains(gdk::ModifierType::SHIFT_MASK));
+            return glib::Propagation::Stop;
+        }
+        glib::Propagation::Proceed
+    });
+    u.view.add_controller(keys);
+}
+pub fn resize(u: &Ui) {
+    let w = (u.view.width() - 12).max(300);
+    u.live.borrow_mut().retain(|x| {
+        if x.anchor.is_deleted() {
+            return false;
+        }
+        if x.container.width_request() != w {
+            x.container.set_width_request(w)
+        }
+        true
+    });
+}
+pub fn demo(u: &Rc<Ui>) {
+    let mut p = Page {
+        title: "Plan de lanzamiento".into(),
+        folder: "Proyectos".into(),
+        text: "☑  Revisar los bocetos\n☐  Validar la navegación con el equipo\n\n".into(),
+        ..Default::default()
+    };
+    let rows = table::parse("Etapa\tResponsable\tEstado\nDiseño\tClara\tListo\nDesarrollo\tMario\tEn curso\nPruebas\tJulia\tPendiente").unwrap();
+    p.styles.push(("bold".into(), 3, 22));
+    {
+        let mut l = u.lib.borrow_mut();
+        let i = l.current;
+        l.pages[i] = p
+    }
+    u.load();
+    let b = u.view.buffer();
+    b.place_cursor(&b.end_iter());
+    u.insert_block(Block::Table(rows));
+    u.insert_block(Block::Diagram(
+        "LR\nDiseño -> Desarrollo -> Pruebas -> Lanzamiento".into(),
+    ));
+    assert!(u.save());
+    let first = u.current();
+    assert_eq!(first.blocks.len(), 2);
+    u.travel(false);
+    assert_eq!(u.live.borrow().len(), 1);
+    u.travel(true);
+    assert_eq!(u.live.borrow().len(), 2);
+    assert!(u.save());
+    assert_eq!(u.current().blocks, first.blocks);
+    let loaded = Library::load(&u.file).unwrap();
+    assert_eq!(loaded.pages[loaded.current].blocks, first.blocks);
+    u.load();
+    fn first_entry(w: &gtk::Widget) -> Option<Entry> {
+        if let Some(e) = w.downcast_ref::<Entry>() {
+            return Some(e.clone());
+        }
+        let mut n = w.first_child();
+        while let Some(x) = n {
+            if let Some(e) = first_entry(&x) {
+                return Some(e);
+            }
+            n = x.next_sibling()
+        }
+        None
+    }
+    let outer = u.live.borrow()[0].container.clone();
+    let cell = first_entry(outer.upcast_ref()).unwrap();
+    cell.set_text("Cambio temporal");
+    assert!(u.save());
+    assert!(u.current().blocks[0].1.plain().contains("Cambio temporal"));
+    u.travel(false);
+    assert!(u.save());
+    assert_eq!(u.current().blocks, first.blocks);
+    let html = first.html();
+    assert!(
+        html.contains("<table>") && html.contains("image/svg+xml") && html.contains("Desarrollo")
+    );
+    let firstpos = first.blocks[0].0;
+    b.insert(&mut b.start_iter(), "ñ");
+    assert!(u.save());
+    assert_eq!(u.current().blocks[0].0, firstpos + 1);
+    b.delete(&mut b.start_iter(), &mut b.iter_at_offset(1));
+    assert!(u.save());
+    u.load();
 }
