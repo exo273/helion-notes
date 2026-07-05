@@ -383,3 +383,76 @@ pub fn demo(u: &Rc<Ui>) {
     assert!(u.save());
     u.load();
 }
+// Swap two complete paragraphs. All offsets in the document are character offsets.
+fn swap(p: &mut Page, lo: i32, mid: i32, end: i32) {
+    let mut chars: Vec<char> = p.text.chars().collect();
+    chars[lo as usize..end as usize].rotate_left((mid - lo) as usize);
+    chars[(lo + end - mid) as usize..end as usize].rotate_right(1);
+    p.text = chars.into_iter().collect();
+    let offset = |n: i32| {
+        if n < lo || n >= end {
+            n
+        } else if n < mid - 1 {
+            n + end - mid + 1
+        } else if n == mid - 1 {
+            lo + end - mid
+        } else {
+            n - mid + lo
+        }
+    };
+    for (i, _) in &mut p.blocks {
+        *i = offset(*i)
+    }
+    p.blocks.sort_by_key(|x| x.0);
+    let mut spans = Vec::new();
+    for (tag, a, z) in p.styles.drain(..) {
+        let mut start = a;
+        for cut in [lo, mid - 1, mid, end, z] {
+            let stop = cut.min(z);
+            if start < stop {
+                spans.push((tag.clone(), offset(start), offset(start) + stop - start));
+                start = stop
+            }
+        }
+    }
+    p.styles = spans;
+}
+impl Ui {
+    pub fn shift_line(self: &Rc<Self>, line: i32, down: bool) {
+        let b = self.view.buffer();
+        let first = if down { line } else { line - 1 };
+        if first < 0 || first + 1 >= b.line_count() {
+            return;
+        }
+        self.checkpoint(true);
+        let (mut p, _) = self.snapshot();
+        let start = b.iter_at_line(first).unwrap().offset();
+        let mut next = b.iter_at_line(first + 1).unwrap();
+        let mid = next.offset();
+        if !next.ends_line() {
+            next.forward_to_line_end();
+        }
+        swap(&mut p, start, mid, next.offset());
+        self.loading.set(true);
+        self.restore_body(&p);
+        b.place_cursor(&b.iter_at_line(first + i32::from(down)).unwrap());
+        self.loading.set(false);
+        self.dirty.set(true);
+        self.view.grab_focus();
+    }
+}
+#[test]
+fn move_paragraph() {
+    let mut p = Page {
+        text: "á🪻\n\u{fffc}\nfin".into(),
+        blocks: vec![(3, Block::table())],
+        styles: vec![("bold".into(), 0, 2)],
+        ..Default::default()
+    };
+    swap(&mut p, 0, 3, 4);
+    assert_eq!(p.text, "\u{fffc}\ná🪻\nfin");
+    assert_eq!(p.blocks[0].0, 0);
+    assert_eq!(p.styles[0].1, 2);
+    swap(&mut p, 0, 2, 4);
+    assert_eq!(p.text, "á🪻\n\u{fffc}\nfin");
+}
