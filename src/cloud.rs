@@ -130,3 +130,68 @@ fn plan(base: &str, local: &str, remote: &str, empty: bool) -> Plan {
         Plan::Conflict
     }
 }
+fn folder(s: &str) -> Res<gio::File> {
+    let s = s.trim();
+    if s.starts_with('/') {
+        return Ok(gio::File::for_path(s));
+    }
+    let addr = s
+        .strip_prefix("https://")
+        .or_else(|| s.strip_prefix("davs://"))
+        .ok_or("Usa la URL HTTPS de WebDAV o selecciona una carpeta.")?;
+    if addr.starts_with('/') || addr.is_empty() || addr.contains(['?', '#', '@']) {
+        return Err("Usa una URL WebDAV sin contraseña ni parámetros.".into());
+    }
+    Ok(gio::File::for_uri(&format!("davs://{addr}")))
+}
+async fn exchange(
+    file: &gio::File,
+    local: Vec<u8>,
+    base: &str,
+    empty: bool,
+    fork: bool,
+) -> Res<(Option<Vec<u8>>, String, String)> {
+    let a = hash(&local);
+    let (data, tag) = match file.load_contents_future().await {
+        Ok(v) => v,
+        Err(e) if e.matches(gio::IOErrorEnum::NotFound) => {
+            if fork || empty || !base.is_empty() {
+                return Err("No se encontró el archivo remoto. Comprueba la carpeta y el nombre del espacio.".into());
+            }
+            let f = file
+                .create_future(gio::FileCreateFlags::PRIVATE, glib::Priority::DEFAULT)
+                .await
+                .map_err(|e| e.to_string())?;
+            let (_, _, error) = f
+                .write_all_future(local, glib::Priority::DEFAULT)
+                .await
+                .map_err(|(_, e)| e.to_string())?;
+            f.close_future(glib::Priority::DEFAULT)
+                .await
+                .map_err(|e| e.to_string())?;
+            if let Some(e) = error {
+                return Err(e.to_string());
+            }
+            return Ok((None, a, "Espacio subido".into()));
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    let b = hash(&data);
+    let choice = if fork {
+        Plan::Pull
+    } else {
+        plan(base, &a, &b, empty)
+    };
+    match choice {
+        Plan::Same => Ok((None, a, "Todo al día".into())),
+        Plan::Push => {
+            let tag = tag.as_deref().ok_or("El servidor no permite comprobar cambios. No se sobrescribió el archivo.")?;
+            file.replace_contents_future(local, Some(tag), false, gio::FileCreateFlags::PRIVATE)
+                .await
+                .map_err(|(_, e)| e.to_string())?;
+            Ok((None, a, "Cambios subidos".into()))
+        }
+        Plan::Pull => Ok((Some(data.to_vec()), b, "Cambios descargados".into())),
+        Plan::Conflict => Err("Las dos versiones difieren. Usa «Descargar copia» para revisarlas en espacios separados.".into()),
+    }
+}
