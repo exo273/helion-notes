@@ -195,3 +195,168 @@ async fn exchange(
         Plan::Conflict => Err("Las dos versiones difieren. Usa «Descargar copia» para revisarlas en espacios separados.".into()),
     }
 }
+async fn sync(u: &Rc<Ui>, win: &gtk::Window, uri: &str, fork: bool) -> Res<String> {
+    if !u.save() {
+        return Err("No se pudo guardar la biblioteca.".into());
+    }
+    let dir = folder(uri)?;
+    let l = u.lib.borrow().clone();
+    let id = l.active;
+    let empty = !l.pages.iter().any(|p| p.space == id);
+    let local = snapshot(&l)?;
+    let name = format!(
+        "Niva-{}.json",
+        glib::Uri::escape_string(&l.spaces[id], None, true)
+    );
+    let file = dir.child(name);
+    let path = u.file.with_file_name(format!("nextcloud-{id}.json"));
+    let old = read(&path);
+    let base = if old.uri == uri { &old.base } else { "" };
+    if empty && !base.is_empty() && !fork {
+        return Err(
+            "El espacio local está vacío. Usa Descargar copia para recuperar las notas remotas."
+                .into(),
+        );
+    }
+    if dir.has_uri_scheme("davs") {
+        let op = gtk::MountOperation::new(Some(win));
+        if let Err(e) = dir
+            .mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&op))
+            .await
+        {
+            if !e.matches(gio::IOErrorEnum::AlreadyMounted) {
+                return Err(e.to_string());
+            }
+        }
+    }
+    let (data, base, msg) = exchange(&file, local, base, empty, fork).await?;
+    if let Some(data) = data {
+        let next = merge(&l, &data, fork)?;
+        if !win.is_visible()
+            || u.dirty.get()
+            || serde_json::to_vec(&*u.lib.borrow()).ok() != serde_json::to_vec(&l).ok()
+        {
+            return Err("La biblioteca cambió. Vuelve a sincronizar.".into());
+        }
+        l.save(
+            &u.file
+                .with_file_name(format!("antes-nextcloud-{}.json", glib::real_time())),
+        )
+        .map_err(|e| e.to_string())?;
+        next.save(&u.file).map_err(|e| e.to_string())?;
+        u.lib.replace(next);
+        u.mode.set(0);
+        u.query.set_text("");
+        u.spaces();
+        u.browse();
+    }
+    if !fork {
+        let conf = serde_json::to_vec(&Binding {
+            uri: uri.into(),
+            base,
+        })
+        .unwrap();
+        gio::File::for_path(path)
+            .replace_contents(
+                &conf,
+                None,
+                false,
+                gio::FileCreateFlags::PRIVATE,
+                gio::Cancellable::NONE,
+            )
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(msg)
+}
+fn read(path: &std::path::Path) -> Binding {
+    std::fs::read(path)
+        .ok()
+        .and_then(|s| serde_json::from_slice(&s).ok())
+        .unwrap_or_default()
+}
+pub fn dialog(u: &Rc<Ui>) {
+    let Some(parent) = u.space.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let win = gtk::Window::builder()
+        .title("Nextcloud")
+        .modal(true)
+        .transient_for(&parent)
+        .default_width(490)
+        .build();
+    let row = Row::new(Vertical, 12);
+    row.add_css_class("connections");
+    win.set_child(Some(&row));
+    let id = u.lib.borrow().active;
+    row.append(&label(&u.lib.borrow().spaces[id], "brand"));
+    let info = label(
+        "Sincronización manual de este espacio, incluida la papelera. Las portadas externas se quedan en el equipo. Usa una carpeta de Nextcloud o la dirección WebDAV de Archivos → Configuración.",
+        "subdued",
+    );
+    info.set_wrap(true);
+    info.set_max_width_chars(50);
+    row.append(&info);
+    let path = u.file.with_file_name(format!("nextcloud-{id}.json"));
+    let entry = Entry::builder()
+        .placeholder_text("https://…/remote.php/dav/files/usuario/")
+        .text(read(&path).uri)
+        .build();
+    row.append(&entry);
+    let choose = Button::with_label("Elegir carpeta sincronizada…");
+    row.append(&choose);
+    let w = win.downgrade();
+    let e = entry.clone();
+    choose.connect_clicked(move |_| {
+        if let Some(w) = w.upgrade() {
+            let e = e.clone();
+            gtk::FileDialog::new().select_folder(Some(&w), gio::Cancellable::NONE, move |r| {
+                if let Ok(f) = r {
+                    e.set_text(
+                        &f.path()
+                            .map(|p| p.to_string_lossy().into_owned())
+                            .unwrap_or_else(|| f.uri().into()),
+                    )
+                }
+            })
+        }
+    });
+    let state = label(
+        "La primera sincronización crea un archivo por espacio.",
+        "subdued",
+    );
+    state.set_wrap(true);
+    state.set_max_width_chars(50);
+    row.append(&state);
+    let line = Row::new(Horizontal, 8);
+    line.set_homogeneous(true);
+    row.append(&line);
+    for (name, fork) in [("Descargar copia", true), ("Sincronizar ahora", false)] {
+        let b = Button::with_label(name);
+        if !fork {
+            b.add_css_class("suggested-action")
+        }
+        line.append(&b);
+        let w = win.downgrade();
+        let state = state.clone();
+        let e = entry.clone();
+        bind(&b, u, move |u| {
+            let Some(w) = w.upgrade() else { return };
+            let u = u.clone();
+            let state = state.clone();
+            let uri = e.text().trim().to_owned();
+            w.set_sensitive(false);
+            w.set_deletable(false);
+            state.set_text("Sincronizando…");
+            glib::spawn_future_local(async move {
+                let res = sync(&u, &w, &uri, fork).await;
+                w.set_sensitive(true);
+                w.set_deletable(true);
+                match res {
+                    Ok(_) if fork => w.close(),
+                    Ok(s) | Err(s) => state.set_text(&s),
+                }
+            });
+        });
+    }
+    win.present();
+}
