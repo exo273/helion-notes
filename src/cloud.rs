@@ -360,3 +360,78 @@ pub fn dialog(u: &Rc<Ui>) {
     }
     win.present();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn sample() -> Library {
+        Library::parse(include_bytes!("../engines/samples.json")).unwrap()
+    }
+    #[test]
+    fn isolation() {
+        let mut l = sample();
+        l.pages[0].image = Some("/tmp/external.jpg".into());
+        l.spaces.push("Otro".into());
+        l.shared.push(0);
+        l.pages.push(Page {
+            space: 1,
+            title: "Privada".into(),
+            ..Default::default()
+        });
+        let data = snapshot(&l).unwrap();
+        let one = Library::parse(&data).unwrap();
+        assert_eq!(one.pages.len(), 4);
+        assert!(one.shared.is_empty());
+        assert!(one.pages[0].image.is_none());
+        let copy = merge(&l, &data, false).unwrap();
+        assert_eq!(copy.pages[0].title, "Privada");
+        assert_eq!(copy.pages[2].parent, Some(1));
+        assert!(copy.pages[1].image.is_some());
+        assert!(matches!(copy.pages[1].blocks[0].1, Block::Link(2, _)));
+        assert_eq!(data, snapshot(&copy).unwrap());
+        let fork = merge(&l, &data, true).unwrap();
+        assert_eq!(fork.pages.len(), 9);
+        assert!(!fork.shared.contains(&fork.active));
+        assert_eq!(fork.pages[6].parent, Some(5));
+        assert!(merge(&l, b"{}", false).is_err());
+    }
+    #[test]
+    fn versions() {
+        assert_eq!(plan("a", "a", "b", false), Plan::Pull);
+        assert_eq!(plan("a", "b", "a", false), Plan::Push);
+        assert_eq!(plan("a", "b", "c", false), Plan::Conflict);
+        assert_eq!(plan("", "a", "b", false), Plan::Conflict);
+        assert_eq!(plan("", "a", "b", true), Plan::Pull);
+        assert_eq!(plan("", "b", "b", false), Plan::Same);
+        assert!(folder("https://user:pass@example.org").is_err());
+        assert!(
+            folder("https://example.org/remote.php/dav/files/jane")
+                .unwrap()
+                .has_uri_scheme("davs")
+        );
+    }
+    #[test]
+    fn folder_roundtrip() {
+        let path = std::env::temp_dir().join(format!("niva-{}.json", glib::uuid_string_random()));
+        let file = gio::File::for_path(&path);
+        glib::MainContext::new().block_on(async {
+            let mut l = sample();
+            let original = snapshot(&l).unwrap();
+            let (_, base, _) = exchange(&file, original.clone(), "", false, false)
+                .await
+                .unwrap();
+            l.pages[0].title = "Nuevo".into();
+            let data = snapshot(&l).unwrap();
+            let (_, next, _) = exchange(&file, data.clone(), &base, false, false)
+                .await
+                .unwrap();
+            let (remote, _, _) = exchange(&file, original, &base, false, false)
+                .await
+                .unwrap();
+            assert_eq!(remote.unwrap(), data);
+            assert!(exchange(&file, vec![0], &base, false, false).await.is_err());
+            assert_eq!(hash(&std::fs::read(&path).unwrap()), next);
+        });
+        std::fs::remove_file(path).unwrap()
+    }
+}
