@@ -205,3 +205,29 @@ impl Board {
         pane.set_min_content_height(grid.measure(Vertical, -1).1.clamp(46, 420));
     }
 }
+pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, mode: usize) {
+    let board = Rc::new(Board {
+        data: d.clone(),
+        body: body.clone(),
+        token: format!("niva-{}-", glib::monotonic_time()),
+    });
+    let dd = gtk::DropDown::from_strings(&["Tabla", "Galería", "Kanban"]);
+    dd.set_selected(mode.min(2) as u32);
+    let b = board.clone();
+    let weak = Rc::downgrade(u);
+    dd.connect_selected_notify(move |dd| {
+        if let Some(u) = weak.upgrade() {
+            b.change(&u, true, |c| c.mode = (dd.selected() as usize).min(2));
+            b.redraw(&u)
+        }
+    });
+    tools.append(&dd);
+    let add = Button::with_label("+ Ficha");
+    tools.append(&add);
+    let b = board.clone();
+    bind(&add, u, move |u| {
+        b.change(u, true, |c| c.records.push(Record::default()));
+        b.redraw(u);
+    });
+    board.redraw(u)
+}
