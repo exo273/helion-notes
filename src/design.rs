@@ -72,4 +72,39 @@ impl Design {
         }
         self.page.load_from_string(&css)
     }
+    pub fn cards(&self, l: &Library, ids: &[usize]) {
+        let mut s = String::new();
+        for &i in ids {
+            let [bg, edge, ink, _] = colors(&l.pages[i]);
+            s += &format!(
+                "button#child{i}{{background:{bg};border:1px solid {edge};color:{ink};}} button#child{i}:hover{{border-color:@accent_color;box-shadow:0 2px 6px rgba(0,0,0,.16);}}"
+            );
+        }
+        self.links.load_from_string(&s);
+    }
+    fn saved(&self, u: &Rc<Ui>) {
+        while let Some(w) = self.custom.first_child() {
+            self.custom.remove(&w)
+        }
+        for (i, (name, colors)) in u.lib.borrow().palettes.iter().enumerate() {
+            let row = Row::new(Horizontal, 4);
+            let b = item("applications-graphics-symbolic", name);
+            let del = icon("edit-delete-symbolic", "Quitar estilo guardado");
+            let values = colors.clone();
+            bind(&b, u, move |u| {
+                u.change(|p| p.colors = values.clone().map(Some));
+                u.sync()
+            });
+            bind(&del, u, move |u| {
+                if u.save() {
+                    u.lib.borrow_mut().palettes.remove(i);
+                    u.persist();
+                    u.design.saved(u)
+                }
+            });
+            row.append(&b);
+            row.append(&del);
+            self.custom.append(&row);
+        }
+    }
 }
