@@ -107,4 +107,114 @@ impl Design {
             self.custom.append(&row);
         }
     }
+    pub fn controls(&self, u: &Rc<Ui>, parent: &Row) {
+        parent.append(&label("Temas de página", "section"));
+        let grid = gtk::Grid::builder()
+            .column_homogeneous(true)
+            .column_spacing(8)
+            .row_spacing(8)
+            .build();
+        for (i, name) in NAMES.iter().enumerate() {
+            let b = Button::builder()
+                .label(*name)
+                .hexpand(true)
+                .css_classes(["preset"])
+                .build();
+            b.set_widget_name(&format!("preset{i}"));
+            bind(&b, u, move |u| {
+                u.change(|p| {
+                    p.theme = i;
+                    p.colors = Default::default()
+                });
+                u.sync()
+            });
+            grid.attach(&b, (i % 2) as i32, (i / 2) as i32, 1, 1);
+        }
+        parent.append(&grid);
+        parent.append(&label("Colores personalizados", "section"));
+        for (i, name) in ["Papel", "Borde", "Texto", "Fondo exterior"]
+            .into_iter()
+            .enumerate()
+        {
+            let row = Row::new(Horizontal, 6);
+            let l = Label::new(Some(name));
+            l.set_hexpand(true);
+            l.set_xalign(0.);
+            row.append(&l);
+            let b = Button::builder()
+                .tooltip_text(name)
+                .css_classes(["paint"])
+                .build();
+            b.set_widget_name(&format!("sw{i}"));
+            let reset = icon("edit-undo-symbolic", "Restaurar color del tema");
+            bind(&reset, u, move |u| {
+                u.change(|p| p.colors[i] = None);
+                u.sync()
+            });
+            bind(&b, u, move |u| {
+                let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
+                    return;
+                };
+                let color = gdk::RGBA::parse(&colors(&u.current())[i]).unwrap();
+                let chooser = gtk::ColorDialog::builder()
+                    .title(name)
+                    .with_alpha(false)
+                    .modal(true)
+                    .build();
+                let weak = Rc::downgrade(u);
+                let index = u.lib.borrow().current;
+                chooser.choose_rgba(
+                    Some(&win),
+                    Some(&color),
+                    gio::Cancellable::NONE,
+                    move |answer| {
+                        if let (Some(u), Ok(c)) = (weak.upgrade(), answer) {
+                            if u.lib.borrow().current != index {
+                                return;
+                            }
+                            u.change(|p| p.colors[i] = Some(c.to_string()));
+                            u.sync()
+                        }
+                    },
+                );
+            });
+            row.append(&b);
+            row.append(&reset);
+            parent.append(&row);
+        }
+        let line = Row::new(Horizontal, 6);
+        let name = Entry::builder()
+            .placeholder_text("Nombre del tema")
+            .max_length(32)
+            .hexpand(true)
+            .build();
+        let save = icon("document-save-symbolic", "Guardar estos colores");
+        line.append(&name);
+        line.append(&save);
+        parent.append(&line);
+        bind(&save, u, move |u| {
+            let n = name.text().trim().to_string();
+            if n.is_empty() {
+                name.grab_focus();
+                return;
+            }
+            if !u.save() {
+                return;
+            }
+            let values = colors(&u.current());
+            {
+                let mut l = u.lib.borrow_mut();
+                if let Some(p) = l.palettes.iter_mut().find(|p| p.0 == n) {
+                    p.1 = values
+                } else {
+                    l.palettes.push((n, values))
+                }
+            }
+            u.persist();
+            name.set_text("");
+            u.design.saved(u);
+        });
+        parent.append(&self.custom);
+        self.saved(u);
+    }
 }
