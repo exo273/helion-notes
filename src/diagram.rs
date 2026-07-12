@@ -81,3 +81,65 @@ edge [color="#9486be",penwidth=1.8,arrowsize=0.75];
     }
     Ok(out + "}")
 }
+pub fn render(s: &str) -> Result<Vec<u8>, String> {
+    let src = graph(s)?;
+    let mut child = Command::new("/usr/bin/dot")
+        .arg("-Tsvg")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|_| "Se necesita Graphviz para dibujar")?;
+    let ok = child
+        .stdin
+        .take()
+        .unwrap()
+        .write_all(src.as_bytes())
+        .is_ok();
+    let result = child.wait_with_output().map_err(|_| "No se pudo dibujar")?;
+    if ok && result.status.success() {
+        Ok(result.stdout)
+    } else {
+        Err("Revisa las conexiones".into())
+    }
+}
+fn preview(r: &Row, s: &str, height: i32) -> bool {
+    while let Some(w) = r.first_child() {
+        r.remove(&w)
+    }
+    match render(s).and_then(|b| {
+        let stream = gtk::gio::MemoryInputStream::from_bytes(&glib::Bytes::from_owned(b));
+        gtk::gdk_pixbuf::Pixbuf::from_stream_at_scale(
+            &stream,
+            1600,
+            950,
+            true,
+            gtk::gio::Cancellable::NONE,
+        )
+        .map(|p| gdk::Texture::for_pixbuf(&p))
+        .map_err(|e| e.to_string())
+    }) {
+        Ok(tex) => {
+            let pic = gtk::Picture::for_paintable(&tex);
+            pic.set_content_fit(gtk::ContentFit::Contain);
+            let frame = gtk::Overlay::new();
+            frame.set_height_request(
+                height
+                    .min((tex.height() as f32 / tex.width() as f32 * 540.) as i32 + 20)
+                    .max(95),
+            );
+            frame.add_overlay(&pic);
+            r.append(&frame);
+            true
+        }
+        Err(error) => {
+            let msg = label(&error, "error");
+            msg.set_wrap(true);
+            r.append(&msg);
+            false
+        }
+    }
+}
+fn source(d: &Data) -> String {
+    d.borrow().plain()
+}
