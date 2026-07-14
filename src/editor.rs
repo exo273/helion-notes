@@ -87,3 +87,108 @@ fn ensure(b: &TextBuffer, key: &str) -> bool {
     }
     true
 }
+pub fn init(b: &TextBuffer) {
+    for t in [
+        TextTag::builder().name("h3").scale(1.1).weight(720).build(),
+        TextTag::builder().name("strong").weight(750).build(),
+        TextTag::builder().name("caption").scale(0.82).build(),
+        TextTag::builder()
+            .name("center")
+            .justification(gtk::Justification::Center)
+            .build(),
+        TextTag::builder()
+            .name("right")
+            .justification(gtk::Justification::Right)
+            .build(),
+        TextTag::builder().name("indent").left_margin(32).build(),
+        TextTag::builder().name("bold").weight(750).build(),
+        TextTag::builder()
+            .name("italic")
+            .style(pango::Style::Italic)
+            .build(),
+        TextTag::builder()
+            .name("underline")
+            .underline(pango::Underline::Single)
+            .build(),
+        TextTag::builder()
+            .name("strike")
+            .strikethrough(true)
+            .build(),
+        TextTag::builder()
+            .name("h1")
+            .weight(800)
+            .scale(1.65)
+            .pixels_above_lines(9)
+            .build(),
+        TextTag::builder()
+            .name("h2")
+            .weight(700)
+            .scale(1.27)
+            .pixels_above_lines(6)
+            .build(),
+        TextTag::builder()
+            .name("quote")
+            .left_margin(16)
+            .style(pango::Style::Italic)
+            .foreground("#9886d9")
+            .build(),
+        TextTag::builder()
+            .name("code")
+            .family("monospace")
+            .scale(0.95)
+            .build(),
+    ] {
+        b.tag_table().add(&t);
+    }
+    for (key, c) in COLORS {
+        b.tag_table()
+            .add(&TextTag::builder().name(key).foreground(c).build());
+    }
+}
+pub fn capture(b: &TextBuffer, p: &mut Page) {
+    let (start, end) = b.bounds();
+    p.text = b.slice(&start, &end, true).into();
+    p.styles.clear();
+    b.tag_table().foreach(|tag| {
+        let Some(name) = tag.name() else { return };
+        let mut it = start;
+        while it.offset() < end.offset() {
+            let from = it.offset();
+            let enabled = it.has_tag(tag);
+            if !it.forward_to_tag_toggle(Some(tag)) {
+                it = end
+            }
+            if it.offset() == from {
+                break;
+            }
+            if enabled {
+                p.styles.push((name.to_string(), from, it.offset()));
+            }
+        }
+    });
+    p.styles.sort();
+}
+pub fn populate(b: &TextBuffer, p: &Page) {
+    b.set_text(&p.text);
+    styles(b, p);
+}
+pub fn styles(b: &TextBuffer, p: &Page) {
+    for (key, a, z) in &p.styles {
+        if *a >= 0 && a < z && *z <= b.char_count() && ensure(b, key) {
+            b.apply_tag_by_name(key, &b.iter_at_offset(*a), &b.iter_at_offset(*z));
+        }
+    }
+    b.place_cursor(&b.start_iter());
+}
+pub fn line(b: &TextBuffer) -> (TextIter, TextIter) {
+    let pos = b.iter_at_offset(b.cursor_position());
+    let (mut a, mut z) = b.selection_bounds().unwrap_or((pos, pos));
+    a.set_line_offset(0);
+    if z.starts_line() && z.offset() > a.offset() {
+        z.backward_char();
+    }
+    if !z.ends_line() {
+        z.forward_to_line_end();
+    }
+    (a, z)
+}
