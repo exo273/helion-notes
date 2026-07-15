@@ -192,3 +192,123 @@ pub fn line(b: &TextBuffer) -> (TextIter, TextIter) {
     }
     (a, z)
 }
+pub fn format(b: &TextBuffer, key: &str) {
+    let block = ["h1", "h2", "h3", "strong", "caption", "quote", "body"];
+
+    let (mut a, mut z) = line(b);
+    if matches!(key, "bullet" | "number" | "task" | "indent" | "outdent")
+        && crate::lists::format(b, key)
+    {
+        return;
+    }
+    if ["left", "center", "right", "indent", "outdent"].contains(&key) {
+        if key == "indent" || key == "outdent" {
+            b.remove_tag_by_name("indent", &a, &z);
+        } else {
+            for name in ["center", "right"] {
+                b.remove_tag_by_name(name, &a, &z)
+            }
+        }
+        if !matches!(key, "left" | "outdent") {
+            b.apply_tag_by_name(key, &a, &z)
+        }
+        return;
+    }
+    if !block.contains(&key) {
+        if let Some(sel) = b.selection_bounds() {
+            (a, z) = sel
+        } else {
+            let mut pos = b.iter_at_offset(b.cursor_position());
+            if pos.inside_word() || pos.ends_word() {
+                if !pos.starts_word() {
+                    pos.backward_word_start();
+                }
+                a = pos;
+                z = pos;
+                z.forward_word_end();
+            } else if paint(key).is_some() || matches!(key, "reset-mark" | "reset-ink") {
+                return;
+            }
+        }
+    }
+    let empty = a == z;
+    let color = paint(key);
+    if color.is_some() || matches!(key, "reset-ink" | "reset-mark") {
+        if empty {
+            return;
+        }
+        let bg = color.map(|x| x.0).unwrap_or(key == "reset-mark");
+        let mut remove = Vec::new();
+        b.tag_table().foreach(|t| {
+            if t.name()
+                .is_some_and(|n| paint(&n).is_some_and(|x| x.0 == bg))
+            {
+                remove.push(t.clone())
+            }
+        });
+        for t in remove {
+            b.remove_tag(&t, &a, &z)
+        }
+        if color.is_some() && ensure(b, key) {
+            b.apply_tag_by_name(key, &a, &z)
+        }
+        return;
+    }
+    if empty {
+        if key == "body" || key == "clear" {
+            return;
+        }
+        let at = a.offset();
+        b.insert(
+            &mut a,
+            match key {
+                "h1" => "Título",
+                "h2" => "Subtítulo",
+                "quote" => "Cita",
+                _ => "Texto",
+            },
+        );
+        z = a;
+        a = b.iter_at_offset(at);
+        b.select_range(&z, &a);
+    }
+    if key == "clear" {
+        b.remove_all_tags(&a, &z);
+        return;
+    }
+    if block.contains(&key) {
+        for t in block.into_iter().filter(|s| *s != "body") {
+            b.remove_tag_by_name(t, &a, &z);
+        }
+        if key == "body" {
+            return;
+        }
+    }
+    let on = b.tag_table().lookup(key).is_some_and(|tag| a.has_tag(&tag));
+    if on {
+        b.remove_tag_by_name(key, &a, &z);
+    } else {
+        b.apply_tag_by_name(key, &a, &z);
+    }
+}
+pub fn toggle(b: &TextBuffer, mut at: TextIter) {
+    let old = at.char();
+    if !matches!(old, '☐' | '☑') {
+        return;
+    }
+    b.begin_user_action();
+    let mut end = at;
+    end.forward_char();
+    b.delete(&mut at, &mut end);
+    b.insert(&mut at, if old == '☐' { "☑" } else { "☐" });
+    b.end_user_action();
+}
+
+#[test]
+fn color_keys() {
+    assert_eq!(paint("fg#4d558a"), Some((false, "#4d558a")));
+    assert_eq!(paint("highlight"), Some((true, "#ffe097")));
+    assert_eq!(paint("bg#abc;xy"), None);
+    assert_eq!(contrast("#101010"), "#ffffff");
+    assert_eq!(contrast("#ffe097"), "#101014");
+}
