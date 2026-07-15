@@ -1,0 +1,48 @@
+use super::*;
+
+const FONTS: [&str; 3] = ["normal", "serif", "mono"];
+impl Ui {
+    pub fn leave_table(&self) {
+        if self.panels.visible_child_name().as_deref() == Some("Celda") {
+            self.panels.set_visible_child_name("Formato");
+        }
+    }
+    pub fn decorate(&self, p: &Page) {
+        self.design.apply(p);
+        let choices = FONTS;
+        let idx = p.font;
+        {
+            for (i, c) in choices.iter().enumerate() {
+                if i == idx {
+                    self.paper.add_css_class(c)
+                } else {
+                    self.paper.remove_css_class(c)
+                }
+            }
+        }
+        self.clamp.set_maximum_size(if p.wide { 1800 } else { 848 });
+        let updated = if p.modified == 0 {
+            "Sin fecha".to_owned()
+        } else {
+            glib::DateTime::from_unix_local(p.modified / 1_000_000)
+                .unwrap()
+                .format("%d/%m/%Y · %H:%M")
+                .unwrap()
+                .to_string()
+        };
+        self.stats.set_text(&format!(
+            "{} palabras   ·   {} caracteres\n{} tareas abiertas   ·   {} completas\n\nÚltimo cambio\n{}",
+            p.text.split_whitespace().count(),
+            p.text.chars().count(),
+            p.text.matches('☐').count(),
+            p.text.matches('☑').count(),
+            updated
+        ));
+    }
+}
+fn strip(parent: &Row) -> Row {
+    let r = Row::new(Horizontal, 4);
+    r.set_homogeneous(true);
+    parent.append(&r);
+    r
+}
