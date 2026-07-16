@@ -46,3 +46,15 @@ fn strip(parent: &Row) -> Row {
     parent.append(&r);
     r
 }
+fn tool(row: &Row, text: &str, hint: &str) -> Button {
+    let b = Button::builder()
+        .tooltip_text(hint)
+        .focus_on_click(false)
+        .css_classes(["tool"])
+        .build();
+    let l = Label::new(None);
+    l.set_markup(text);
+    b.set_child(Some(&l));
+    row.append(&b);
+    b
+}
