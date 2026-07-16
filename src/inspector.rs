@@ -58,3 +58,6 @@ fn tool(row: &Row, text: &str, hint: &str) -> Button {
     row.append(&b);
     b
 }
+fn group(parent: &Row, name: &str) {
+    parent.append(&label(name, "section"));
+}
