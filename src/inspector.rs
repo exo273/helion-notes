@@ -67,3 +67,14 @@ fn action(parent: &Row, sym: &str, title: &str) -> Button {
     parent.append(&btn);
     btn
 }
+fn tools(parent: &Row, u: &Rc<Ui>, keys: Vec<(&str, &'static str, &str)>) {
+    let line = strip(parent);
+    for (text, key, hint) in keys {
+        let icon = text.ends_with("symbolic");
+        let b = tool(&line, if icon { "" } else { text }, hint);
+        if icon {
+            b.set_icon_name(text)
+        }
+        bind(&b, u, move |u| u.format(key));
+    }
+}
