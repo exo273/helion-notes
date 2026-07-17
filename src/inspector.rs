@@ -61,3 +61,9 @@ fn tool(row: &Row, text: &str, hint: &str) -> Button {
 fn group(parent: &Row, name: &str) {
     parent.append(&label(name, "section"));
 }
+fn action(parent: &Row, sym: &str, title: &str) -> Button {
+    let btn = item(sym, title);
+    btn.add_css_class("insert");
+    parent.append(&btn);
+    btn
+}
