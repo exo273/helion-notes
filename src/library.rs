@@ -120,4 +120,85 @@ impl Ui {
         self.editing(false);
         self.refresh();
     }
+    pub fn open(self: &Rc<Self>, i: usize) {
+        if self.save() {
+            self.lib.borrow_mut().current = i;
+            self.load();
+            self.view.grab_focus();
+        }
+    }
+    fn book(self: &Rc<Self>, f: &str) {
+        self.mode.set(5);
+        *self.filter.borrow_mut() = f.into();
+        self.query.set_text("");
+        self.browse();
+    }
+    pub fn spaces(self: &Rc<Self>) {
+        let lib = self.lib.borrow();
+        let active = &lib.spaces[lib.active];
+        let short = if active.chars().count() > 20 {
+            format!("{}…", active.chars().take(19).collect::<String>())
+        } else {
+            active.clone()
+        };
+        self.space.set_label(&short);
+        self.space.set_tooltip_text(Some(active));
+        for (chooser, moving) in [(&self.space, false), (&self.move_to, true)] {
+            let pop = gtk::Popover::new();
+            let menu = Row::new(Vertical, 3);
+            for (i, s) in lib.spaces.iter().enumerate() {
+                let b = item(
+                    if i == lib.active {
+                        "object-select-symbolic"
+                    } else {
+                        "folder-symbolic"
+                    },
+                    s,
+                );
+                b.set_tooltip_text(Some(s));
+                b.set_sensitive(!moving || i != lib.active);
+                menu.append(&b);
+                let popup = pop.downgrade();
+                bind(&b, self, move |u| {
+                    if let Some(pop) = popup.upgrade() {
+                        pop.popdown()
+                    }
+                    if !u.save() {
+                        return;
+                    }
+                    if moving {
+                        u.change(|p| {
+                            p.space = i;
+                            p.parent = None;
+                            p.pinned_cover = false;
+                        });
+                        if !u.save() {
+                            return;
+                        }
+                    }
+                    u.switch(i);
+                });
+            }
+            let pane = scroll(&menu);
+            pane.set_vexpand(false);
+            pane.set_width_request(238);
+            pane.set_propagate_natural_width(true);
+            pane.set_max_content_width(330);
+            pop.add_css_class("spaces-menu");
+            pane.set_max_content_height(360);
+            pane.set_propagate_natural_height(true);
+            pop.set_child(Some(&pane));
+            chooser.set_popover(Some(&pop))
+        }
+    }
+    fn switch(self: &Rc<Self>, i: usize) {
+        self.lib.borrow_mut().active = i;
+        self.query.set_text("");
+        self.mode.set(0);
+        self.spaces();
+        self.browse();
+        if !self.persist() {
+            self.status.set_visible(true)
+        }
+    }
 }
