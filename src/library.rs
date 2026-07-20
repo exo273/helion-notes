@@ -274,4 +274,145 @@ impl Ui {
             self.browse()
         }
     }
+    pub fn refresh(self: &Rc<Self>) {
+        reset(&self.list);
+        reset(&self.folder_list);
+        while let Some(w) = self.grid.first_child() {
+            self.grid.remove(&w)
+        }
+        let lib = self.lib.borrow();
+        let mode = self.mode.get();
+        let q = self.query.text().trim().to_lowercase();
+        let heading = if mode == 5 {
+            self.filter.borrow().clone()
+        } else {
+            [
+                "Todos los documentos",
+                "Favoritos",
+                "Papelera",
+                "Cuadernos",
+                "Tareas",
+            ][mode]
+                .into()
+        };
+        for (i, b) in self.nav.iter().enumerate() {
+            if mode == i {
+                b.add_css_class("chosen")
+            } else {
+                b.remove_css_class("chosen")
+            }
+        }
+        let home = self.home.property::<bool>("visible");
+        if home {
+            self.crumb.set_text(&lib.spaces[lib.active]);
+            self.heading.set_text(&heading)
+        }
+        self.library_pane.set_visible(home);
+        self.up
+            .set_visible(!home && lib.visible_parent(lib.current).is_some());
+        if !home {
+            self.render_tree(&lib);
+        }
+        let mut books = BTreeMap::<String, Vec<usize>>::new();
+        let mut docs = vec![];
+        for (i, p) in lib.pages.iter().enumerate().rev() {
+            if p.space == lib.active && !p.folder.is_empty() && !p.trash {
+                books.entry(p.folder.clone()).or_default().push(i);
+            }
+            if q.is_empty() && matches!(mode, 0 | 5) && lib.visible_parent(i).is_some() {
+                continue;
+            }
+            if lib.matches(p, mode, &self.filter.borrow(), &q) {
+                docs.push(i)
+            }
+        }
+        self.grid
+            .set_max_children_per_line(if lib.compact { 1 } else { 6 });
+        if !books.is_empty() {
+            self.folder_list.append(&label("Cuadernos", "section"));
+        }
+        for (folder, ids) in books {
+            let b = item("folder-symbolic", &folder);
+            if mode == 5 && folder == *self.filter.borrow() {
+                b.add_css_class("chosen")
+            }
+            self.folder_list.append(&b);
+            let name = folder.clone();
+            bind(&b, self, move |u| u.book(&name));
+            if home && mode == 3 && ids.iter().any(|i| docs.contains(i)) {
+                let id = ids
+                    .iter()
+                    .find(|&&i| lib.pages[i].pinned_cover)
+                    .or_else(|| ids.iter().find(|&&i| lib.pages[i].cover))
+                    .unwrap_or(&ids[0]);
+                let b = card(
+                    &lib.pages[*id],
+                    &folder,
+                    &format!(
+                        "{} {}",
+                        ids.len(),
+                        if ids.len() == 1 {
+                            "página"
+                        } else {
+                            "páginas"
+                        }
+                    ),
+                    lib.compact,
+                );
+                bind(&b, self, move |u| u.book(&folder));
+                self.grid.insert(&b, -1)
+            }
+        }
+        for i in docs {
+            let p = &lib.pages[i];
+            let b = item(
+                if p.favorite {
+                    "starred-symbolic"
+                } else {
+                    "text-x-generic-symbolic"
+                },
+                p.name(),
+            );
+            if !home && i == lib.current {
+                b.add_css_class("chosen")
+            }
+            bind(&b, self, move |u| u.open(i));
+            self.list.append(&b);
+            if home && mode != 3 {
+                let detail = if mode == 4 {
+                    format!(
+                        "{} pendientes   ·   {} listas",
+                        p.text.matches('☐').count(),
+                        p.text.matches('☑').count()
+                    )
+                } else {
+                    format!(
+                        "{}{}   ·   {} palabras",
+                        if p.favorite { "★  " } else { "" },
+                        if p.folder.is_empty() {
+                            "Sin cuaderno"
+                        } else {
+                            &p.folder
+                        },
+                        p.text.split_whitespace().count()
+                    )
+                };
+                let c = card(p, p.name(), &detail, lib.compact);
+                bind(&c, self, move |u| u.open(i));
+                self.grid.insert(&c, -1)
+            }
+        }
+        self.blank.set_visible(self.grid.first_child().is_none());
+        self.blank.set_text(if !q.is_empty() {
+            "No hay resultados en este espacio."
+        } else {
+            match mode {
+                1 => "Marca una página con la estrella para verla aquí.",
+                2 => "La papelera está vacía.",
+                3 => "Crea un cuaderno para agrupar tus páginas.",
+                4 => "Añade casillas en el editor para ver las páginas con tareas.",
+                _ => "Crea tu primera página con Ctrl + N.",
+            }
+        });
+    }
 }
