@@ -201,4 +201,77 @@ impl Ui {
             self.status.set_visible(true)
         }
     }
+    pub fn setup(self: &Rc<Self>) {
+        self.spaces();
+        if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+            self.lib.borrow_mut().spaces.push("Trabajo".into());
+            self.switch(1);
+            self.book("Prueba");
+            self.create();
+            self.title.set_text("Proyecto");
+            self.view.buffer().set_text("Texto de prueba");
+            self.browse();
+            assert_eq!(self.lib.borrow().pages[1].folder, "Prueba");
+            assert_eq!(self.lib.borrow().pages[1].space, 1);
+            assert_eq!(self.grid.child_at_index(1), None);
+            assert!(self.grid.child_at_index(0).is_some());
+            self.switch(0);
+            assert_eq!(self.grid.child_at_index(1), None);
+            assert!(self.grid.child_at_index(0).is_some());
+            self.mode.set(3);
+            self.browse();
+            assert!(self.grid.child_at_index(0).is_some());
+            self.mode.set(0);
+            self.lib.borrow_mut().current = 0;
+        }
+        if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+            let mut l = self.lib.borrow_mut();
+            for (i, (title, folder, text)) in [
+                (
+                    "Cuaderno de campo",
+                    "Viajes",
+                    "Sendero del bosque · Sábado\n☐  Preparar el mapa y la cámara antes de salir.",
+                ),
+                ("Identidad visual", "Diseño", "Paleta de color, tipografías y primeros bocetos para el escritorio."),
+                (
+                    "Lecturas de verano",
+                    "Lecturas",
+                    "Una selección de ensayos y cuentos para leer durante las próximas vacaciones.",
+                ),
+                (
+                    "Plan semanal",
+                    "Personal",
+                    "☐  Revisar el calendario\n☑  Ordenar los apuntes\n☐  Reservar tiempo para escribir",
+                ),
+                ("Luz de invierno", "Fotografía", "Apuntes de la sesión del domingo. Probar velocidades lentas junto al río."),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                l.pages.push(Page {
+                    title: title.into(),
+                    folder: folder.into(),
+                    text: text.into(),
+                    landscape: (i + 1) % 4,
+                    cover: true,
+                    favorite: i == 1,
+                    ..Default::default()
+                });
+            }
+        }
+        if !self.file.exists() {
+            self.persist();
+        }
+        if cfg!(debug_assertions) && std::env::var_os("NIVA_BOOKS").is_some() {
+            self.mode.set(3);
+            self.browse()
+        } else if cfg!(debug_assertions) && std::env::var_os("NIVA_EDITOR").is_some() {
+            if std::env::var_os("NIVA_TREE").is_some() {
+                self.demo_tree();
+            }
+            self.load()
+        } else {
+            self.browse()
+        }
+    }
 }
