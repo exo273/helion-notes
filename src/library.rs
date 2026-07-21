@@ -416,3 +416,122 @@ impl Ui {
         });
     }
 }
+pub fn wire(
+    u: &Rc<Ui>,
+    home: &Button,
+    newbook: &Button,
+    newspace: &Button,
+    tile: &Button,
+    lines: &Button,
+) {
+    bind(home, u, |u| {
+        u.mode.set(0);
+        u.query.set_text("");
+        u.browse()
+    });
+    for (btn, compact) in [(tile, false), (lines, true)] {
+        bind(btn, u, move |u| {
+            u.lib.borrow_mut().compact = compact;
+            u.persist();
+            u.refresh()
+        })
+    }
+    for (btn, space) in [(newbook, false), (newspace, true)] {
+        bind(btn, u, move |u| {
+            if !u.save() {
+                return;
+            }
+            let Some(w) = u.home.root().and_downcast::<ApplicationWindow>() else {
+                return;
+            };
+            let dlg = gtk::Window::builder()
+                .title(if space {
+                    "Nuevo espacio"
+                } else {
+                    "Nuevo cuaderno"
+                })
+                .transient_for(&w)
+                .modal(true)
+                .resizable(false)
+                .build();
+            let col = Row::new(Vertical, 12);
+            col.set_margin_top(20);
+            col.set_margin_bottom(20);
+            col.set_margin_start(20);
+            col.set_margin_end(20);
+            let e = Entry::builder()
+                .width_chars(32)
+                .max_length(40)
+                .placeholder_text("Nombre")
+                .activates_default(true)
+                .build();
+            col.append(&e);
+            let go = Button::with_label(if space {
+                "Crear espacio"
+            } else {
+                "Crear cuaderno y primera página"
+            });
+            go.add_css_class("suggested-action");
+            col.append(&go);
+            dlg.set_child(Some(&col));
+            dlg.set_default_widget(Some(&go));
+            let d = dlg.downgrade();
+            bind(&go, u, move |u| {
+                let name = e.text().trim().to_string();
+                if name.is_empty() {
+                    e.grab_focus();
+                    return;
+                }
+                if space {
+                    let mut l = u.lib.borrow_mut();
+                    let idx = l
+                        .spaces
+                        .iter()
+                        .position(|s| s.eq_ignore_ascii_case(&name))
+                        .unwrap_or_else(|| {
+                            l.spaces.push(name);
+                            l.spaces.len() - 1
+                        });
+                    drop(l);
+                    u.switch(idx)
+                } else {
+                    let exists = {
+                        let l = u.lib.borrow();
+                        l.pages
+                            .iter()
+                            .any(|p| p.space == l.active && p.folder == name && !p.trash)
+                    };
+                    u.book(&name);
+                    if !exists {
+                        u.create()
+                    }
+                }
+                if let Some(d) = d.upgrade() {
+                    d.close()
+                }
+            });
+            dlg.present();
+        });
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn import_and_filter() {
+        let mut l: Library = serde_json::from_str(
+            r#"{"pages":[{"title":"Apuntes","text":"☐ Leer","folder":"Clase","favorite":true,"trash":false,"cover":true,"styles":[["bold",0,1]]}],"current":0}"#,
+        )
+        .unwrap();
+        assert_eq!(l.spaces, ["Mi espacio"]);
+        for mode in [0, 1, 3, 4, 5] {
+            assert!(l.matches(&l.pages[0], mode, "Clase", "leer"));
+        }
+        l.spaces.push("Trabajo".into());
+        l.active = 1;
+        for mode in 0..6 {
+            assert!(!l.matches(&l.pages[0], mode, "Clase", ""));
+        }
+        assert_eq!(l.pages[0].styles.len(), 1);
+    }
+}
