@@ -153,3 +153,135 @@ pub fn format(b: &Buf, key: &str) -> bool {
     b.end_user_action();
     true
 }
+fn handle(b: &Buf, key: gdk::Key, mods: gdk::ModifierType) -> bool {
+    use gdk::{Key as K, ModifierType as M};
+    if mods.intersects(M::ALT_MASK | M::SUPER_MASK) {
+        return false;
+    }
+    let shift = mods.contains(M::SHIFT_MASK);
+    let ctrl = mods.contains(M::CONTROL_MASK);
+    if ctrl && shift {
+        let k = match key {
+            K::_7 | K::ampersand | K::slash => "number",
+            K::_8 | K::asterisk | K::parenleft => "bullet",
+            K::_9 | K::parenright => "task",
+            _ => return false,
+        };
+        return format(b, k);
+    }
+    if matches!(key, K::Tab | K::ISO_Left_Tab) && !ctrl {
+        return format(
+            b,
+            if shift || key == K::ISO_Left_Tab {
+                "outdent"
+            } else {
+                "indent"
+            },
+        );
+    }
+    if shift
+        || b.selection_bounds().is_some()
+        || !matches!(key, K::Return | K::KP_Enter | K::BackSpace | K::space)
+    {
+        return false;
+    }
+    let pos = b.iter_at_offset(b.cursor_position());
+    let i = pos.line();
+    let text = read(b, i);
+    let before = text
+        .chars()
+        .take(pos.line_offset() as usize)
+        .collect::<String>();
+    if key == K::space && !ctrl {
+        let kind = match before.trim_start_matches(' ') {
+            "-" | "*" | "+" => "bullet",
+            "1." => "number",
+            "[]" | "[ ]" | "- [ ]" | "•  []" => "task",
+            _ => return false,
+        };
+        let spaces = before.len() - before.trim_start_matches(' ').len();
+        b.begin_user_action();
+        replace(b, i, pos.line_offset(), &prefix(kind, spaces, 1, false));
+        normalize(b, i, i);
+        b.end_user_action();
+        return true;
+    }
+    let Some(p) = parse(&text) else { return false };
+    if ctrl {
+        if p.kind != "task" || !matches!(key, K::Return | K::KP_Enter) {
+            return false;
+        }
+        let at = b.iter_at_line_offset(i, p.indent as i32).unwrap();
+        crate::editor::toggle(b, at);
+        return true;
+    }
+    if key == K::BackSpace && pos.line_offset() != p.len {
+        return false;
+    }
+    if pos.line_offset() < p.len {
+        return false;
+    }
+    b.begin_user_action();
+    if key == K::BackSpace || text.chars().skip(p.len as usize).all(char::is_whitespace) {
+        let new = if p.indent >= 2 {
+            prefix(p.kind, p.indent - 2, 1, p.done)
+        } else {
+            String::new()
+        };
+        replace(b, i, p.len, &new);
+    } else {
+        b.insert_at_cursor(&format!("\n{}", prefix(p.kind, p.indent, 1, false)));
+    }
+    normalize(b, i, i + 1);
+    b.end_user_action();
+    true
+}
+pub fn wire(u: &Rc<Ui>) {
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(u);
+    keys.connect_key_pressed(move |_, k, _, m| {
+        let Some(u) = weak.upgrade() else {
+            return glib::Propagation::Proceed;
+        };
+        if u.view.has_focus() && handle(&u.view.buffer(), k, m) {
+            glib::Propagation::Stop
+        } else {
+            glib::Propagation::Proceed
+        }
+    });
+    u.view.add_controller(keys);
+}
+pub fn check(b: &Buf) {
+    use gdk::{Key as K, ModifierType as M};
+    b.set_text("1. Uno\n2. Dos");
+    b.place_cursor(&b.iter_at_offset(6));
+    assert!(handle(b, K::Return, M::empty()));
+    assert_eq!(read(b, 2), "3. Dos");
+    handle(b, K::Tab, M::empty());
+    assert_eq!(read(b, 1), "  1. ");
+    assert_eq!(read(b, 2), "2. Dos");
+    handle(b, K::ISO_Left_Tab, M::SHIFT_MASK);
+    assert_eq!(read(b, 1), "2. ");
+    handle(b, K::Return, M::empty());
+    assert_eq!(read(b, 1), "");
+    b.set_text("☑  Leer");
+    b.place_cursor(&b.end_iter());
+    handle(b, K::Return, M::empty());
+    assert_eq!(read(b, 1), "☐  ");
+    b.set_text("-");
+    b.place_cursor(&b.end_iter());
+    handle(b, K::space, M::empty());
+    assert_eq!(read(b, 0), "•  ");
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn markers() {
+        assert_eq!(parse("    ☑  uno").unwrap().len, 7);
+        assert_eq!(parse("32. hola").unwrap().len, 4);
+        assert!(parse("3.14").is_none());
+        assert_eq!(prefix("bullet", 2, 1, false), "  ◦  ");
+    }
+}
