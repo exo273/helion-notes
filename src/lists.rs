@@ -95,3 +95,61 @@ fn normalize(b: &Buf, first: i32, last: i32) {
         i += 1;
     }
 }
+pub fn format(b: &Buf, key: &str) -> bool {
+    let pos = b.iter_at_offset(b.cursor_position());
+    let selected = b.selection_bounds().is_some();
+    let (a, z) = b.selection_bounds().unwrap_or((pos, pos));
+    let first = a.line();
+    let last = if z.starts_line() && z.line() > first {
+        z.line() - 1
+    } else {
+        z.line()
+    };
+    let indent = matches!(key, "indent" | "outdent");
+    let lines = (first..=last).map(|n| read(b, n)).collect::<Vec<_>>();
+    if indent && lines.iter().all(|s| parse(s).is_none()) {
+        return false;
+    }
+    let remove = lines
+        .iter()
+        .all(|s| parse(s).is_some_and(|p| p.kind == key));
+    b.begin_user_action();
+    for (j, text) in lines.iter().enumerate().rev() {
+        if text.contains('\u{fffc}') {
+            continue;
+        }
+        let i = first + j as i32;
+        let old = parse(text);
+        let len = old.as_ref().map_or(0, |o| o.len);
+        let d = old.as_ref().map_or(0, |o| o.indent);
+        let new = if indent {
+            let Some(p) = old else { continue };
+            prefix(
+                p.kind,
+                if key == "indent" {
+                    (d + 2).min(24)
+                } else {
+                    d.saturating_sub(2)
+                },
+                1,
+                p.done,
+            )
+        } else if remove {
+            String::new()
+        } else {
+            prefix(key, d, 1, old.is_some_and(|o| o.done))
+        };
+        replace(b, i, len, &new);
+    }
+    normalize(b, first, last + 1);
+    if selected {
+        let start = b.iter_at_line(first).unwrap();
+        let mut end = b.iter_at_line(last).unwrap();
+        if !end.ends_line() {
+            end.forward_to_line_end();
+        }
+        b.select_range(&end, &start);
+    }
+    b.end_user_action();
+    true
+}
