@@ -156,4 +156,40 @@ impl Ui {
         self.cover.set_visible(p.cover);
         self.decorate(&p);
     }
+    fn save(&self) -> bool {
+        if !self.dirty.get() {
+            return true;
+        }
+        self.change(|p| {
+            p.title = self.title.text().into();
+            if p.folder != self.folder.text().trim() {
+                p.pinned_cover = false;
+            }
+            p.folder = self.folder.text().trim().to_owned();
+            self.capture_body(p);
+        });
+        if !self.loading.get() {
+            self.lib.borrow_mut().touch();
+            self.lib.borrow_mut().align_children();
+        }
+        self.sync();
+        self.persist()
+    }
+    fn persist(&self) -> bool {
+        match self.lib.borrow().save(&self.file) {
+            Ok(()) => {
+                self.dirty.set(false);
+                self.status.set_text(&format!(
+                    "Guardado  ·  {} palabras",
+                    self.current().text.split_whitespace().count()
+                ));
+                true
+            }
+            Err(e) => {
+                self.status.set_text("Error al guardar");
+                self.status.set_tooltip_text(Some(&e.to_string()));
+                false
+            }
+        }
+    }
 }
