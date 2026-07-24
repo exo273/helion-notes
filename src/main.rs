@@ -192,4 +192,23 @@ impl Ui {
             }
         }
     }
+    fn load(self: &Rc<Self>) {
+        self.leave_table();
+        self.loading.set(true);
+        let p = self.current();
+        self.editing(true);
+        self.cover.set_paintable(Some(&library::art(&p)));
+        self.title.set_text(&p.title);
+        self.folder.set_text(&p.folder);
+        let b = self.view.buffer();
+        b.set_enable_undo(false);
+        self.restore_body(&p);
+        self.history.replace(Default::default());
+        self.paper.vadjustment().set_value(0.);
+        self.loading.set(false);
+        self.dirty.set(false);
+        self.sync();
+        self.persist();
+        self.refresh();
+    }
 }
