@@ -211,4 +211,29 @@ impl Ui {
         self.persist();
         self.refresh();
     }
+    fn create(self: &Rc<Self>) {
+        if !self.save() {
+            return;
+        }
+        let mut p = Page {
+            space: self.lib.borrow().active,
+            cover: true,
+            landscape: self.lib.borrow().pages.len() % 4,
+            modified: glib::real_time(),
+            ..Default::default()
+        };
+        if self.mode.get() == 5 {
+            p.folder = self.filter.borrow().clone()
+        } else {
+            self.mode.set(0)
+        }
+        self.query.set_text("");
+        {
+            let mut lib = self.lib.borrow_mut();
+            lib.current = lib.pages.len();
+            lib.pages.push(p);
+        }
+        self.load();
+        self.title.grab_focus();
+    }
 }
