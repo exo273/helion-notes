@@ -236,4 +236,13 @@ impl Ui {
         self.load();
         self.title.grab_focus();
     }
+    fn format(&self, k: &str) {
+        if self.home.property::<bool>("visible") {
+            return;
+        }
+        self.checkpoint(true);
+        editor::format(&self.view.buffer(), k);
+        self.dirty.set(true);
+        self.view.grab_focus();
+    }
 }
