@@ -254,3 +254,6 @@ fn bind(btn: &Button, ui: &Rc<Ui>, f: impl Fn(&Rc<Ui>) + 'static) {
         }
     });
 }
+fn examples() -> bool {
+    std::env::var("NIVA_EJEMPLOS").as_deref() == Ok("1")
+}
