@@ -246,3 +246,11 @@ impl Ui {
         self.view.grab_focus();
     }
 }
+fn bind(btn: &Button, ui: &Rc<Ui>, f: impl Fn(&Rc<Ui>) + 'static) {
+    let weak = Rc::downgrade(ui);
+    btn.connect_clicked(move |_| {
+        if let Some(u) = weak.upgrade() {
+            f(&u)
+        }
+    });
+}
