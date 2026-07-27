@@ -996,3 +996,24 @@ fn build(app: &adw::Application) {
         });
     }
 }
+fn main() {
+    if std::env::args().nth(1).as_deref() == Some("--mcp") {
+        mcp::serve();
+        return;
+    }
+
+    glib::set_application_name("Niva Docs");
+    let app = adw::Application::builder()
+        .application_id(
+            if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+                "io.local.NivaDocs.Preview"
+            } else if examples() {
+                "io.local.NivaDocs.Examples"
+            } else {
+                ID
+            },
+        )
+        .build();
+    app.connect_activate(build);
+    app.run();
+}
