@@ -57,3 +57,80 @@ pub fn definitions() -> Value {
  {"name":"niva_search","description":"Lista y busca páginas de Niva compartidas. Hasta 50 por consulta. offset cuenta resultados.","inputSchema":{"type":"object","properties":{"query":{"type":"string"},"offset":{"type":"integer","minimum":0}}},"annotations":{"readOnlyHint":true}},
  {"name":"niva_read","description":"Lee hasta 16000 caracteres de una página compartida. offset cuenta caracteres.","inputSchema":{"type":"object","properties":{"id":{"type":"integer","minimum":0},"offset":{"type":"integer","minimum":0}},"required":["id"]},"annotations":{"readOnlyHint":true}}]})
 }
+fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Value> {
+    let id = req.get("id")?;
+    let params = &req["params"];
+    let result = match req["method"].as_str()? {
+        "initialize" => {
+            let v = match params["protocolVersion"].as_str() {
+                Some(v @ ("2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25")) => v,
+                _ => "2025-06-18",
+            };
+            json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"niva-docs","version":env!("CARGO_PKG_VERSION")}})
+        }
+        "ping" => json!({}),
+        "tools/list" => definitions(),
+        "tools/call" => {
+            let res = Library::load(path)
+                .map_err(|_| "Biblioteca no disponible".to_string())
+                .and_then(|l| {
+                    call(
+                        &l,
+                        params["name"].as_str().unwrap_or(""),
+                        &params["arguments"],
+                        scope,
+                    )
+                });
+            let err = res.is_err();
+            let text = res.map(|x| x.to_string()).unwrap_or_else(|e| e);
+            json!({"content":[{"type":"text","text":text}],"isError":err})
+        }
+        _ => {
+            return Some(
+                json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,"message":"Method not found"}}),
+            );
+        }
+    };
+    Some(json!({"jsonrpc":"2.0","id":id,"result":result}))
+}
+pub fn serve() {
+    let path = glib::user_data_dir().join(if examples() {
+        "niva-docs/ejemplos/liria/documentos.json"
+    } else {
+        "liria/documentos.json"
+    });
+    let scope = std::env::args()
+        .nth(2)
+        .map(|s| s.parse().unwrap_or(usize::MAX));
+    let mut out = std::io::stdout().lock();
+    for line in std::io::stdin().lock().lines().map_while(Result::ok) {
+        let response = match serde_json::from_str(&line) {
+            Ok(v) => reply(&v, &path, scope),
+            Err(_) => Some(
+                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
+            ),
+        };
+        if let Some(v) = response {
+            if writeln!(out, "{v}").and_then(|_| out.flush()).is_err() {
+                break;
+            }
+        }
+    }
+}
+#[test]
+fn permissions() {
+    let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
+    let a = json!({"id":0});
+    assert!(call(&l, "niva_read", &a, None).is_err());
+    l.shared.push(0);
+    assert!(call(&l, "niva_read", &a, Some(1)).is_err());
+    assert!(
+        call(&l, "niva_read", &a, Some(0)).unwrap()["text"]
+            .as_str()
+            .unwrap()
+            .contains("Bocetos")
+    );
+    l.pages[0].trash = true;
+    assert!(call(&l, "niva_read", &a, None).is_err());
+    assert!(call(&l, "niva_delete", &a, None).is_err());
+}
