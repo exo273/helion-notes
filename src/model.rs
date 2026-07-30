@@ -112,4 +112,89 @@ impl Library {
         };
         Self::parse(&bytes)
     }
+    pub fn parse(bytes: &[u8]) -> io::Result<Self> {
+        let mut lib: Self = serde_json::from_slice(bytes)?;
+        if let Some(p) = lib.pages.first_mut()
+            && matches!(p.title.as_str(), "Bienvenido a Lira" | "Bienvenido a Liria")
+            && p.text.starts_with("Este es tu espacio para escribir")
+        {
+            p.title = "Bienvenido a Niva Docs".into();
+        }
+        if lib.active >= lib.spaces.len()
+            || lib.pages.iter().any(|p| p.space >= lib.spaces.len())
+            || lib.current >= lib.pages.len()
+        {
+            return Err(io::Error::other("Índice de páginas inválido"));
+        }
+        if lib.pages.iter().enumerate().any(|(i, p)| {
+            p.parent
+                .is_some_and(|j| j >= i || lib.pages[j].space != p.space)
+        }) {
+            return Err(io::Error::other("Jerarquía de páginas inválida"));
+        }
+        for p in &lib.pages {
+            let mut prev = -1;
+            let chars = p.text.chars().collect::<Vec<_>>();
+            for (i, block) in &p.blocks {
+                if *i <= prev || chars.get(*i as usize) != Some(&'\u{fffc}') {
+                    return Err(io::Error::other("Bloque mal ubicado"));
+                }
+                if let crate::blocks::Block::Table(rows) = block {
+                    if rows.is_empty()
+                        || rows.len() > 200
+                        || rows[0].is_empty()
+                        || rows[0].len() > 24
+                        || rows.iter().any(|r| r.len() != rows[0].len())
+                    {
+                        return Err(io::Error::other("Tabla inválida"));
+                    }
+                }
+                prev = *i;
+            }
+        }
+        Ok(lib)
+    }
+    pub fn save(&self, file: &Path) -> io::Result<()> {
+        use std::os::unix::fs::OpenOptionsExt;
+        let dir = file.parent().unwrap();
+        fs::create_dir_all(dir)?;
+        let tmp = file.with_extension("tmp");
+        let mut out = fs::OpenOptions::new()
+            .create(true)
+            .truncate(true)
+            .write(true)
+            .mode(0o600)
+            .open(&tmp)?;
+        out.write_all(&serde_json::to_vec(self)?)?;
+        out.sync_all()?;
+        fs::rename(tmp, file)?;
+        fs::File::open(dir)?.sync_all()
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn roundtrip() {
+        let dir = std::env::temp_dir().join(format!("niva-docs-{}", std::process::id()));
+        let f = dir.join("pages.json");
+        let mut l = Library::load(&f).unwrap();
+        l.save(&f).unwrap();
+        l.pages[0].title = "Bienvenido a Liria".into();
+        l.save(&f).unwrap();
+        l = Library::load(&f).unwrap();
+        assert_eq!(l.pages[0].title, "Bienvenido a Niva Docs");
+        l.pages.push(Page {
+            title: "¡Día 🪻!".into(),
+            favorite: true,
+            ..Default::default()
+        });
+        l.current = 1;
+        l.save(&f).unwrap();
+        let x = Library::load(&f).unwrap();
+        assert!(x.pages == l.pages && x.current == 1);
+        fs::write(&f, "{").unwrap();
+        assert!(Library::load(&f).is_err());
+        fs::remove_dir_all(dir).unwrap();
+    }
 }
