@@ -198,3 +198,86 @@ mod tests {
         fs::remove_dir_all(dir).unwrap();
     }
 }
+
+impl Page {
+    pub fn html(&self) -> String {
+        use gtk::glib::markup_escape_text as esc;
+        let mut out = format!(
+            "<!doctype html><html lang='es'><meta charset='utf-8'><title>{}</title><style>table{{border-collapse:collapse;width:100%;margin:16px 0;white-space:pre-wrap}}td,th{{border:1px solid #cac7d9;text-align:left;padding:9px}}th{{background:#ede7ff}}body{{max-width:740px;margin:5em auto;padding:0 2em;font:17px/1.6 system-ui;color:#272437}}article{{white-space:pre-wrap;overflow-wrap:anywhere}}</style><h1>{}</h1><article>",
+            esc(self.name()),
+            esc(self.name())
+        );
+        let mut events = std::collections::BTreeMap::<i32, Vec<(bool, &str)>>::new();
+        for (key, a, z) in &self.styles {
+            events.entry(*a).or_default().push((true, key));
+            events.entry(*z).or_default().push((false, key));
+        }
+        for (at, _) in &self.blocks {
+            events.entry(*at).or_default();
+            events.entry(*at + 1).or_default();
+        }
+        let mut active = std::collections::BTreeSet::new();
+        let mut prev = 0;
+        let data: Vec<_> = self.text.chars().collect();
+        events.entry(data.len() as i32).or_default();
+        for (i, changes) in events {
+            if i < 0 || i as usize > data.len() {
+                continue;
+            }
+            let mut attrs = String::new();
+            for &k in &active {
+                attrs.push_str(match k {
+                    "h1" => "font-size:1.65em;font-weight:bold;",
+                    "h3" => "font-size:1.1em;font-weight:bold;",
+                    "strong" => "font-weight:bold;",
+                    "caption" => "font-size:0.82em;",
+
+                    "center" => "display:block;text-align:center;",
+                    "right" => "display:block;text-align:right;",
+                    "indent" => "padding-left:2em;",
+                    "h2" => "font-size:1.27em;font-weight:bold;",
+                    "bold" => "font-weight:bold;",
+                    "italic" => "font-style:italic;",
+                    "quote" => "color:#805bc0;font-style:italic;",
+                    "underline" => "text-decoration:underline;",
+                    "strike" => "text-decoration:line-through;",
+                    "code" => "font-family:monospace;",
+                    _ => continue,
+                });
+            }
+            let mut ink = None;
+            let mut mark = None;
+            for &k in &active {
+                match crate::editor::paint(k) {
+                    Some((true, c)) => mark = Some((c, k.starts_with("hl"))),
+                    Some((false, c)) => ink = Some(c),
+                    None => {}
+                }
+            }
+            if let Some((c, true)) = mark {
+                attrs += &format!("background:{c}66;")
+            } else if let Some((c, false)) = mark {
+                attrs += &format!("background:{c};");
+                ink.get_or_insert(crate::editor::contrast(c));
+            }
+            if let Some(c) = ink {
+                attrs += &format!("color:{c};");
+            }
+            let piece = data[prev..i as usize].iter().collect::<String>();
+            if let Some((_, block)) = self.blocks.iter().find(|(at, _)| *at == prev as i32) {
+                out += &block.html()
+            } else {
+                out += &format!("<span style='{attrs}'>{}</span>", esc(&piece));
+            }
+            for (add, k) in changes {
+                if add {
+                    active.insert(k);
+                } else {
+                    active.remove(k);
+                }
+            }
+            prev = i as usize;
+        }
+        out + "</article></html>"
+    }
+}
