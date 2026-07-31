@@ -105,3 +105,31 @@ pub fn endpoint(base: &str) -> Res<String> {
         format!("{base}/chat/completions")
     })
 }
+pub struct Api {
+    url: String,
+    key: String,
+    model: String,
+}
+impl Api {
+    pub fn new(p: Provider, url: &str, key: &str, model: &str) -> Res<Self> {
+        let url = endpoint(if p == Provider::DeepSeek { DEEP } else { url })?;
+        let mut key = key.trim().to_owned();
+        if p == Provider::DeepSeek && key.is_empty() {
+            key = std::env::var("DEEPSEEK_API_KEY").unwrap_or_default();
+            if key.is_empty() {
+                return Err("Introduce la clave de API de DeepSeek.".into());
+            }
+        }
+        if key.chars().any(|c| c.is_control() || c.is_whitespace()) {
+            return Err("Revisa la clave de API.".into());
+        }
+        if model.trim().is_empty() {
+            return Err("Escribe el nombre del modelo.".into());
+        }
+        Ok(Self {
+            url,
+            key,
+            model: model.trim().into(),
+        })
+    }
+}
