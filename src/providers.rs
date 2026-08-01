@@ -132,4 +132,79 @@ impl Api {
             model: model.trim().into(),
         })
     }
+    pub async fn chat(
+        self,
+        session: &soup::Session,
+        prompt: String,
+        scope: Option<(PathBuf, usize)>,
+    ) -> Res<String> {
+        let mut body = json!({"model":self.model,"messages":[{"role":"user","content":prompt}],"stream":false});
+        if scope.is_some() {
+            let defs = mcp::definitions();
+            body["tools"] = Value::Array(
+                defs["tools"]
+                    .as_array()
+                    .unwrap()
+                    .iter()
+                    .map(|t| json!({"type":"function","function":{"name":t["name"],"description":t["description"],"parameters":t["inputSchema"]}}))
+                    .collect(),
+            );
+        }
+        for _ in 0..5 {
+            let req = soup::Message::new("POST", &self.url).map_err(|_| "URL no válida.")?;
+            req.set_flags(soup::MessageFlags::NO_REDIRECT);
+            if !self.key.is_empty() {
+                req.request_headers()
+                    .unwrap()
+                    .replace("Authorization", &format!("Bearer {}", self.key));
+            }
+            let bytes = glib::Bytes::from_owned(serde_json::to_vec(&body).unwrap());
+            req.set_request_body_from_bytes(Some("application/json"), Some(&bytes));
+            let data = session
+                .send_and_read_future(&req, glib::Priority::DEFAULT)
+                .await
+                .map_err(|_| "No se pudo conectar. Revisa el servidor y su certificado.")?;
+            match req.status_code() {
+                200..=299 => (),
+                401 | 403 => {
+                    return Err("El servidor rechazó la clave o el acceso al modelo.".into());
+                }
+                402 | 429 => return Err("Revisa el saldo y los límites de la API.".into()),
+                n => {
+                    return Err(format!(
+                        "HTTP {n}. Revisa la URL, el modelo y el soporte de herramientas."
+                    ));
+                }
+            }
+            let res: Value =
+                serde_json::from_slice(&data).map_err(|_| "Respuesta JSON inválida.")?;
+            let msg = &res["choices"][0]["message"];
+            let Some(calls) = msg["tool_calls"].as_array().filter(|v| !v.is_empty()) else {
+                return msg["content"]
+                    .as_str()
+                    .filter(|s| !s.trim().is_empty())
+                    .map(str::to_owned)
+                    .ok_or("El servidor no devolvió texto.".into());
+            };
+            let (path, id) = scope
+                .as_ref()
+                .ok_or("Las herramientas están desactivadas en este modo.")?;
+            if calls.len() > 6 {
+                return Err("Demasiadas consultas en un turno.".into());
+            }
+            let messages = body["messages"].as_array_mut().unwrap();
+            messages.push(msg.clone());
+            for call in calls {
+                let f = &call["function"];
+                let args = serde_json::from_str(f["arguments"].as_str().unwrap_or("{}"))
+                    .map_err(|_| "Parámetros de herramienta inválidos.")?;
+                let lib = Library::load(path).map_err(|_| "No se pudo consultar el espacio.")?;
+                let result = mcp::call(&lib, f["name"].as_str().unwrap_or(""), &args, Some(*id))?;
+                messages.push(
+                    json!({"role":"tool","tool_call_id":call["id"],"content":result.to_string()}),
+                )
+            }
+        }
+        Err("Se alcanzó el límite de consultas de este turno.".into())
+    }
 }
