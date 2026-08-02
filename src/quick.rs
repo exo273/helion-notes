@@ -67,3 +67,122 @@ pub fn run(u: &Rc<Ui>, k: &str) {
         _ => u.format(k),
     }
 }
+fn commands(u: &Rc<Ui>) {
+    let b = u.view.buffer();
+    let at = b.iter_at_offset(b.cursor_position());
+    let r = u.view.iter_location(&at);
+    let Some(wrap) = u.view.parent().and_downcast::<gtk::Overlay>() else {
+        return;
+    };
+    let pop = gtk::Frame::builder()
+        .halign(gtk::Align::Start)
+        .valign(gtk::Align::Start)
+        .css_classes(["commands"])
+        .build();
+    pop.set_margin_start(r.x().min((u.view.width() - 285).max(0)).max(0));
+    pop.set_margin_top(if r.y() > 360 {
+        r.y() - 339
+    } else {
+        r.y() + r.height() + 2
+    });
+    wrap.add_overlay(&pop);
+    let col = Row::new(Vertical, 6);
+    let input = Entry::builder()
+        .placeholder_text("Buscar bloque…")
+        .width_chars(25)
+        .build();
+    col.append(&input);
+    let list = Row::new(Vertical, 1);
+    let pane = ScrolledWindow::builder()
+        .child(&list)
+        .hscrollbar_policy(gtk::PolicyType::Never)
+        .min_content_height(270)
+        .build();
+    col.append(&pane);
+    let mut options = Vec::new();
+    for &(name, k) in ITEMS {
+        let btn = item(
+            match k {
+                "page" => "text-x-generic-symbolic",
+                "card" | "table" | "grid" | "gallery" | "kanban" => "view-grid-symbolic",
+                "task" => "checkbox-checked-symbolic",
+                "bullet" | "number" => "view-list-symbolic",
+                _ => "list-add-symbolic",
+            },
+            name,
+        );
+        let p = pop.downgrade();
+        bind(&btn, u, move |u| {
+            if let Some(p) = p.upgrade() {
+                dismiss(&p)
+            }
+            run(u, k)
+        });
+        list.append(&btn);
+        options.push((clean(name), btn));
+    }
+    let empty = label("Sin resultados", "subdued");
+    empty.set_visible(false);
+    list.append(&empty);
+    let opts = options.clone();
+    input.connect_changed(move |e| {
+        let q = clean(&e.text());
+        let mut found = false;
+        let prefix = opts.iter().any(|(s, _)| s.starts_with(q.trim()));
+        for (s, b) in &opts {
+            let on = if prefix {
+                s.starts_with(q.trim())
+            } else {
+                s.contains(q.trim())
+            };
+            b.set_visible(on);
+            if on && !found {
+                b.add_css_class("chosen")
+            } else {
+                b.remove_css_class("chosen")
+            }
+            found |= on;
+        }
+        empty.set_visible(!found);
+        pane.vadjustment().set_value(0.);
+    });
+    input.connect_activate(move |_| {
+        if let Some((_, b)) = options.iter().find(|(_, b)| b.property::<bool>("visible")) {
+            b.emit_clicked()
+        }
+    });
+    pop.set_child(Some(&col));
+    let focus = gtk::EventControllerFocus::new();
+    let parent = pop.downgrade();
+    focus.connect_leave(move |_| {
+        if let Some(p) = parent.upgrade() {
+            glib::idle_add_local_once(move || dismiss(&p));
+        }
+    });
+    pop.add_controller(focus);
+    let esc = gtk::EventControllerKey::new();
+    let weak = Rc::downgrade(u);
+    esc.connect_key_pressed(move |_, k, _, _| {
+        if k == gdk::Key::Escape
+            && let Some(u) = weak.upgrade()
+        {
+            u.view.grab_focus();
+            return glib::Propagation::Stop;
+        }
+        glib::Propagation::Proceed
+    });
+    pop.add_controller(esc);
+    if let Some(btn) = list.first_child() {
+        btn.add_css_class("chosen")
+    }
+    input.grab_focus();
+    #[cfg(debug_assertions)]
+    if std::env::var_os("NIVA_DEMO").is_some() {
+        input.set_text("ta");
+    }
+}
+fn dismiss(p: &gtk::Frame) {
+    if let Some(w) = p.parent().and_downcast::<gtk::Overlay>() {
+        w.remove_overlay(p)
+    }
+}
