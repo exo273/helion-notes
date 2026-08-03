@@ -186,3 +186,109 @@ fn dismiss(p: &gtk::Frame) {
         w.remove_overlay(p)
     }
 }
+pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
+    let bar = Row::new(Horizontal, 2);
+    bar.add_css_class("floating");
+    bar.set_visible(false);
+    bar.set_halign(gtk::Align::Start);
+    bar.set_valign(gtk::Align::Start);
+    for (text, k, hint) in [
+        ("<b>B</b>", "bold", "Negrita"),
+        ("<i>I</i>", "italic", "Cursiva"),
+        ("<u>U</u>", "underline", "Subrayar"),
+        ("<s>S</s>", "strike", "Tachar"),
+        ("&lt;/&gt;", "code", "Código"),
+        ("●", "hl#ffdf30", "Amarillo"),
+        ("●", "hl#4cdab5", "Menta"),
+        ("●", "hl#b698ff", "Lavanda"),
+        ("×", "reset-mark", "Quitar resaltado"),
+    ] {
+        let l = Label::new(None);
+        l.set_markup(text);
+        if let Some(c) = k.strip_prefix("hl") {
+            l.set_markup(&format!("<span foreground='{c}' size='large'>●</span>"))
+        }
+        let b = Button::builder()
+            .child(&l)
+            .tooltip_text(hint)
+            .focus_on_click(false)
+            .css_classes(["flat"])
+            .build();
+        bar.append(&b);
+        bind(&b, u, move |u| u.format(k));
+    }
+    wrap.add_overlay(&bar);
+    let weak = Rc::downgrade(u);
+    let pending = Rc::new(Cell::new(false));
+    let floating = bar.downgrade();
+    u.view.buffer().connect_mark_set(move |_, _, m| {
+        if !matches!(m.name().as_deref(), Some("insert" | "selection_bound"))
+            || pending.replace(true)
+        {
+            return;
+        }
+        let weak = weak.clone();
+        let pending = pending.clone();
+        let w = floating.clone();
+        glib::timeout_add_local_once(Duration::from_millis(85), move || {
+            pending.set(false);
+            let (Some(bar), Some(u)) = (w.upgrade(), weak.upgrade()) else {
+                return;
+            };
+            let b = u.view.buffer();
+            let Some((a, z)) = b.selection_bounds() else {
+                bar.set_visible(false);
+                return;
+            };
+            if b.slice(&a, &z, true).contains('\u{fffc}') {
+                bar.set_visible(false);
+                return;
+            }
+            position(&bar, &u, &a, &z);
+        });
+    });
+    let weak = Rc::downgrade(u);
+    let button = bar.downgrade();
+    glib::timeout_add_local(Duration::from_millis(240), move || {
+        let (Some(u), Some(bar)) = (weak.upgrade(), button.upgrade()) else {
+            return glib::ControlFlow::Break;
+        };
+        if bar.is_visible()
+            && let Some((a, z)) = u.view.buffer().selection_bounds()
+        {
+            position(&bar, &u, &a, &z)
+        }
+        glib::ControlFlow::Continue
+    });
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(u);
+    keys.connect_key_pressed(move |_, k, _, m| {
+        use gdk::{Key as K, ModifierType as M};
+        let Some(u) = weak.upgrade() else {
+            return glib::Propagation::Proceed;
+        };
+        if !u.view.has_focus() {
+            return glib::Propagation::Proceed;
+        }
+        let b = u.view.buffer();
+        let at = b.iter_at_offset(b.cursor_position());
+        if k == K::Escape && bar.is_visible() {
+            bar.set_visible(false)
+        } else if (k == K::slash
+            && !m.intersects(M::CONTROL_MASK | M::ALT_MASK)
+            && at.starts_line()
+            && at.ends_line()
+            && !b.has_selection())
+            || (k == K::space && m.contains(M::CONTROL_MASK))
+        {
+            commands(&u)
+        } else if m.contains(M::ALT_MASK | M::SHIFT_MASK) && matches!(k, K::Up | K::Down) {
+            u.shift_line(at.line(), k == K::Down)
+        } else {
+            return glib::Propagation::Proceed;
+        }
+        glib::Propagation::Stop
+    });
+    u.view.add_controller(keys)
+}
