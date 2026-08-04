@@ -292,3 +292,123 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
     });
     u.view.add_controller(keys)
 }
+#[cfg(debug_assertions)]
+pub fn demo(u: &Rc<Ui>, mode: &str) {
+    let mut l = u.lib.borrow_mut();
+    let i = l.current;
+    l.pages[i] = Page {
+        title: "Estudio de color".into(),
+        folder: "Diseño".into(),
+        text:
+            "Una paleta para el otoño\nAzul de noche y cobre para el texto.\n\nEnsayos de impresión"
+                .into(),
+        styles: vec![("h2".into(), 0, 24), ("hl#f59437".into(), 41, 46)],
+        ..Default::default()
+    };
+    drop(l);
+    u.load();
+    let b = u.view.buffer();
+    b.place_cursor(&b.end_iter());
+    u.convert(true);
+    assert_eq!(u.current().title, "Ensayos de impresión");
+    b.set_text("Comparar dos papeles con luz de tarde.");
+    u.ascend();
+    assert_eq!(u.current().blocks.len(), 1);
+    b.place_cursor(&b.end_iter());
+    let c = collection::Collection {
+        title: "Edición de otoño".into(),
+        mode: 2,
+        records: [
+            ("Bocetos", "Elegir tres variantes", 0),
+            ("Tipografía", "Revisar contraste", 1),
+            ("Portada", "Aprobada", 2),
+        ]
+        .into_iter()
+        .map(|(a, b, status)| collection::Record {
+            name: a.into(),
+            note: b.into(),
+            status,
+        })
+        .collect(),
+    };
+    u.insert_block(Block::Collection(c.clone()));
+    assert!(u.save());
+    let p = u.current();
+    assert!(p.html().contains("Tipografía"));
+    u.shift_line(b.iter_at_offset(p.blocks[1].0).line(), false);
+    assert!(u.save());
+    assert_eq!(u.current().blocks[0].1, Block::Collection(c));
+    u.travel(false);
+    assert!(u.save());
+    assert_eq!(p.blocks, u.current().blocks);
+    u.load();
+    fn find<T: glib::object::IsA<gtk::Widget>>(w: &gtk::Widget) -> Option<T> {
+        if let Ok(t) = w.clone().downcast::<T>() {
+            return Some(t);
+        }
+        let mut child = w.first_child();
+        while let Some(c) = child {
+            if let Some(t) = find(&c) {
+                return Some(t);
+            }
+            child = c.next_sibling()
+        }
+        None
+    }
+    let outer = u.live.borrow()[1].container.clone();
+    let dd = find::<gtk::DropDown>(outer.upcast_ref()).unwrap();
+    for m in 0..3 {
+        dd.set_selected(m);
+        assert!(u.save());
+        let Block::Collection(data) = u.current().blocks[1].1.clone() else {
+            panic!()
+        };
+        assert_eq!(data.mode, m as usize);
+        assert_eq!(data.records[1].status, 1)
+    }
+    if mode == "tabla" {
+        blocks::demo(u);
+        let outer = u.live.borrow()[0].container.clone();
+        let e = find::<Entry>(outer.upcast_ref()).unwrap();
+        let weak = Rc::downgrade(u);
+        glib::timeout_add_local_once(Duration::from_millis(300), move || {
+            e.grab_focus();
+            let u = weak.upgrade().unwrap();
+            let t = u.active_table.borrow().upgrade().unwrap();
+            t.modify(&u, "ac");
+            assert!(u.save());
+            assert!(u.current().html().contains("text-align:center"));
+        });
+    } else if mode == "menu" {
+        b.place_cursor(&b.iter_at_line(2).unwrap());
+        let weak = Rc::downgrade(u);
+        glib::timeout_add_local_once(Duration::from_millis(300), move || {
+            commands(&weak.upgrade().unwrap())
+        });
+    } else if mode == "code" {
+        b.place_cursor(&b.end_iter());
+        u.insert_block(Block::Code("rust".into(), "let total = 3 + 2;".into()));
+        assert!(u.save());
+        u.load();
+        assert_eq!(u.current().blocks.len(), 3)
+    } else {
+        u.view.grab_focus();
+        b.select_range(&b.iter_at_offset(25), &b.iter_at_offset(38));
+    }
+}
+
+fn position(bar: &Row, u: &Ui, a: &gtk::TextIter, z: &gtk::TextIter) {
+    let start = u.view.iter_location(a);
+    let end = u.view.iter_location(z);
+    bar.set_visible(true);
+    let width = bar.measure(Horizontal, -1).1 - bar.margin_start();
+    let top = if start.y() > 48 || (start.y() > 18 && end.y() - start.y() > 80) {
+        start.y() - 46
+    } else {
+        end.y() + end.height() + 3
+    };
+    bar.set_margin_start(
+        ((start.x() + end.x() - width) / 2).clamp(0, (u.view.width() - width - 5).max(0)),
+    );
+    bar.set_margin_top(top.max(0));
+}
