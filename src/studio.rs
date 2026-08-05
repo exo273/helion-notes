@@ -232,3 +232,55 @@ pub fn launch(
     web.load_html(&html, Some(&uri));
     win.present();
 }
+
+fn error(win: &ApplicationWindow, msg: &str) {
+    gtk::AlertDialog::builder()
+        .message("No se pudo procesar el archivo")
+        .detail(msg)
+        .build()
+        .show(Some(win));
+}
+enum Imported {
+    Picture(String, String),
+    Source(&'static str, String),
+}
+fn read_file(path: &std::path::Path) -> Result<Imported, String> {
+    use std::fs;
+    let ext = path
+        .extension()
+        .and_then(|s| s.to_str())
+        .unwrap_or_default()
+        .to_lowercase();
+    if fs::metadata(path).map_err(|e| e.to_string())?.len() > 32 * 1024 * 1024 {
+        return Err("El tamaño máximo es de 32 MiB.".into());
+    }
+    let kind = match ext.as_str() {
+        "png" | "jpg" | "jpeg" => {
+            let pic = gtk::gdk_pixbuf::Pixbuf::from_file_at_scale(path, 1600, 1200, true)
+                .map_err(|e| e.to_string())?;
+            let bytes = pic.save_to_bufferv("png", &[]).map_err(|e| e.to_string())?;
+            return Ok(Imported::Picture(
+                path.file_name()
+                    .unwrap_or_default()
+                    .to_string_lossy()
+                    .into_owned(),
+                glib::base64_encode(&bytes).to_string(),
+            ));
+        }
+        "mmd" | "mermaid" => "Mermaid",
+        "tex" => "TeX",
+        "excalidraw" => "Pizarrón",
+        _ => return Err("Elige PNG, JPG, MMD, Mermaid, TeX o Excalidraw.".into()),
+    };
+    let source = fs::read_to_string(path).map_err(|e| e.to_string())?;
+    if source.trim().is_empty() {
+        return Err("El archivo está vacío.".into());
+    }
+    if kind == "Pizarrón" {
+        let json: serde_json::Value = serde_json::from_str(&source).map_err(|e| e.to_string())?;
+        if !json["elements"].is_array() {
+            return Err("Faltan los elementos del dibujo.".into());
+        }
+    }
+    Ok(Imported::Source(kind, source))
+}
