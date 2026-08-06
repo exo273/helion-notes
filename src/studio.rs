@@ -284,3 +284,77 @@ fn read_file(path: &std::path::Path) -> Result<Imported, String> {
     }
     Ok(Imported::Source(kind, source))
 }
+pub fn import(u: &Rc<Ui>) {
+    let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let u = u.clone();
+    let page = u.lib.borrow().current;
+    let dialog = gtk::FileDialog::builder()
+        .title("Imagen, Mermaid, TeX o Excalidraw")
+        .modal(true)
+        .build();
+    glib::spawn_future_local(async move {
+        let Ok(f) = dialog.open_future(Some(&win)).await else {
+            return;
+        };
+        let Some(path) = f.path() else {
+            return error(&win, "Selecciona un archivo local.");
+        };
+        let result = gio::spawn_blocking(move || read_file(&path)).await;
+        if page != u.lib.borrow().current {
+            return error(&win, "Vuelve a abrir el archivo en la página de destino.");
+        }
+        match result {
+            Ok(Ok(Imported::Picture(s, png))) => u.insert_block(Block::Media(Media {
+                kind: "Imagen".into(),
+                source: Rc::new(s),
+                png: Rc::new(png),
+            })),
+            Ok(Ok(Imported::Source(k, s))) => {
+                launch(&u, k, &s, false, |u, m| u.insert_block(Block::Media(m)))
+            }
+            Ok(Err(msg)) => error(&win, &msg),
+            Err(_) => error(&win, "No se pudo leer el contenido."),
+        }
+    });
+}
+#[test]
+fn examples_roundtrip() {
+    let lib: Library = serde_json::from_str(include_str!("../engines/samples.json")).unwrap();
+    let copy: Library = serde_json::from_slice(&serde_json::to_vec(&lib).unwrap()).unwrap();
+    assert!(copy.pages == lib.pages);
+    for p in copy.pages {
+        for (i, b) in &p.blocks {
+            assert_eq!(p.text.chars().nth(*i as usize), Some('\u{fffc}'));
+            if let Block::Media(m) = b {
+                assert!(glib::base64_decode(&m.png).starts_with(b"\x89PNG"));
+                assert!(p.html().contains("data:image/png"))
+            }
+        }
+    }
+}
+#[test]
+fn local_imports() {
+    let dir = std::env::temp_dir().join(format!("niva-import-{}", glib::uuid_string_random()));
+    std::fs::create_dir(&dir).unwrap();
+    let lib: Library = serde_json::from_str(include_str!("../engines/samples.json")).unwrap();
+    for (_, b) in &lib.pages[2].blocks {
+        let Block::Media(m) = b else { panic!() };
+        let f = dir.join(match m.kind.as_str() {
+            "Mermaid" => "example.mmd",
+            "TeX" => "example.tex",
+            _ => "example.excalidraw",
+        });
+        std::fs::write(&f, m.source.as_bytes()).unwrap();
+        assert!(matches!(read_file(&f),Ok(Imported::Source(k,s)) if k==m.kind && s==*m.source));
+        if m.kind == "Pizarrón" {
+            std::fs::write(&f, "{}").unwrap();
+            assert!(read_file(&f).is_err());
+        }
+        let img = dir.join("example.png");
+        std::fs::write(&img, glib::base64_decode(&m.png)).unwrap();
+        assert!(matches!(read_file(&img).unwrap(),Imported::Picture(_,png) if !png.is_empty()));
+    }
+    std::fs::remove_dir_all(dir).unwrap();
+}
