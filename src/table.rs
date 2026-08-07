@@ -117,3 +117,35 @@ pub fn parse(s: &str) -> Option<Cells> {
     }
     Some(rows)
 }
+fn sort(rows: &mut Cells, c: usize, desc: bool) {
+    let number = |s: &str| s.trim().replace(',', ".").parse::<f64>().ok();
+    let numeric = rows[1..]
+        .iter()
+        .all(|r| r[c].is_empty() || number(&r[c]).is_some());
+    rows[1..].sort_by(|a, b| {
+        let (a, b) = (&a[c], &b[c]);
+        if a.is_empty() || b.is_empty() {
+            return a.is_empty().cmp(&b.is_empty());
+        }
+        let cmp = if numeric {
+            number(a).unwrap().total_cmp(&number(b).unwrap())
+        } else {
+            a.to_lowercase().cmp(&b.to_lowercase())
+        };
+        if desc { cmp.reverse() } else { cmp }
+    });
+}
+pub struct Table {
+    data: Data,
+    selected: Cell<(usize, usize)>,
+    grid: gtk::Grid,
+    pane: ScrolledWindow,
+    loc: Label,
+}
+impl Table {
+    fn select(&self, r: usize, c: usize) {
+        self.selected.set((r, c));
+        self.loc
+            .set_text(&format!("{}{}", (b'A' + c as u8) as char, r + 1));
+    }
+}
