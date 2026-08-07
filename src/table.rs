@@ -148,4 +148,155 @@ impl Table {
         self.loc
             .set_text(&format!("{}{}", (b'A' + c as u8) as char, r + 1));
     }
+    fn redraw(self: &Rc<Self>, u: &Rc<Ui>) {
+        while let Some(w) = self.grid.first_child() {
+            self.grid.remove(&w)
+        }
+        let data = self.data.borrow();
+        let Block::Table(rows) = &*data else { return };
+        for (r, row) in rows.iter().enumerate() {
+            for (c, s) in row.iter().enumerate() {
+                let e = Entry::builder()
+                    .width_chars(9)
+                    .max_width_chars(16)
+                    .hexpand(true)
+                    .text(s.display())
+                    .css_classes(["cell"])
+                    .build();
+                if let Value::Styled { align, bold, .. } = s {
+                    gtk::prelude::EditableExt::set_alignment(&e, (*align).min(2) as f32 * 0.5);
+                    if *bold {
+                        e.add_css_class("heading")
+                    }
+                }
+                if r == 0 {
+                    e.add_css_class("column-title")
+                }
+                e.set_tooltip_text(Some(&format!("{}{}", (b'A' + c as u8) as char, r + 1)));
+                let focus = gtk::EventControllerFocus::new();
+                let weak = Rc::downgrade(self);
+                let ui = Rc::downgrade(u);
+                let entry = e.downgrade();
+                let updating = Rc::new(Cell::new(false));
+                let busy = updating.clone();
+                focus.connect_enter(move |_| {
+                    if let (Some(t), Some(u), Some(e)) =
+                        (weak.upgrade(), ui.upgrade(), entry.upgrade())
+                    {
+                        t.select(r, c);
+                        let raw = if let Block::Table(rows) = &*t.data.borrow() {
+                            rows[r][c].to_string()
+                        } else {
+                            return;
+                        };
+                        if e.text() != raw {
+                            busy.set(true);
+                            e.set_text(&raw);
+                            busy.set(false)
+                        }
+                        u.active_table.replace(Rc::downgrade(&t));
+                        u.cell_label.set_text(&format!("Celda {}", t.loc.text()));
+                        u.panels.set_visible_child_name("Celda");
+                    }
+                });
+                let weak = Rc::downgrade(self);
+                let entry = e.downgrade();
+                let busy = updating.clone();
+                focus.connect_leave(move |_| {
+                    if let (Some(t), Some(e)) = (weak.upgrade(), entry.upgrade())
+                        && let Block::Table(rows) = &*t.data.borrow()
+                        && let Some(v) = rows.get(r).and_then(|row| row.get(c))
+                    {
+                        let val = v.display();
+                        if e.text() != val {
+                            busy.set(true);
+                            e.set_text(&val);
+                            busy.set(false)
+                        }
+                    }
+                });
+                let ctrl = gtk::EventControllerKey::new();
+                ctrl.set_propagation_phase(gtk::PropagationPhase::Capture);
+                let weak = Rc::downgrade(self);
+                let ui = Rc::downgrade(u);
+                let entry = e.downgrade();
+                ctrl.connect_key_pressed(move |_, k, _, m| {
+                    if k == gdk::Key::v
+                        && m.contains(gdk::ModifierType::CONTROL_MASK)
+                        && let Some(e) = entry.upgrade()
+                    {
+                        let weak = weak.clone();
+                        let ui = ui.clone();
+                        let entry = entry.clone();
+                        e.clipboard()
+                            .read_text_async(gio::Cancellable::NONE, move |res| {
+                                if let (Ok(Some(s)), Some(t), Some(u), Some(e)) =
+                                    (res, weak.upgrade(), ui.upgrade(), entry.upgrade())
+                                    && e.root().is_some()
+                                {
+                                    if !s.contains(['\t', '\n', '\r']) {
+                                        e.delete_selection();
+                                        let mut pos = e.position();
+                                        e.insert_text(&s, &mut pos);
+                                        e.set_position(pos);
+                                        return;
+                                    }
+                                    let Some(add) = parse(&s) else {
+                                        u.status.set_text("Revisa los datos pegados");
+                                        return;
+                                    };
+                                    u.checkpoint(true);
+                                    let ok = if let Block::Table(rows) = &mut *t.data.borrow_mut() {
+                                        paste_rows(rows, r, c, add)
+                                    } else {
+                                        false
+                                    };
+                                    if ok {
+                                        u.dirty.set(true);
+                                        t.redraw(&u);
+                                        if let Some(e) = t.grid.child_at(c as i32, r as i32) {
+                                            e.grab_focus();
+                                        }
+                                    } else {
+                                        u.status.set_text("Límite de 200 × 24")
+                                    }
+                                }
+                            });
+                        return glib::Propagation::Stop;
+                    }
+                    glib::Propagation::Proceed
+                });
+                e.add_controller(ctrl);
+                e.add_controller(focus);
+                let table = Rc::downgrade(self);
+                let weak = Rc::downgrade(u);
+                e.connect_changed(move |e| {
+                    if updating.get() {
+                        return;
+                    }
+                    if let (Some(u), Some(t)) = (weak.upgrade(), table.upgrade()) {
+                        u.checkpoint(false);
+                        if let Block::Table(rows) = &mut *t.data.borrow_mut() {
+                            rows[r][c].set(e.text().into());
+                        }
+                        u.dirty.set(true);
+                    }
+                });
+                let weak = Rc::downgrade(self);
+                let ui = Rc::downgrade(u);
+                e.connect_activate(move |_| {
+                    if let (Some(t), Some(u)) = (weak.upgrade(), ui.upgrade()) {
+                        if let Some(next) = t.grid.child_at(c as i32, r as i32 + 1) {
+                            next.grab_focus();
+                        } else {
+                            t.modify(&u, "+f");
+                        }
+                    }
+                });
+                self.grid.attach(&e, c as i32, r as i32, 1, 1);
+            }
+        }
+        self.pane
+            .set_min_content_height((self.grid.measure(Vertical, -1).1 + 2).clamp(40, 350));
+    }
 }
