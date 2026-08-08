@@ -299,4 +299,67 @@ impl Table {
         self.pane
             .set_min_content_height((self.grid.measure(Vertical, -1).1 + 2).clamp(40, 350));
     }
+    pub fn modify(self: &Rc<Self>, u: &Rc<Ui>, cmd: &str) {
+        let (mut r, mut c) = self.selected.get();
+        u.checkpoint(true);
+        {
+            let mut d = self.data.borrow_mut();
+            let Block::Table(rows) = &mut *d else { return };
+            let cols = rows[0].len();
+            match cmd {
+                "num" | "pct" | "plain" | "al" | "ac" | "ar" | "bold" => rows[r][c].style(cmd),
+                "+f" if rows.len() < 200 => {
+                    r += 1;
+                    rows.insert(r, vec![Value::from(""); cols]);
+                }
+                "+c" if cols < 24 => {
+                    c += 1;
+                    for row in rows {
+                        row.insert(c, Value::from(""))
+                    }
+                }
+                "-f" if rows.len() > 1 && r != 0 => {
+                    rows.remove(r);
+                    r = r.min(rows.len() - 1)
+                }
+                "-c" if cols > 1 => {
+                    for row in rows {
+                        row.remove(c);
+                    }
+                    c = c.min(cols - 2)
+                }
+                "asc" | "desc" => sort(rows, c, cmd == "desc"),
+                "up" if r > 1 => {
+                    rows.swap(r, r - 1);
+                    r -= 1
+                }
+                "down" if r > 0 && r + 1 < rows.len() => {
+                    rows.swap(r, r + 1);
+                    r += 1
+                }
+                "left" if c > 0 => {
+                    for row in rows {
+                        row.swap(c, c - 1)
+                    }
+                    c -= 1
+                }
+                "right" if c + 1 < cols => {
+                    for row in rows {
+                        row.swap(c, c + 1)
+                    }
+                    c += 1
+                }
+                _ => {
+                    u.status.set_text("Límite de la tabla");
+                    return;
+                }
+            }
+        }
+        u.dirty.set(true);
+        self.select(r, c);
+        self.redraw(u);
+        if let Some(cell) = self.grid.child_at(c as i32, r as i32) {
+            cell.grab_focus();
+        }
+    }
 }
