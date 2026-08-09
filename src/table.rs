@@ -363,3 +363,88 @@ impl Table {
         }
     }
 }
+pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, data: &Data) {
+    let grid = gtk::Grid::builder()
+        .column_homogeneous(true)
+        .hexpand(true)
+        .row_spacing(1)
+        .column_spacing(1)
+        .build();
+    grid.add_css_class("sheet");
+    let pane = ScrolledWindow::builder()
+        .child(&grid)
+        .propagate_natural_height(true)
+        .max_content_height(350)
+        .build();
+    body.append(&pane);
+    let table = Rc::new(Table {
+        data: data.clone(),
+        selected: Cell::new((0, 0)),
+        grid,
+        pane,
+        loc: label("A1", "subdued"),
+    });
+    table.redraw(u);
+    tools.append(&table.loc);
+    for (s, k) in [("+ Fila", "+f"), ("+ Col.", "+c")] {
+        let b = Button::builder()
+            .label(s)
+            .focus_on_click(false)
+            .css_classes(["flat"])
+            .build();
+        tools.append(&b);
+        let t = table.clone();
+        bind(&b, u, move |u| t.modify(u, k));
+    }
+    let pop = gtk::Popover::new();
+    let menu = Row::new(Vertical, 1);
+    for (s, k) in [
+        ("Orden ascendente", "asc"),
+        ("Orden descendente", "desc"),
+        ("Subir fila", "up"),
+        ("Bajar fila", "down"),
+        ("Columna a la izquierda", "left"),
+        ("Columna a la derecha", "right"),
+        ("Eliminar fila", "-f"),
+        ("Eliminar columna", "-c"),
+    ] {
+        let btn = Button::with_label(s);
+        btn.add_css_class("flat");
+        menu.append(&btn);
+        let t = table.clone();
+        let p = pop.downgrade();
+        bind(&btn, u, move |u| {
+            if let Some(p) = p.upgrade() {
+                p.popdown()
+            }
+            t.modify(u, k)
+        });
+    }
+    pop.set_child(Some(&menu));
+    tools.append(
+        &gtk::MenuButton::builder()
+            .icon_name("view-more-horizontal-symbolic")
+            .popover(&pop)
+            .css_classes(["flat"])
+            .build(),
+    );
+}
+#[test]
+fn numbers() {
+    let mut a = parse("N\tNombre\n10\tB\n2\tA\n5").unwrap();
+    sort(&mut a, 0, false);
+    assert_eq!(&*a[1][0], "2");
+    assert_eq!(&*a[2][1], "");
+    sort(&mut a, 0, true);
+    assert_eq!(&*a[1][0], "10");
+}
+
+#[test]
+fn formats() {
+    let mut rows = parse("A\tB\n3\t4").unwrap();
+    rows[1][1].style("pct");
+    assert!(paste_rows(&mut rows, 1, 1, parse("0,15\tÉté").unwrap()));
+    assert_eq!(rows[1][1].display(), "15.00 %");
+    assert_eq!(&*rows[1][1], "0,15");
+    assert!(!paste_rows(&mut rows, 199, 23, parse("A\tB").unwrap()));
+}
