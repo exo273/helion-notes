@@ -225,4 +225,62 @@ impl Ui {
         }
         self.design.cards(lib, &children[lib.current]);
     }
+    pub fn child_button(self: &Rc<Self>, i: usize, p: &Page) -> Button {
+        let desc = Row::new(Vertical, 4);
+        desc.add_css_class("synopsis");
+        desc.append(&short(p.name(), "heading"));
+        let body = p
+            .text
+            .replace('\u{fffc}', " ")
+            .split_whitespace()
+            .take(24)
+            .collect::<Vec<_>>()
+            .join(" ");
+        let summary = short(
+            if body.is_empty() {
+                "Abrir para escribir…"
+            } else {
+                &body
+            },
+            "excerpt",
+        );
+        summary.set_wrap(true);
+        summary.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+        summary.set_lines(if p.card { 2 } else { 1 });
+        desc.append(&summary);
+        let content = Row::new(if p.card { Vertical } else { Horizontal }, 0);
+        if p.card && p.cover {
+            let frame = gtk::Overlay::new();
+            frame.set_height_request(74);
+            frame.set_overflow(gtk::Overflow::Hidden);
+            let pic = gtk::Picture::for_paintable(&library::art(p));
+            pic.set_content_fit(gtk::ContentFit::Cover);
+            frame.add_overlay(&pic);
+            content.append(&frame);
+        } else {
+            let img = gtk::Image::from_icon_name(if p.card {
+                "view-grid-symbolic"
+            } else {
+                "text-x-generic-symbolic"
+            });
+            img.set_pixel_size(22);
+            img.set_margin_start(12);
+            if p.card {
+                img.set_margin_top(12);
+                img.set_halign(gtk::Align::Start)
+            }
+            content.append(&img);
+        }
+        content.append(&desc);
+        let btn = Button::builder()
+            .child(&content)
+            .css_classes(["childlink"])
+            .hexpand(true)
+            .build();
+        btn.set_overflow(gtk::Overflow::Hidden);
+        btn.set_widget_name(&format!("child{i}"));
+        btn.set_tooltip_text(Some(p.name()));
+        bind(&btn, self, move |u| u.open(i));
+        btn
+    }
 }
