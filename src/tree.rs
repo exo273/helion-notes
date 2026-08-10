@@ -104,4 +104,125 @@ impl Ui {
         b.place_cursor(&a);
         self.link_child(card, title)
     }
+    fn link_child(self: &Rc<Self>, card: bool, title: String) {
+        let i = self.lib.borrow().pages.len();
+        self.insert_block(blocks::Block::Link(i, title.clone()));
+        {
+            let mut l = self.lib.borrow_mut();
+            let parent = l.current;
+            let mut p = l.pages[parent].clone();
+            self.capture_body(&mut p);
+            p.modified = glib::real_time();
+            l.pages[parent] = p;
+            l.append_child(card);
+            l.pages[i].title = title;
+        }
+        self.query.set_text("");
+        self.load();
+        self.title.grab_focus();
+    }
+    pub fn render_tree(self: &Rc<Self>, lib: &Library) {
+        clear(&self.outline);
+        clear(&self.children);
+        self.outline.append(&label("Índice", "section"));
+        let mut root = lib.current;
+        while let Some(i) = lib.visible_parent(root) {
+            root = i
+        }
+        let mut children = vec![vec![]; lib.pages.len()];
+        for i in 0..lib.pages.len() {
+            if let Some(j) = lib.visible_parent(i) {
+                children[j].push(i)
+            }
+        }
+        let mut stack = vec![(root, 0)];
+        while let Some((i, depth)) = stack.pop() {
+            let p = &lib.pages[i];
+            let b = item(
+                if p.card {
+                    "view-grid-symbolic"
+                } else {
+                    "text-x-generic-symbolic"
+                },
+                p.name(),
+            );
+            b.set_margin_start(12 * depth.min(5));
+            b.set_tooltip_text(Some(p.name()));
+            if i == lib.current {
+                b.add_css_class("chosen")
+            }
+            bind(&b, self, move |u| u.open(i));
+            self.outline.append(&b);
+            for &j in children[i].iter().rev() {
+                stack.push((j, depth + 1))
+            }
+        }
+        let p = &lib.pages[lib.current];
+        let mut headers = p
+            .styles
+            .iter()
+            .filter(|(tag, _, _)| matches!(tag.as_str(), "h1" | "h2" | "h3"))
+            .collect::<Vec<_>>();
+        headers.sort_by_key(|e| e.1);
+        if !headers.is_empty() {
+            self.outline.append(&label("En esta página", "section"))
+        }
+        for (_, start, end) in headers {
+            let offset = *start;
+            if offset < 0 || *end <= offset || *end > self.view.buffer().char_count() {
+                continue;
+            }
+            let text = p
+                .text
+                .chars()
+                .skip(offset as usize)
+                .take((*end - offset) as usize)
+                .collect::<String>();
+            let b = item("go-next-symbolic", text.lines().next().unwrap_or(""));
+            bind(&b, self, move |u| {
+                let buf = u.view.buffer();
+                let at = buf.iter_at_offset(offset.min(buf.char_count()));
+                u.view.grab_focus();
+                buf.place_cursor(&at);
+                let pos = u.view.iter_location(&at);
+                if let Some(pt) = u
+                    .view
+                    .compute_point(&u.paper, &gtk::graphene::Point::new(0., pos.y() as f32))
+                {
+                    let adj = u.paper.vadjustment();
+                    adj.set_value(adj.value() + pt.y() as f64 - 24.)
+                }
+            });
+            self.outline.append(&b)
+        }
+        let linked = |i: usize| {
+            p.blocks
+                .iter()
+                .any(|(_, x)| matches!(x,blocks::Block::Link(j,_) if *j==i))
+        };
+        self.children
+            .set_visible(children[lib.current].iter().any(|i| !linked(*i)));
+        let mut line = Row::new(Horizontal, 12);
+        let mut pair = false;
+        for &i in &children[lib.current] {
+            let p = &lib.pages[i];
+            if linked(i) {
+                continue;
+            }
+            let btn = self.child_button(i, p);
+            if p.card {
+                if !pair {
+                    line = Row::new(Horizontal, 12);
+                    line.set_homogeneous(true);
+                    self.children.append(&line)
+                }
+                line.append(&btn);
+                pair = !pair;
+            } else {
+                self.children.append(&btn);
+                pair = false;
+            }
+        }
+        self.design.cards(lib, &children[lib.current]);
+    }
 }
