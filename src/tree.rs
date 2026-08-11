@@ -283,4 +283,74 @@ impl Ui {
         bind(&btn, self, move |u| u.open(i));
         btn
     }
+    pub fn demo_tree(&self) {
+        let mut l = self.lib.borrow_mut();
+        let root = l.current;
+        l.pages[root]=Page{title:"Bitácora de viaje".into(),folder:"Patagonia".into(),text:"Ruta por el sur\nReservar el primer día para recorrer la costa y dejar la tarde libre para fotografiar el atardecer.\n\n☐  Confirmar los horarios del ferry\n☐  Preparar el equipo de montaña".into(),styles:vec![("h2".into(),0,15)],theme:4,..Default::default()};
+        for (id, (title, text)) in [
+            (
+                "Itinerario",
+                "Puerto Varas, Chiloé y el parque nacional Pumalín.",
+            ),
+            (
+                "Bosques y lagos",
+                "Senderos, refugios y miradores junto al lago.",
+            ),
+            (
+                "Cielo austral",
+                "Lugares para observar las estrellas lejos de la ciudad.",
+            ),
+        ]
+        .into_iter()
+        .enumerate()
+        {
+            l.current = root;
+            l.append_child(id != 0);
+            let i = l.current;
+            let p = &mut l.pages[i];
+            p.title = title.into();
+            p.text = text.into();
+            p.landscape = if id == 1 { 1 } else { 3 };
+            p.theme = if id == 1 { 3 } else { 2 };
+            if id == 0 {
+                l.append_child(false);
+                let i = l.current;
+                l.pages[i].title = "Día 1 · Puerto Varas".into()
+            }
+        }
+        l.current = root;
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn nesting() {
+        let f = std::env::temp_dir()
+            .join(format!("niva-tree-{}", std::process::id()))
+            .join("db.json");
+        let mut l = Library::load(&f).unwrap();
+        l.append_child(true);
+        l.append_child(false);
+        l.pages[1].colors[0] = Some("#132333".into());
+        l.appearance = 2;
+        l.current = 1;
+        l.spaces.push("Otro".into());
+        l.pages[1].space = 1;
+        l.align_children();
+        assert_eq!(l.pages[1].parent, None);
+        assert_eq!(l.pages[2].space, 1);
+        assert_eq!(l.visible_parent(2), Some(1));
+        l.pages[1].trash = true;
+        assert_eq!(l.visible_parent(2), None);
+        l.pages[1].trash = false;
+        l.save(&f).unwrap();
+        let mut copy = Library::load(&f).unwrap();
+        assert!(l.pages == copy.pages);
+        assert_eq!(copy.appearance, 2);
+        copy.pages[1].parent = Some(2);
+        copy.save(&f).unwrap();
+        assert!(Library::load(&f).is_err());
+        std::fs::remove_dir_all(f.parent().unwrap()).unwrap();
+    }
 }
