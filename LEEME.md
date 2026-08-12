@@ -1,4 +1,4 @@
-# Niva Docs 0.8.0
+# Niva Docs 0.9.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -69,13 +69,23 @@ Mermaid, MathJax y Excalidraw se ejecutan localmente en una ventana WebKitGTK. G
 
 Los recursos ya vienen compilados en `engines/assets`. Para reconstruirlos entra en `engines`, ejecuta `npm ci` y luego `bash prepare.sh`. Las licencias están en `engines/licenses`.
 
+## Decoraciones de párrafo
+
+Sitúa el cursor en un párrafo o selecciona varios. En **Formato → Decoraciones** pulsa Enfoque para una barra lateral, Bloque para un fondo translúcido, Marco para un contorno o Línea para un trazo inferior. El símbolo de color junto al nombre abre el selector y aplica ese estilo con el color elegido. El borrador de la sección elimina la decoración sin quitar la tinta ni el resaltado. También puedes buscar los estilos con Ctrl+Espacio.
+
+Cada párrafo de texto admite una decoración independiente. Las filas con tablas, imágenes u otros bloques incrustados se omiten. Las decoraciones se guardan con el documento y se exportan a HTML.
+
 ## Nextcloud
 
 Selecciona un espacio y abre Nextcloud en la barra izquierda. Pega la URL HTTPS de WebDAV que aparece en la configuración de Archivos de Nextcloud, o selecciona una carpeta que el cliente de escritorio ya sincronice. GNOME gestiona el inicio de sesión de WebDAV mediante GVfs. Usa una contraseña de aplicación cuando el servidor lo requiera. La URL debe apuntar a una carpeta existente y no debe incluir credenciales.
 
 Pulsa **Sincronizar ahora** en cada equipo. Niva guarda un JSON por espacio. Incluye la papelera, las subpáginas, las imágenes insertadas y los bloques editables. Las rutas de portadas externas, permisos MCP y preferencias de escritorio quedan fuera. El archivo contiene texto legible. Usa una carpeta privada. Para descargar en otro equipo, crea un espacio vacío del mismo nombre y elige la misma carpeta.
 
-La sincronización es manual. Si ambos lados cambiaron, usa **Descargar copia** para revisar la versión remota en otro espacio. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
+La opción **Sincronización automática** está marcada al configurar un espacio nuevo. En las conexiones de versiones anteriores, actívala una vez por espacio. El cambio de la casilla se guarda al instante en conexiones existentes. Si cambias de carpeta, pulsa **Sincronizar ahora** para confirmar el nuevo destino.
+
+Con Niva abierto, la app comprueba cada espacio conectado al arrancar, unos segundos después de editar y cada minuto. Las descargas esperan a que vuelvas a la biblioteca para no interrumpir la escritura. Coloca el puntero sobre Nextcloud para consultar el estado. Si cierras Niva antes de la subida, los cambios guardados se revisarán al abrir de nuevo. Si WebDAV solicita autenticación, vuelve a pulsar **Sincronizar ahora**.
+
+Si ambos lados cambiaron, usa **Descargar copia** para revisar la versión remota en otro espacio. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
 
 ## Chat y agentes
 

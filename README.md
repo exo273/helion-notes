@@ -2,7 +2,7 @@
 
 Editor de notas para Linux escrito en Rust con GTK 4 y libadwaita. Organiza tus documentos por espacios y cuadernos, crea subpáginas y trabaja con tablas, tarjetas, tableros Kanban, fórmulas y diagramas.
 
-La biblioteca se guarda en el equipo. La sincronización manual con Nextcloud y el acceso de agentes por MCP son opcionales.
+La biblioteca se guarda en el equipo. La sincronización automática o manual con Nextcloud y el acceso de agentes por MCP son opcionales.
 
 ## Compilar e instalar
 
