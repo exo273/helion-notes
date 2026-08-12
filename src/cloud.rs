@@ -7,7 +7,135 @@ type Res<T> = Result<T, String>;
 struct Binding {
     uri: String,
     base: String,
+    #[serde(default)]
+    automatic: bool,
 }
+fn write_binding(path: &std::path::Path, binding: &Binding) -> Res<()> {
+    let conf = serde_json::to_vec(binding).map_err(|e| e.to_string())?;
+    gio::File::for_path(path)
+        .replace_contents(
+            &conf,
+            None,
+            false,
+            gio::FileCreateFlags::PRIVATE,
+            gio::Cancellable::NONE,
+        )
+        .map_err(|e| e.to_string())?;
+    Ok(())
+}
+#[derive(Default)]
+pub struct State {
+    button: glib::WeakRef<Button>,
+    busy: Cell<bool>,
+    edits: RefCell<HashMap<usize, i64>>,
+    polled: RefCell<HashMap<usize, i64>>,
+    reports: RefCell<HashMap<usize, Result<String, String>>>,
+    waiting: RefCell<std::collections::HashSet<usize>>,
+}
+impl State {
+    pub fn saved(&self, id: usize) {
+        self.edits.borrow_mut().insert(id, glib::monotonic_time());
+    }
+    fn due(&self, id: usize, now: i64, home: bool) -> bool {
+        let last = self.polled.borrow().get(&id).copied();
+        let changed = self.edits.borrow().get(&id).copied();
+        last.is_none_or(|t| now - t >= 60_000_000)
+            || changed.is_some_and(|c| now - c >= 4_000_000 && last.is_none_or(|t| c > t))
+            || (home && self.waiting.borrow().contains(&id))
+    }
+    fn report(&self, id: usize, result: Res<String>) {
+        let time = glib::DateTime::now_local()
+            .unwrap()
+            .format("%H:%M")
+            .unwrap();
+        self.reports
+            .borrow_mut()
+            .insert(id, result.map(|s| format!("{s} · {time}")));
+    }
+}
+fn ready(u: &Ui) -> bool {
+    let Some(win) = u.space.root().and_downcast::<ApplicationWindow>() else {
+        return false;
+    };
+    win.is_visible()
+        && !gtk::Window::list_toplevels().iter().any(|w| {
+            w.downcast_ref::<gtk::Window>()
+                .is_some_and(|w| w.is_visible() && w.is_modal())
+        })
+}
+pub fn watch(u: &Rc<Ui>, button: &Button) {
+    if cfg!(debug_assertions)
+        && std::env::var_os("NIVA_PREVIEW").is_some()
+        && std::env::var_os("NIVA_TEST_SYNC").is_none()
+    {
+        return;
+    }
+    let weak = Rc::downgrade(u);
+    u.cloud.button.set(Some(button));
+    let btn = button.downgrade();
+    glib::timeout_add_local(Duration::from_secs(2), move || {
+        let (Some(u), Some(button)) = (weak.upgrade(), btn.upgrade()) else {
+            return glib::ControlFlow::Break;
+        };
+        if u.cloud.busy.get() || u.dirty.get() || !ready(&u) {
+            return glib::ControlFlow::Continue;
+        }
+        let now = glib::monotonic_time();
+        let count = u.lib.borrow().spaces.len();
+        for id in 0..count {
+            if !u.cloud.due(id, now, u.home.is_visible()) {
+                continue;
+            }
+            u.cloud.polled.borrow_mut().insert(id, now);
+            let binding = read(&u.file.with_file_name(format!("nextcloud-{id}.json")));
+            if !binding.automatic || binding.uri.is_empty() || binding.base.is_empty() {
+                continue;
+            }
+            let app = u.clone();
+            let button = button.clone();
+            app.cloud.waiting.borrow_mut().remove(&id);
+            app.cloud.busy.set(true);
+            button.set_tooltip_text(Some("Sincronizando…"));
+            glib::spawn_future_local(async move {
+                let res = sync(&app, None, id, &binding.uri, false, true).await;
+                app.cloud.busy.set(false);
+                app.cloud.report(id, res);
+                feedback(&app, &button);
+            });
+            break;
+        }
+        glib::ControlFlow::Continue
+    });
+}
+fn feedback(u: &Ui, btn: &Button) {
+    let reports = u.cloud.reports.borrow();
+    let lib = u.lib.borrow();
+    let mut list = vec![];
+    for (id, name) in lib.spaces.iter().enumerate() {
+        if let Some(result) = reports.get(&id) {
+            let msg = match result {
+                Ok(s) | Err(s) => s,
+            };
+            list.push(format!("{name} · {msg}"))
+        }
+    }
+    btn.set_tooltip_text(Some(&list.join("\n")));
+    let icon = if reports.values().any(Result::is_err) {
+        "dialog-warning-symbolic"
+    } else if !u.cloud.waiting.borrow().is_empty() {
+        "folder-download-symbolic"
+    } else {
+        "folder-remote-symbolic"
+    };
+    if let Some(image) = btn
+        .child()
+        .and_then(|row| row.first_child())
+        .and_downcast::<gtk::Image>()
+    {
+        image.set_icon_name(Some(icon))
+    }
+}
+
 fn hash(data: &[u8]) -> String {
     glib::compute_checksum_for_data(glib::ChecksumType::Sha256, data)
         .unwrap()
@@ -195,13 +323,21 @@ async fn exchange(
         Plan::Conflict => Err("Las dos versiones difieren. Usa «Descargar copia» para revisarlas en espacios separados.".into()),
     }
 }
-async fn sync(u: &Rc<Ui>, win: &gtk::Window, uri: &str, fork: bool) -> Res<String> {
+async fn sync(
+    u: &Rc<Ui>,
+    win: Option<&gtk::Window>,
+    id: usize,
+    uri: &str,
+    fork: bool,
+    automatic: bool,
+) -> Res<String> {
     if !u.save() {
         return Err("No se pudo guardar la biblioteca.".into());
     }
     let dir = folder(uri)?;
-    let l = u.lib.borrow().clone();
-    let id = l.active;
+    let mut l = u.lib.borrow().clone();
+    let original = l.active;
+    l.active = id;
     let empty = !l.pages.iter().any(|p| p.space == id);
     let local = snapshot(&l)?;
     let name = format!(
@@ -219,9 +355,9 @@ async fn sync(u: &Rc<Ui>, win: &gtk::Window, uri: &str, fork: bool) -> Res<Strin
         );
     }
     if dir.has_uri_scheme("davs") {
-        let op = gtk::MountOperation::new(Some(win));
+        let op = win.map(|w| gtk::MountOperation::new(Some(w)));
         if let Err(e) = dir
-            .mount_enclosing_volume_future(gio::MountMountFlags::NONE, Some(&op))
+            .mount_enclosing_volume_future(gio::MountMountFlags::NONE, op.as_ref())
             .await
         {
             if !e.matches(gio::IOErrorEnum::AlreadyMounted) {
@@ -230,9 +366,18 @@ async fn sync(u: &Rc<Ui>, win: &gtk::Window, uri: &str, fork: bool) -> Res<Strin
         }
     }
     let (data, base, msg) = exchange(&file, local, base, empty, fork).await?;
+    u.cloud.waiting.borrow_mut().remove(&id);
     if let Some(data) = data {
-        let next = merge(&l, &data, fork)?;
-        if !win.is_visible()
+        if win.is_none() && (!u.home.is_visible() || !ready(u)) {
+            u.cloud.waiting.borrow_mut().insert(id);
+            return Ok("Descarga pendiente · vuelve a Documentos".into());
+        }
+        let mut next = merge(&l, &data, fork)?;
+        l.active = original;
+        if !fork {
+            next.active = original;
+        }
+        if win.is_some_and(|w| !w.is_visible())
             || u.dirty.get()
             || serde_json::to_vec(&*u.lib.borrow()).ok() != serde_json::to_vec(&l).ok()
         {
@@ -245,26 +390,24 @@ async fn sync(u: &Rc<Ui>, win: &gtk::Window, uri: &str, fork: bool) -> Res<Strin
         .map_err(|e| e.to_string())?;
         next.save(&u.file).map_err(|e| e.to_string())?;
         u.lib.replace(next);
-        u.mode.set(0);
-        u.query.set_text("");
+        if win.is_some() {
+            u.mode.set(0);
+            u.query.set_text("");
+        }
         u.spaces();
         u.browse();
     }
     if !fork {
-        let conf = serde_json::to_vec(&Binding {
-            uri: uri.into(),
-            base,
-        })
-        .unwrap();
-        gio::File::for_path(path)
-            .replace_contents(
-                &conf,
-                None,
-                false,
-                gio::FileCreateFlags::PRIVATE,
-                gio::Cancellable::NONE,
-            )
-            .map_err(|e| e.to_string())?;
+        if old.uri != uri || old.base != base || old.automatic != automatic {
+            write_binding(
+                &path,
+                &Binding {
+                    uri: uri.into(),
+                    base,
+                    automatic,
+                },
+            )?;
+        }
     }
     Ok(msg)
 }
@@ -290,7 +433,7 @@ pub fn dialog(u: &Rc<Ui>) {
     let id = u.lib.borrow().active;
     row.append(&label(&u.lib.borrow().spaces[id], "brand"));
     let info = label(
-        "Sincronización manual de este espacio, incluida la papelera. Las portadas externas se quedan en el equipo. Usa una carpeta de Nextcloud o la dirección WebDAV de Archivos → Configuración.",
+        "Este espacio incluye la papelera. Elige una carpeta sincronizada o pega la dirección WebDAV de Nextcloud.",
         "subdued",
     );
     info.set_wrap(true);
@@ -326,7 +469,52 @@ pub fn dialog(u: &Rc<Ui>) {
     );
     state.set_wrap(true);
     state.set_max_width_chars(50);
+    if let Some(Ok(s) | Err(s)) = u.cloud.reports.borrow().get(&id) {
+        state.set_text(s)
+    }
+    let auto = gtk::CheckButton::with_label("Sincronización automática");
+    let existing = read(&path);
+    auto.set_active(existing.uri.is_empty() || existing.automatic);
+    row.append(&auto);
+    let desc = label(
+        "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Niva esté abierto. Las descargas se aplican al volver a la biblioteca.",
+        "subdued",
+    );
+    desc.set_wrap(true);
+    desc.set_max_width_chars(50);
+    row.append(&desc);
     row.append(&state);
+    let weak = Rc::downgrade(u);
+    let status = state.clone();
+    auto.connect_toggled(move |check| {
+        let Some(app) = weak.upgrade() else { return };
+        let mut saved = read(&path);
+        if saved.uri.is_empty() {
+            status.set_text("Pulsa Sincronizar ahora para conectar el espacio.");
+            return;
+        }
+        if saved.automatic == check.is_active() {
+            return;
+        }
+        if app.cloud.busy.get() {
+            check.set_active(saved.automatic);
+            status.set_text("Espera a que termine la sincronización.");
+            return;
+        }
+        saved.automatic = check.is_active();
+        if let Err(e) = write_binding(&path, &saved) {
+            check.set_active(!saved.automatic);
+            status.set_text(&e);
+            return;
+        }
+        app.cloud.polled.borrow_mut().remove(&id);
+        app.cloud.waiting.borrow_mut().remove(&id);
+        status.set_text(if saved.automatic {
+            "Sincronización automática activada."
+        } else {
+            "Sincronización automática en pausa."
+        });
+    });
     let line = Row::new(Horizontal, 8);
     line.set_homogeneous(true);
     row.append(&line);
@@ -339,8 +527,14 @@ pub fn dialog(u: &Rc<Ui>) {
         let w = win.downgrade();
         let state = state.clone();
         let e = entry.clone();
+        let auto = auto.clone();
         bind(&b, u, move |u| {
             let Some(w) = w.upgrade() else { return };
+            if u.cloud.busy.replace(true) {
+                state.set_text("Ya hay una sincronización en curso.");
+                return;
+            }
+            let automatic = auto.is_active();
             let u = u.clone();
             let state = state.clone();
             let uri = e.text().trim().to_owned();
@@ -348,7 +542,16 @@ pub fn dialog(u: &Rc<Ui>) {
             w.set_deletable(false);
             state.set_text("Sincronizando…");
             glib::spawn_future_local(async move {
-                let res = sync(&u, &w, &uri, fork).await;
+                let res = sync(&u, Some(&w), id, &uri, fork, automatic).await;
+                u.cloud.busy.set(false);
+                u.cloud
+                    .polled
+                    .borrow_mut()
+                    .insert(id, glib::monotonic_time());
+                u.cloud.report(id, res.clone());
+                if let Some(btn) = u.cloud.button.upgrade() {
+                    feedback(&u, &btn)
+                }
                 w.set_sensitive(true);
                 w.set_deletable(true);
                 match res {
@@ -396,6 +599,24 @@ mod tests {
         assert!(merge(&l, b"{}", false).is_err());
     }
     #[test]
+    fn timers() {
+        let s = State::default();
+        assert!(s.due(0, 0, false));
+        s.polled.borrow_mut().insert(0, 1);
+        assert!(!s.due(0, 60_000_000, false));
+        assert!(s.due(0, 60_000_001, false));
+        s.edits.borrow_mut().insert(0, 2_000_000);
+        assert!(!s.due(0, 5_999_999, true));
+        assert!(s.due(0, 6_000_000, true));
+        s.polled.borrow_mut().insert(0, 6_000_000);
+        s.waiting.borrow_mut().insert(0);
+        assert!(!s.due(0, 7_000_000, false));
+        assert!(s.due(0, 7_000_000, true));
+        let old: Binding =
+            serde_json::from_str(r#"{"uri":"https://example.org","base":"a"}"#).unwrap();
+        assert!(!old.automatic);
+    }
+    #[test]
     fn versions() {
         assert_eq!(plan("a", "a", "b", false), Plan::Pull);
         assert_eq!(plan("a", "b", "a", false), Plan::Push);
@@ -434,4 +655,52 @@ mod tests {
         });
         std::fs::remove_file(path).unwrap()
     }
+}
+
+#[cfg(debug_assertions)]
+pub fn test_watch(u: Rc<Ui>, win: ApplicationWindow) {
+    glib::spawn_future_local(async move {
+        let dir = u.file.parent().unwrap().join("simulated-nextcloud");
+        std::fs::create_dir_all(&dir).unwrap();
+        let uri = dir.to_str().unwrap();
+        let id = u.lib.borrow().active;
+        let file = dir.join(format!(
+            "Niva-{}.json",
+            glib::Uri::escape_string(&u.lib.borrow().spaces[id], None, true)
+        ));
+        sync(&u, None, id, uri, false, true).await.unwrap();
+        assert!(file.exists());
+        u.open(0);
+        u.title.set_text("Cambio local");
+        assert!(u.save());
+        u.cloud
+            .polled
+            .borrow_mut()
+            .insert(id, glib::monotonic_time() - 1);
+        u.cloud.saved(id);
+        glib::timeout_future(Duration::from_secs(7)).await;
+        let mut remote = Library::load(&file).unwrap();
+        assert_eq!(remote.pages[0].title, "Cambio local");
+        remote.pages[0].title = "Cambio remoto".into();
+        remote.save(&file).unwrap();
+        u.cloud.polled.borrow_mut().remove(&id);
+        glib::timeout_future(Duration::from_secs(3)).await;
+        assert!(u.cloud.waiting.borrow().contains(&id));
+        assert_eq!(u.title.text().as_str(), "Cambio local");
+        u.browse();
+        glib::timeout_future(Duration::from_secs(3)).await;
+        assert!(
+            u.lib
+                .borrow()
+                .pages
+                .iter()
+                .any(|p| p.title == "Cambio remoto")
+        );
+        assert_eq!(
+            snapshot(&u.lib.borrow()).unwrap(),
+            std::fs::read(file).unwrap()
+        );
+        println!("SYNC_OK");
+        win.close();
+    });
 }
