@@ -165,3 +165,131 @@ mod imp {
 glib::wrapper! {
  pub struct PaperText(ObjectSubclass<imp::PaperText>) @extends TextView, gtk::Widget, @implements gtk::Accessible,gtk::Buildable,gtk::ConstraintTarget,gtk::Scrollable;
 }
+
+pub fn panel(u: &Rc<Ui>, parent: &Row) {
+    let head = Row::new(Horizontal, 4);
+    let title = label("Decoraciones", "section");
+    title.set_hexpand(true);
+    head.append(&title);
+    let clear = icon("edit-clear-symbolic", "Quitar decoración de los párrafos");
+    bind(&clear, u, |u| u.format("deco:none"));
+    head.append(&clear);
+    parent.append(&head);
+    let mut row = Row::new(Horizontal, 6);
+    for (i, (key, name, symbol, initial)) in KINDS.into_iter().enumerate() {
+        if i % 2 == 0 {
+            row = Row::new(Horizontal, 6);
+            row.set_homogeneous(true);
+            parent.append(&row)
+        }
+        let group = Row::new(Horizontal, 1);
+        group.add_css_class("linked");
+        row.append(&group);
+        let button = Button::builder()
+            .label(name)
+            .focus_on_click(false)
+            .hexpand(true)
+            .css_classes(["decoration"])
+            .build();
+        button.set_widget_name(&format!("deco-{key}"));
+        let paint = Button::builder()
+            .focus_on_click(false)
+            .tooltip_text(format!("Elegir color de {name}"))
+            .css_classes(["deco-color"])
+            .build();
+        let chip = Label::new(None);
+        paint.set_child(Some(&chip));
+        group.append(&button);
+        group.append(&paint);
+        let update = move |c: &str| {
+            chip.set_markup(&format!(
+                "<span foreground='{c}' weight='bold' size='large'>{symbol}</span>"
+            ))
+        };
+        update(initial);
+        let color = Rc::new(RefCell::new(initial.to_owned()));
+        let active = color.clone();
+        bind(&button, u, move |u| {
+            let style = format!("deco:{key}:{}", active.borrow());
+            u.format(&style)
+        });
+        let update = Rc::new(update);
+        let change = update.clone();
+        let current = color.clone();
+        bind(&paint, u, move |u| {
+            let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
+                return;
+            };
+            let weak = Rc::downgrade(u);
+            let page = u.lib.borrow().current;
+            let change = change.clone();
+            let current = current.clone();
+            let start = gdk::RGBA::parse(&*current.borrow()).unwrap();
+            gtk::ColorDialog::builder()
+                .title(format!("Color de {name}"))
+                .modal(true)
+                .with_alpha(false)
+                .build()
+                .choose_rgba(
+                    Some(&win),
+                    Some(&start),
+                    gio::Cancellable::NONE,
+                    move |result| {
+                        if let (Some(u), Ok(c)) = (weak.upgrade(), result)
+                            && u.lib.borrow().current == page
+                        {
+                            let byte = |v: f32| (v * 255.).round() as u8;
+                            let hex = format!(
+                                "#{:02x}{:02x}{:02x}",
+                                byte(c.red()),
+                                byte(c.green()),
+                                byte(c.blue())
+                            );
+                            change(&hex);
+                            current.replace(hex.clone());
+                            u.format(&format!("deco:{key}:{hex}"))
+                        }
+                    },
+                )
+        });
+        let btn = button.downgrade();
+        let refresh = move |b: &TextBuffer| {
+            let Some(btn) = btn.upgrade() else { return };
+            let selection = at(&editor::line(b).0);
+            if let Some((k, c)) = selection.as_deref().and_then(parse)
+                && k == key
+            {
+                btn.add_css_class("selected-deco");
+                update(c);
+                color.replace(c.to_owned());
+            } else {
+                btn.remove_css_class("selected-deco")
+            }
+        };
+        let refresh = Rc::new(refresh);
+        let f = refresh.clone();
+        u.view
+            .buffer()
+            .connect_cursor_position_notify(move |b| f(b));
+        for sig in ["apply-tag", "remove-tag"] {
+            let f = refresh.clone();
+            u.view.buffer().connect_local(sig, true, move |v| {
+                if v[1]
+                    .get::<TextTag>()
+                    .ok()
+                    .and_then(|t| t.name())
+                    .is_some_and(|s| s.starts_with("deco:"))
+                {
+                    f(&v[0].get::<TextBuffer>().unwrap());
+                }
+                None
+            });
+        }
+    }
+}
+#[test]
+fn colors() {
+    assert_eq!(parse("deco:fill:#e24900"), Some(("fill", "#e24900")));
+    assert!(parse("deco:fill:#ffaa0;").is_none());
+    assert!(parse("deco:x:#aaaaaa").is_none());
+}
