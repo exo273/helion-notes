@@ -96,3 +96,72 @@ pub fn css(key: &str) -> Option<String> {
         "display:block;padding:9px 14px;margin:3px 0;{rule}"
     ))
 }
+mod imp {
+    use super::*;
+    use gtk::subclass::prelude::*;
+    #[derive(Default)]
+    pub struct PaperText;
+    #[glib::object_subclass]
+    impl ObjectSubclass for PaperText {
+        const NAME: &'static str = "NivaPaperText";
+        type Type = super::PaperText;
+        type ParentType = TextView;
+    }
+    impl ObjectImpl for PaperText {}
+    impl WidgetImpl for PaperText {}
+    impl TextViewImpl for PaperText {
+        fn snapshot_layer(&self, layer: gtk::TextViewLayer, snapshot: gtk::Snapshot) {
+            if layer == gtk::TextViewLayer::BelowText {
+                let v = self.obj();
+                let width = v.width() as f32;
+                let mut it = v.buffer().start_iter();
+                while !it.is_end() {
+                    if let Some(key) = it
+                        .tags()
+                        .iter()
+                        .filter_map(|t| t.name())
+                        .find(|n| parse(n).is_some())
+                        && let Some((kind, c)) = parse(&key)
+                    {
+                        let (y, h) = v.line_yrange(&it);
+                        if h > 6 && width > 8. {
+                            let y = y as f32 + 2.;
+                            let h = h as f32 - 5.;
+                            let mut color = gdk::RGBA::parse(c).unwrap();
+                            let rect = Rect::new(1., y, width - 2., h);
+                            let frame = RoundedRect::from_rect(rect, 9.);
+                            match kind {
+                                "focus" => {
+                                    let r = Rect::new(2., y, 4., h);
+                                    snapshot.push_rounded_clip(&RoundedRect::from_rect(r, 2.));
+                                    snapshot.append_color(&color, &r);
+                                    snapshot.pop()
+                                }
+                                "fill" => {
+                                    color.set_alpha(0.16);
+                                    snapshot.push_rounded_clip(&frame);
+                                    snapshot.append_color(&color, &rect);
+                                    snapshot.pop()
+                                }
+                                "frame" => snapshot.append_border(&frame, &[1.6; 4], &[color; 4]),
+                                _ => snapshot.append_color(
+                                    &color,
+                                    &Rect::new(1., y + h - 2., width - 2., 2.),
+                                ),
+                            }
+                        }
+                        if !it.forward_line() {
+                            break;
+                        }
+                    } else if !it.forward_to_tag_toggle(None::<&TextTag>) {
+                        break;
+                    }
+                }
+            }
+            self.parent_snapshot_layer(layer, snapshot)
+        }
+    }
+}
+glib::wrapper! {
+ pub struct PaperText(ObjectSubclass<imp::PaperText>) @extends TextView, gtk::Widget, @implements gtk::Accessible,gtk::Buildable,gtk::ConstraintTarget,gtk::Scrollable;
+}
