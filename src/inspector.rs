@@ -234,6 +234,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     ] {
         tools(&fmt, u, keys);
     }
+    decor::panel(u, &fmt);
     group(&fmt, "Color");
     let switch = strip(&fmt);
     let palettes = gtk::Stack::new();
