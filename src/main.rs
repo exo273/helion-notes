@@ -3,6 +3,7 @@ mod blocks;
 mod cloud;
 mod code;
 mod collection;
+mod decor;
 mod design;
 mod diagram;
 mod editor;
@@ -68,6 +69,7 @@ fn svg(data: &'static [u8]) -> gdk::Texture {
     gdk::Texture::from_bytes(&glib::Bytes::from_static(data)).unwrap()
 }
 struct Ui {
+    cloud: cloud::State,
     panels: gtk::Stack,
     active_table: RefCell<std::rc::Weak<table::Table>>,
     cell_label: Label,
@@ -178,6 +180,7 @@ impl Ui {
     fn persist(&self) -> bool {
         match self.lib.borrow().save(&self.file) {
             Ok(()) => {
+                self.cloud.saved(self.lib.borrow().active);
                 self.dirty.set(false);
                 self.status.set_text(&format!(
                     "Guardado  ·  {} palabras",
@@ -409,14 +412,13 @@ fn build(app: &adw::Application) {
     page.append(&title);
     let children = Row::new(Vertical, 8);
     page.append(&children);
-    let view = TextView::builder()
-        .wrap_mode(gtk::WrapMode::WordChar)
-        .pixels_below_lines(5)
-        .pixels_inside_wrap(4)
-        .vexpand(true)
-        .bottom_margin(40)
-        .css_classes(["editor"])
-        .build();
+    let view: TextView = glib::Object::new::<decor::PaperText>().upcast();
+    view.set_wrap_mode(gtk::WrapMode::WordChar);
+    view.set_pixels_below_lines(5);
+    view.set_pixels_inside_wrap(4);
+    view.set_vexpand(true);
+    view.set_bottom_margin(40);
+    view.add_css_class("editor");
     editor::init(&view.buffer());
     let wrap = gtk::Overlay::new();
     wrap.set_child(Some(&view));
@@ -474,6 +476,7 @@ fn build(app: &adw::Application) {
         .build();
     let folder = Entry::builder().placeholder_text("Sin cuaderno").build();
     let u = Rc::new(Ui {
+        cloud: Default::default(),
         panels: gtk::Stack::builder().vhomogeneous(false).build(),
         active_table: Default::default(),
         cell_label: label("Celda", "section"),
@@ -542,6 +545,7 @@ fn build(app: &adw::Application) {
     });
     bind(&chat, &u, agents::dialog);
     bind(&cloud, &u, cloud::dialog);
+    cloud::watch(&u, &cloud);
     library::wire(&u, &back, &newbook, &addspace, &tile, &lines);
     let style = inspector::build(&u, &tools);
     let banner = item("image-x-generic-symbolic", "Ver portada");
@@ -913,6 +917,59 @@ fn build(app: &adw::Application) {
         }
         glib::ControlFlow::Continue
     });
+    #[cfg(debug_assertions)]
+    if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_DECOR").is_some() {
+        u.load();
+        u.title.set_text("Diario de estudio");
+        fn find(w: &gtk::Widget) -> Option<Button> {
+            if w.widget_name() == "deco-focus" {
+                return w.clone().downcast().ok();
+            }
+            let mut child = w.first_child();
+            while let Some(x) = child {
+                if let Some(b) = find(&x) {
+                    return Some(b);
+                }
+                child = x.next_sibling()
+            }
+            None
+        }
+        let focus = find(u.inspector.upcast_ref()).unwrap();
+        let b = u.view.buffer();
+        b.set_text("Luz de tarde\nLa luz entra por el oeste. Probar la paleta cálida antes de mover la mesa.\n\nNotas de impresión\nReservar dos copias en papel mate para comparar los tonos de sombra.\n\nSiguiente prueba\nFotografiar la portada con luz natural y revisar el contraste de los títulos.\n\nEntrega · Viernes a las 16 h");
+        for n in [0, 3, 6] {
+            b.place_cursor(&b.iter_at_line(n).unwrap());
+            u.format("h2")
+        }
+        for (n, k) in [
+            (1, "focus:#a783f7"),
+            (4, "fill:#4f9cf8"),
+            (7, "frame:#22b48f"),
+            (9, "line:#ea9949"),
+        ] {
+            b.place_cursor(&b.iter_at_line(n).unwrap());
+            if n == 1 {
+                focus.emit_clicked()
+            } else {
+                u.format(&format!("deco:{k}"))
+            }
+        }
+        assert!(u.save());
+        let saved = u.current();
+        assert!(saved.html().contains("border-left:4px solid #a783f7"));
+        u.format("deco:none");
+        assert!(u.save());
+        assert!(u.current().styles.len() < saved.styles.len());
+        u.travel(false);
+        assert!(u.save());
+        assert_eq!(u.current().styles, saved.styles);
+        u.load();
+        b.place_cursor(&b.iter_at_line(4).unwrap());
+        if std::env::var_os("NIVA_LIGHT").is_some() {
+            appearance.set_selected(1);
+            u.sync();
+        }
+    }
     let keep = u.clone();
     win.connect_close_request(move |_| {
         if keep.save() {
@@ -922,6 +979,11 @@ fn build(app: &adw::Application) {
         }
     });
     win.present();
+    #[cfg(debug_assertions)]
+    if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_TEST_SYNC").is_some() {
+        cloud::test_watch(u, win);
+        return;
+    }
     if cfg!(debug_assertions)
         && std::env::var_os("NIVA_PREVIEW").is_some()
         && let Ok(kind) = std::env::var("NIVA_ENGINE")
