@@ -220,6 +220,7 @@ impl Page {
         let mut prev = 0;
         let data: Vec<_> = self.text.chars().collect();
         events.entry(data.len() as i32).or_default();
+        let mut decoration = None;
         for (i, changes) in events {
             if i < 0 || i as usize > data.len() {
                 continue;
@@ -263,6 +264,16 @@ impl Page {
             if let Some(c) = ink {
                 attrs += &format!("color:{c};");
             }
+            let current = active.iter().find_map(|k| crate::decor::css(k));
+            if current != decoration {
+                if decoration.is_some() {
+                    out += "</div>";
+                }
+                if let Some(css) = &current {
+                    out += &format!("<div style='{css}'>");
+                }
+                decoration = current;
+            }
             let piece = data[prev..i as usize].iter().collect::<String>();
             if let Some((_, block)) = self.blocks.iter().find(|(at, _)| *at == prev as i32) {
                 out += &block.html()
@@ -277,6 +288,9 @@ impl Page {
                 }
             }
             prev = i as usize;
+        }
+        if decoration.is_some() {
+            out += "</div>"
         }
         out + "</article></html>"
     }
