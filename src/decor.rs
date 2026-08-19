@@ -1,11 +1,11 @@
 use super::*;
 use gtk::{TextBuffer, TextIter, TextTag, graphene::Rect, gsk::RoundedRect};
 
-pub const KINDS: [(&str, &str, &str, &str); 4] = [
-    ("focus", "Enfoque", "▏", "#a783f7"),
-    ("fill", "Bloque", "▰", "#4f9cf8"),
-    ("frame", "Marco", "▢", "#22b48f"),
-    ("line", "Línea", "━", "#ea9949"),
+pub const KINDS: [(&str, &str, &str); 4] = [
+    ("focus", "Enfoque", "#a783f7"),
+    ("fill", "Bloque", "#4f9cf8"),
+    ("frame", "Marco", "#22b48f"),
+    ("line", "Línea", "#ea9949"),
 ];
 
 pub fn parse(key: &str) -> Option<(&str, &str)> {
@@ -47,13 +47,25 @@ fn at(start: &TextIter) -> Option<String> {
         }
     }
 }
+pub fn selected(b: &TextBuffer) -> Option<String> {
+    let (mut start, end) = editor::line(b);
+    loop {
+        if let Some(style) = at(&start) {
+            return Some(style);
+        }
+        if start.line() >= end.line() || !start.forward_line() {
+            return None;
+        }
+    }
+}
 pub fn apply(b: &TextBuffer, key: &str) {
     let (mut a, mut z) = editor::line(b);
     let clear = key == "deco:none";
-    if !clear && !ensure(b, key) {
+    let recolor = key.strip_prefix("deco:color:");
+    if !clear && recolor.is_none() && !ensure(b, key) {
         return;
     }
-    if a == z && !clear {
+    if a == z && !clear && recolor.is_none() {
         let start = a.offset();
         b.insert(&mut z, "Texto");
         a = b.iter_at_offset(start);
@@ -65,19 +77,35 @@ pub fn apply(b: &TextBuffer, key: &str) {
             old.push(tag.clone())
         }
     });
-    for t in old {
-        b.remove_tag(&t, &a, &z)
-    }
-    if clear {
-        return;
-    }
     while a < z {
         let mut end = a;
         if !end.ends_line() {
             end.forward_to_line_end();
         }
         if a < end && !b.slice(&a, &end, true).contains('\u{fffc}') {
-            b.apply_tag_by_name(key, &a, &end)
+            let style = if let Some(color) = recolor {
+                at(&a).and_then(|s| {
+                    let (kind, _) = parse(&s)?;
+                    let value = if color == "default" {
+                        KINDS.iter().find(|k| k.0 == kind)?.2
+                    } else {
+                        color
+                    };
+                    Some(format!("deco:{kind}:{value}"))
+                })
+            } else {
+                Some(key.to_owned())
+            };
+            if let Some(style) = style
+                && (clear || ensure(b, &style))
+            {
+                for t in &old {
+                    b.remove_tag(t, &a, &end)
+                }
+                if !clear {
+                    b.apply_tag_by_name(&style, &a, &end)
+                }
+            }
         }
         if !a.forward_line() {
             break;
@@ -166,7 +194,7 @@ glib::wrapper! {
  pub struct PaperText(ObjectSubclass<imp::PaperText>) @extends TextView, gtk::Widget, @implements gtk::Accessible,gtk::Buildable,gtk::ConstraintTarget,gtk::Scrollable;
 }
 
-pub fn panel(u: &Rc<Ui>, parent: &Row) {
+pub fn panel(u: &Rc<Ui>, parent: &Row, palette: &gtk::ToggleButton) {
     let head = Row::new(Horizontal, 4);
     let title = label("Decoraciones", "section");
     title.set_hexpand(true);
@@ -176,15 +204,12 @@ pub fn panel(u: &Rc<Ui>, parent: &Row) {
     head.append(&clear);
     parent.append(&head);
     let mut row = Row::new(Horizontal, 6);
-    for (i, (key, name, symbol, initial)) in KINDS.into_iter().enumerate() {
+    for (i, (key, name, initial)) in KINDS.into_iter().enumerate() {
         if i % 2 == 0 {
             row = Row::new(Horizontal, 6);
             row.set_homogeneous(true);
             parent.append(&row)
         }
-        let group = Row::new(Horizontal, 1);
-        group.add_css_class("linked");
-        row.append(&group);
         let button = Button::builder()
             .label(name)
             .focus_on_click(false)
@@ -192,65 +217,16 @@ pub fn panel(u: &Rc<Ui>, parent: &Row) {
             .css_classes(["decoration"])
             .build();
         button.set_widget_name(&format!("deco-{key}"));
-        let paint = Button::builder()
-            .focus_on_click(false)
-            .tooltip_text(format!("Elegir color de {name}"))
-            .css_classes(["deco-color"])
-            .build();
-        let chip = Label::new(None);
-        paint.set_child(Some(&chip));
-        group.append(&button);
-        group.append(&paint);
-        let update = move |c: &str| {
-            chip.set_markup(&format!(
-                "<span foreground='{c}' weight='bold' size='large'>{symbol}</span>"
-            ))
-        };
-        update(initial);
+        row.append(&button);
         let color = Rc::new(RefCell::new(initial.to_owned()));
         let active = color.clone();
+        let palette = palette.downgrade();
         bind(&button, u, move |u| {
             let style = format!("deco:{key}:{}", active.borrow());
-            u.format(&style)
-        });
-        let update = Rc::new(update);
-        let change = update.clone();
-        let current = color.clone();
-        bind(&paint, u, move |u| {
-            let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
-                return;
-            };
-            let weak = Rc::downgrade(u);
-            let page = u.lib.borrow().current;
-            let change = change.clone();
-            let current = current.clone();
-            let start = gdk::RGBA::parse(&*current.borrow()).unwrap();
-            gtk::ColorDialog::builder()
-                .title(format!("Color de {name}"))
-                .modal(true)
-                .with_alpha(false)
-                .build()
-                .choose_rgba(
-                    Some(&win),
-                    Some(&start),
-                    gio::Cancellable::NONE,
-                    move |result| {
-                        if let (Some(u), Ok(c)) = (weak.upgrade(), result)
-                            && u.lib.borrow().current == page
-                        {
-                            let byte = |v: f32| (v * 255.).round() as u8;
-                            let hex = format!(
-                                "#{:02x}{:02x}{:02x}",
-                                byte(c.red()),
-                                byte(c.green()),
-                                byte(c.blue())
-                            );
-                            change(&hex);
-                            current.replace(hex.clone());
-                            u.format(&format!("deco:{key}:{hex}"))
-                        }
-                    },
-                )
+            u.format(&style);
+            if let Some(p) = palette.upgrade() {
+                p.set_active(true)
+            }
         });
         let btn = button.downgrade();
         let refresh = move |b: &TextBuffer| {
@@ -260,7 +236,6 @@ pub fn panel(u: &Rc<Ui>, parent: &Row) {
                 && k == key
             {
                 btn.add_css_class("selected-deco");
-                update(c);
                 color.replace(c.to_owned());
             } else {
                 btn.remove_css_class("selected-deco")
