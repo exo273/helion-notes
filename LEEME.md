@@ -1,4 +1,4 @@
-# Niva Docs 0.9.1
+# Niva Docs 0.10.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -11,6 +11,12 @@ Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/niva-ejemplos` despu�
 Crea una página con Ctrl+N. Pulsa Intro en el título para escribir. Selecciona texto y usa el panel derecho, o pulsa Ctrl+B, Ctrl+I y Ctrl+U. Pulsa una casilla para marcarla. Para agrupar páginas escribe el mismo nombre de cuaderno en Info. Las vistas de la izquierda abren la biblioteca del espacio activo. Para restaurar, abre la página en la papelera y pulsa la flecha de restauración.
 
 Ctrl+L y Ctrl+R alternan los paneles. Ctrl+F busca en títulos, carpetas y contenido. El guardado es automático y Ctrl+S lo fuerza. Deshacer y rehacer se aplican a la edición de texto y bloques de la página abierta. La exportación HTML conserva el texto con formato básico y no incorpora la portada.
+
+## Exportar a PDF
+
+Abre una página y pulsa **Ctrl+P** o elige **Exportar página → Exportar a PDF** en la barra superior. También puedes usar **Exportar PDF** en el panel de información. Elige el nombre y la carpeta de destino.
+
+Niva genera el PDF localmente en A4 con fondo blanco y texto seleccionable. Incluye la portada si está activada, las decoraciones, imágenes, tablas y vistas previas de diagramas y fórmulas. Solo se exporta la página abierta. Las subpáginas aparecen por su título.
 
 ## Datos
 
