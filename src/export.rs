@@ -59,3 +59,115 @@ fn printer() -> Result<String, String> {
         .cloned()
         .ok_or("GTK no encontró la impresora virtual de archivos.".into())
 }
+async fn pdf(p: &Page) -> Result<Vec<u8>, String> {
+    let name = printer()?;
+    let (file, stream) = gio::File::new_tmp(Some("niva-XXXXXX.pdf")).map_err(|e| e.to_string())?;
+    let tmp = Temp(file);
+    stream
+        .close(gio::Cancellable::NONE)
+        .map_err(|e| e.to_string())?;
+    let web = webkit6::WebView::new();
+    let settings = webkit6::Settings::new();
+    settings.set_enable_javascript(false);
+    settings.set_print_backgrounds(true);
+    web.set_settings(&settings);
+    let setup = gtk::PageSetup::new();
+    setup.set_paper_size(&gtk::PaperSize::new(Some("iso_a4")));
+    setup.set_top_margin(17., gtk::Unit::Mm);
+    setup.set_bottom_margin(17., gtk::Unit::Mm);
+    setup.set_left_margin(18., gtk::Unit::Mm);
+    setup.set_right_margin(18., gtk::Unit::Mm);
+    let print = gtk::PrintSettings::new();
+    print.set_printer(&name);
+    print.set("output-file-format", Some("pdf"));
+    print.set("output-uri", Some(&tmp.0.uri()));
+    let (tx, rx) = futures_channel::oneshot::channel();
+    let done = Rc::new(RefCell::new(Some(tx)));
+    let finish = move |res: Result<(), String>| {
+        if let Some(tx) = done.borrow_mut().take() {
+            let _ = tx.send(res);
+        }
+    };
+    let (tx, rxload) = futures_channel::oneshot::channel();
+    let loaded = Rc::new(RefCell::new(Some(tx)));
+    let failed = loaded.clone();
+    web.connect_load_failed(move |_, _, _, e| {
+        if let Some(tx) = failed.borrow_mut().take() {
+            let _ = tx.send(Err(e.to_string()));
+        }
+        true
+    });
+    web.connect_load_changed(move |_, event| {
+        if event == webkit6::LoadEvent::Finished
+            && let Some(tx) = loaded.borrow_mut().take()
+        {
+            let _ = tx.send(Ok(()));
+        }
+    });
+    web.load_html(&html(p), None);
+    rxload.await.map_err(|_| "Error al cargar la página.")??;
+    let op = webkit6::PrintOperation::new(&web);
+    op.set_page_setup(&setup);
+    op.set_print_settings(&print);
+    let error = finish.clone();
+    op.connect_failed(move |_, e| error(Err(e.to_string())));
+    op.connect_finished(move |_| finish(Ok(())));
+    op.print();
+    rx.await.map_err(|_| "No se completó la impresión.")??;
+    let (data, _) = tmp
+        .0
+        .load_contents_future()
+        .await
+        .map_err(|e| e.to_string())?;
+    if !data.starts_with(b"%PDF-") || !data.trim_ascii_end().ends_with(b"%%EOF") {
+        return Err("El PDF generado está incompleto.".into());
+    }
+    Ok(data.to_vec())
+}
+async fn write(file: &gio::File, p: &Page, as_pdf: bool, exclusive: bool) -> Result<(), String> {
+    let bytes = if as_pdf {
+        glib::future_with_timeout(Duration::from_secs(90), pdf(p))
+            .await
+            .map_err(|_| "Tiempo de exportación agotado.")??
+    } else {
+        p.html().into_bytes()
+    };
+    if exclusive {
+        let stream = file
+            .create_future(gio::FileCreateFlags::PRIVATE, glib::Priority::DEFAULT)
+            .await
+            .map_err(|e| e.to_string())?;
+        let (_, _, failure) = stream
+            .write_all_future(bytes, glib::Priority::DEFAULT)
+            .await
+            .map_err(|(_, e)| e.to_string())?;
+        stream
+            .close_future(glib::Priority::DEFAULT)
+            .await
+            .map_err(|e| e.to_string())?;
+        if let Some(e) = failure {
+            return Err(e.to_string());
+        }
+    } else {
+        file.replace_contents_future(
+            bytes,
+            None,
+            false,
+            gio::FileCreateFlags::REPLACE_DESTINATION,
+        )
+        .await
+        .map_err(|(_, e)| e.to_string())?;
+    }
+    Ok(())
+}
+fn destination(file: &gio::File, ext: &str) -> Result<(gio::File, bool), String> {
+    let mut name = file.basename().ok_or("Elige un nombre de archivo.")?;
+    match name.extension() {
+        Some(current) if current.eq_ignore_ascii_case(ext) => Ok((file.clone(), false)),
+        None => {
+            name.set_extension(ext);
+            Ok((file.parent().ok_or("Elige una carpeta.")?.child(name), true))
+        }
+        _ => Err(format!("Usa la extensión .{ext}")),
+    }
+}
