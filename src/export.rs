@@ -171,3 +171,117 @@ fn destination(file: &gio::File, ext: &str) -> Result<(gio::File, bool), String>
         _ => Err(format!("Usa la extensión .{ext}")),
     }
 }
+pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
+    if !u.paper.is_visible() || !u.save() {
+        return;
+    }
+    let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let p = u.current();
+    let u = u.clone();
+    glib::spawn_future_local(async move {
+        let ext = if as_pdf { "pdf" } else { "html" };
+        let filter = gtk::FileFilter::new();
+        filter.add_suffix(ext);
+        let filters = gio::ListStore::new::<gtk::FileFilter>();
+        filters.append(&filter);
+        let dialog = gtk::FileDialog::builder()
+            .title(if as_pdf {
+                "Exportar a PDF"
+            } else {
+                "Exportar a HTML"
+            })
+            .modal(true)
+            .filters(&filters)
+            .initial_name(format!("{}.{ext}", p.name().replace('/', "-")))
+            .build();
+        let Ok(file) = dialog.save_future(Some(&win)).await else {
+            return;
+        };
+        let (file, exclusive) = match destination(&file, ext) {
+            Ok(dest) => dest,
+            Err(e) => {
+                gtk::AlertDialog::builder()
+                    .message(e)
+                    .build()
+                    .show(Some(&win));
+                return;
+            }
+        };
+        u.status.set_text("Exportando…");
+        let _hold = win.application().map(|app| app.hold());
+        let result = write(&file, &p, as_pdf, exclusive).await;
+        match result {
+            Ok(()) => u.status.set_text(if as_pdf {
+                "PDF exportado"
+            } else {
+                "HTML exportado"
+            }),
+            Err(e) => {
+                u.status.set_text("Error al exportar");
+                gtk::AlertDialog::builder()
+                    .message("No se pudo exportar la página")
+                    .detail(e)
+                    .build()
+                    .show(Some(&win))
+            }
+        }
+    });
+}
+#[cfg(debug_assertions)]
+pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
+    glib::spawn_future_local(async move {
+        let lib = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
+        for i in [3, 2] {
+            let p = &lib.pages[i];
+            page.text.push_str(&format!("\n\n{}\n", p.name()));
+            let at = page.text.chars().count() as i32;
+            page.text += &p.text;
+            page.blocks
+                .extend(p.blocks.iter().map(|(n, b)| (at + n, b.clone())));
+        }
+        page.text += "\n\nFin de la prueba de exportación.";
+        match write(&gio::File::for_path(path), &page, true, false).await {
+            Ok(()) => {
+                println!("PDF_OK")
+            }
+            Err(e) => eprintln!("PDF: {e}"),
+        }
+        win.close()
+    });
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn output_extensions() {
+        let file = gio::File::for_path("/tmp/Nota en español");
+        let (target, new) = destination(&file, "pdf").unwrap();
+        assert!(new);
+        assert_eq!(
+            target.basename().unwrap().to_str(),
+            Some("Nota en español.pdf")
+        );
+        assert!(
+            !destination(&gio::File::for_path("/tmp/Nota.PDF"), "pdf")
+                .unwrap()
+                .1
+        );
+        assert!(destination(&gio::File::for_path("/tmp/documentos.json"), "pdf").is_err());
+    }
+    #[test]
+    fn printable_document() {
+        let p = Page {
+            title: "Título <prueba>".into(),
+            text: "Fórmula".into(),
+            styles: vec![("deco:focus:#a783f7".into(), 0, 7)],
+            ..Default::default()
+        };
+        let s = html(&p);
+        assert!(s.contains("Título &lt;prueba&gt;") && s.contains("border-left:4px solid #a783f7"));
+        assert!(!s.contains("<img class='cover'"));
+        assert!(!p.html().contains("print-color-adjust"));
+    }
+}
