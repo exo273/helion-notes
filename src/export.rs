@@ -1,3 +1,4 @@
+mod book;
 use super::*;
 use std::sync::{Arc, OnceLock};
 use webkit6::prelude::*;
@@ -59,8 +60,12 @@ fn printer() -> Result<String, String> {
         .cloned()
         .ok_or("GTK no encontró la impresora virtual de archivos.".into())
 }
-async fn pdf(p: &Page) -> Result<Vec<u8>, String> {
-    let name = printer()?;
+async fn print_html(html: &str, name: &str) -> Result<Vec<u8>, String> {
+    glib::future_with_timeout(Duration::from_secs(90), print_sheet(html, name))
+        .await
+        .map_err(|_| "Tiempo de exportación agotado.")?
+}
+async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
     let (file, stream) = gio::File::new_tmp(Some("niva-XXXXXX.pdf")).map_err(|e| e.to_string())?;
     let tmp = Temp(file);
     stream
@@ -78,7 +83,7 @@ async fn pdf(p: &Page) -> Result<Vec<u8>, String> {
     setup.set_left_margin(18., gtk::Unit::Mm);
     setup.set_right_margin(18., gtk::Unit::Mm);
     let print = gtk::PrintSettings::new();
-    print.set_printer(&name);
+    print.set_printer(name);
     print.set("output-file-format", Some("pdf"));
     print.set("output-uri", Some(&tmp.0.uri()));
     let (tx, rx) = futures_channel::oneshot::channel();
@@ -104,7 +109,7 @@ async fn pdf(p: &Page) -> Result<Vec<u8>, String> {
             let _ = tx.send(Ok(()));
         }
     });
-    web.load_html(&html(p), None);
+    web.load_html(html, None);
     rxload.await.map_err(|_| "Error al cargar la página.")??;
     let op = webkit6::PrintOperation::new(&web);
     op.set_page_setup(&setup);
@@ -124,13 +129,16 @@ async fn pdf(p: &Page) -> Result<Vec<u8>, String> {
     }
     Ok(data.to_vec())
 }
-async fn write(file: &gio::File, p: &Page, as_pdf: bool, exclusive: bool) -> Result<(), String> {
+async fn write(
+    file: &gio::File,
+    chapters: &[book::Chapter],
+    as_pdf: bool,
+    exclusive: bool,
+) -> Result<(), String> {
     let bytes = if as_pdf {
-        glib::future_with_timeout(Duration::from_secs(90), pdf(p))
-            .await
-            .map_err(|_| "Tiempo de exportación agotado.")??
+        book::render(chapters).await?
     } else {
-        p.html().into_bytes()
+        chapters[0].page.html().into_bytes()
     };
     if exclusive {
         let stream = file
@@ -178,7 +186,7 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
     let Some(win) = u.view.root().and_downcast::<ApplicationWindow>() else {
         return;
     };
-    let p = u.current();
+    let chapters = book::branch(&u.lib.borrow(), as_pdf);
     let u = u.clone();
     glib::spawn_future_local(async move {
         let ext = if as_pdf { "pdf" } else { "html" };
@@ -194,7 +202,10 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
             })
             .modal(true)
             .filters(&filters)
-            .initial_name(format!("{}.{ext}", p.name().replace('/', "-")))
+            .initial_name(format!(
+                "{}.{ext}",
+                chapters[0].page.name().replace('/', "-")
+            ))
             .build();
         let Ok(file) = dialog.save_future(Some(&win)).await else {
             return;
@@ -211,7 +222,7 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
         };
         u.status.set_text("Exportando…");
         let _hold = win.application().map(|app| app.hold());
-        let result = write(&file, &p, as_pdf, exclusive).await;
+        let result = write(&file, &chapters, as_pdf, exclusive).await;
         match result {
             Ok(()) => u.status.set_text(if as_pdf {
                 "PDF exportado"
@@ -242,7 +253,48 @@ pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
                 .extend(p.blocks.iter().map(|(n, b)| (at + n, b.clone())));
         }
         page.text += "\n\nFin de la prueba de exportación.";
-        match write(&gio::File::for_path(path), &page, true, false).await {
+        let mut sample = lib;
+        sample.pages = vec![
+            page,
+            Page {
+                title: "Investigación & diseño".into(),
+                text: "Primera subpágina".into(),
+                parent: Some(0),
+                card: true,
+                cover: true,
+                ..Default::default()
+            },
+            Page {
+                title: "Conclusiones".into(),
+                text: "Última sección".into(),
+                parent: Some(0),
+                ..Default::default()
+            },
+            Page {
+                title: "Análisis".into(),
+                text: "Página anidada".into(),
+                parent: Some(1),
+                ..Default::default()
+            },
+        ];
+        sample.current = 0;
+        if std::env::var_os("NIVA_LONG").is_some() {
+            for i in 0..18 {
+                sample.pages.push(Page {
+                    title: format!("Notas adicionales {i}"),
+                    parent: Some(0),
+                    ..Default::default()
+                });
+            }
+        }
+        match write(
+            &gio::File::for_path(path),
+            &book::branch(&sample, true),
+            true,
+            false,
+        )
+        .await
+        {
             Ok(()) => {
                 println!("PDF_OK")
             }
