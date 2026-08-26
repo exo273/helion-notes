@@ -1,6 +1,6 @@
 # Niva Docs
 
-Editor de notas para Linux escrito en Rust con GTK 4 y libadwaita. Organiza tus documentos por espacios y cuadernos, crea subpáginas y trabaja con tablas, tarjetas, tableros Kanban, fórmulas y diagramas. Exporta la página abierta a PDF con **Ctrl+P** o elige PDF o HTML en **Exportar página**.
+Editor de notas para Linux escrito en Rust con GTK 4 y libadwaita. Organiza tus documentos por espacios y cuadernos, crea subpáginas y trabaja con tablas, tarjetas, tableros Kanban, fórmulas y diagramas. Pulsa **Ctrl+P** para exportar un PDF con todas las subpáginas, tarjetas, índice interactivo y marcadores. También puedes exportar la página abierta a HTML desde **Exportar página**.
 
 La biblioteca se guarda en el equipo. La sincronización automática o manual con Nextcloud y el acceso de agentes por MCP son opcionales.
 
