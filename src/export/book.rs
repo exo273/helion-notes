@@ -78,3 +78,57 @@ fn contents(chapters: &[Chapter], starts: &[usize]) -> String {
     }
     s + "</html>"
 }
+
+fn link(doc: &mut Document, page: ObjectId, rect: [i32; 4], target: ObjectId) -> lopdf::Result<()> {
+    let id = doc.add_object(dictionary! {
+        "Type"=>"Annot","Subtype"=>"Link",
+        "Rect"=>rect.into_iter().map(Object::from).collect::<Vec<_>>(),
+        "Border"=>vec![0.into(),0.into(),0.into()],
+        "Dest"=>vec![target.into(),"Fit".into()]
+    });
+    let p = doc.get_dictionary_mut(page)?;
+    if !p.has(b"Annots") {
+        p.set("Annots", Vec::<Object>::new());
+    }
+    p.get_mut(b"Annots")?.as_array_mut()?.push(id.into());
+    Ok(())
+}
+
+fn footer(
+    doc: &mut Document,
+    page: ObjectId,
+    font: ObjectId,
+    number: usize,
+    total: usize,
+    index: Option<ObjectId>,
+    parent: Option<ObjectId>,
+) -> lopdf::Result<()> {
+    let resources = doc.get_or_create_resources(page)?.as_dict_mut()?;
+    if !resources.has(b"Font") {
+        resources.set("Font", dictionary! {});
+    }
+    resources
+        .get_mut(b"Font")?
+        .as_dict_mut()?
+        .set("NivaNav", font);
+    let mut text = format!(
+        "Q q 0.38 0.35 0.47 rg BT /NivaNav 9 Tf 1 0 0 1 495 25 Tm ({number} / {total}) Tj "
+    );
+    if let Some(target) = index {
+        text += r"0.39 0.24 0.73 rg 1 0 0 1 51 25 Tm (Volver al \355ndice) Tj ";
+        link(doc, page, [48, 17, 118, 39], target)?;
+    }
+    if let Some(target) = parent {
+        text += r"1 0 0 1 140 25 Tm (P\341gina superior) Tj ";
+        link(doc, page, [136, 17, 211, 39], target)?;
+    }
+    text += "ET Q";
+    // Isolate the WebKit transform (top-left origin) from the PDF footer.
+    let save = doc.add_object(lopdf::Stream::new(dictionary! {}, b"q\n".to_vec()));
+    doc.add_page_contents(page, text.into_bytes())?;
+    doc.get_dictionary_mut(page)?
+        .get_mut(b"Contents")?
+        .as_array_mut()?
+        .insert(0, save.into());
+    Ok(())
+}
