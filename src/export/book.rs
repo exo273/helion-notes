@@ -231,3 +231,108 @@ pub(super) async fn render(chapters: &[Chapter]) -> Result<Vec<u8>, String> {
     let doc = Document::load_mem(&bytes).map_err(|e| e.to_string())?;
     assemble(doc, parts, chapters).map_err(|e| format!("No se pudo crear el índice. {e}"))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn only_visible_descendants_in_reading_order() {
+        let mut lib = Library::parse(include_bytes!("../../engines/samples.json")).unwrap();
+        lib.current = 1;
+        lib.pages = [
+            None,
+            Some(0),
+            Some(1),
+            Some(1),
+            Some(2),
+            Some(1),
+            Some(5),
+            Some(1),
+        ]
+        .into_iter()
+        .enumerate()
+        .map(|(i, parent)| Page {
+            parent,
+            title: format!("Nota {i}"),
+            card: i == 2,
+            trash: i == 5,
+            space: usize::from(i == 7),
+            ..Default::default()
+        })
+        .collect();
+        let chapters = branch(&lib, true);
+        assert_eq!(
+            chapters
+                .iter()
+                .map(|c| (c.page.name(), c.parent, c.depth))
+                .collect::<Vec<_>>(),
+            vec![
+                ("Nota 1", None, 0),
+                ("Nota 2", Some(0), 1),
+                ("Nota 4", Some(1), 2),
+                ("Nota 3", Some(0), 1)
+            ]
+        );
+        assert_eq!(branch(&lib, false).len(), 1);
+    }
+    fn sheets(n: usize) -> Document {
+        let mut doc = Document::with_version("1.4");
+        let tree = doc.new_object_id();
+        let mut kids = vec![];
+        for _ in 0..n {
+            let page=doc.add_object(dictionary!{"Type"=>"Page","Parent"=>tree,"Resources"=>dictionary!{},"MediaBox"=>vec![0.into(),0.into(),595.into(),842.into()]});
+            kids.push(page.into());
+        }
+        doc.objects.insert(
+            tree,
+            dictionary! {"Type"=>"Pages","Kids"=>kids,"Count"=>n as i64}.into(),
+        );
+        let root = doc.add_object(dictionary! {"Type"=>"Catalog","Pages"=>tree});
+        doc.trailer.set("Root", root);
+        doc
+    }
+
+    #[test]
+    fn links_include_continuations_and_second_index_sheet() {
+        let chapters = (0..=ROWS)
+            .map(|i| Chapter {
+                page: Page::default(),
+                parent: i.checked_sub(1).map(|_| 0),
+                depth: usize::from(i > 0),
+            })
+            .collect::<Vec<_>>();
+        let parts = (0..=ROWS)
+            .map(|i| sheets(if i == 0 { 2 } else { 1 }))
+            .collect();
+        let pdf = assemble(sheets(2), parts, &chapters).unwrap();
+        let doc = Document::load_mem(&pdf).unwrap();
+        let ids = doc.page_iter().collect::<Vec<_>>();
+        assert_eq!(ids.len(), ROWS + 4);
+        assert!(doc.catalog().unwrap().has(b"Outlines"));
+        let destinations = |id| {
+            doc.get_dictionary(id)
+                .unwrap()
+                .get(b"Annots")
+                .unwrap()
+                .as_array()
+                .unwrap()
+                .iter()
+                .map(|a| {
+                    doc.get_dictionary(a.as_reference().unwrap())
+                        .unwrap()
+                        .get(b"Dest")
+                        .unwrap()
+                        .as_array()
+                        .unwrap()[0]
+                        .as_reference()
+                        .unwrap()
+                })
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(destinations(ids[0])[1], ids[4]);
+        assert_eq!(destinations(ids[3]), vec![ids[0]]);
+        let last = *ids.last().unwrap();
+        assert_eq!(destinations(ids[1]), vec![last]);
+        assert_eq!(destinations(last), vec![ids[1], ids[2]]);
+    }
+}
