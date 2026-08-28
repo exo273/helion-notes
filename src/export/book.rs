@@ -132,3 +132,102 @@ fn footer(
         .insert(0, save.into());
     Ok(())
 }
+
+fn assemble(
+    mut doc: Document,
+    parts: Vec<Document>,
+    chapters: &[Chapter],
+) -> lopdf::Result<Vec<u8>> {
+    let index: Vec<_> = doc.page_iter().collect();
+    if index.len() != chapters.len().div_ceil(ROWS) {
+        return Err(std::io::Error::other("Número de páginas inesperado").into());
+    }
+    // Preserve each original page tree, including inherited resources.
+    let root = doc.new_object_id();
+    let toc = doc.catalog()?.get(b"Pages")?.as_reference()?;
+    let mut kids = vec![toc.into()];
+    doc.get_dictionary_mut(toc)?.set("Parent", root);
+    let mut pages = Vec::new();
+    for mut part in parts {
+        part.renumber_objects_with(doc.max_id + 1);
+        let tree = part.catalog()?.get(b"Pages")?.as_reference()?;
+        part.get_dictionary_mut(tree)?.set("Parent", root);
+        kids.push(tree.into());
+        let ids: Vec<_> = part.page_iter().collect();
+        if ids.is_empty() {
+            return Err(std::io::Error::other("Número de páginas inesperado").into());
+        }
+        pages.push(ids);
+        doc.max_id = part.max_id;
+        doc.objects.append(&mut part.objects);
+    }
+    let total = index.len() + pages.iter().map(Vec::len).sum::<usize>();
+    doc.objects.insert(
+        root,
+        dictionary! {"Type"=>"Pages","Kids"=>kids,"Count"=>total as i64}.into(),
+    );
+    doc.catalog_mut()?.set("Pages", root);
+    let font=doc.add_object(dictionary!{"Type"=>"Font","Subtype"=>"Type1","BaseFont"=>"Helvetica","Encoding"=>"WinAnsiEncoding"});
+    doc.add_bookmark(Bookmark::new("Índice".into(), [0.; 3], 2, index[0]), None);
+    for (i, &id) in index.iter().enumerate() {
+        footer(&mut doc, id, font, i + 1, total, None, None)?;
+    }
+    let mut marks = Vec::new();
+    let mut number = index.len();
+    for (i, ch) in chapters.iter().enumerate() {
+        let target = pages[i][0];
+        let toc_page = index[i / ROWS];
+        // WebKit prints the rows but drops HTML fragment links. Use the
+        // same A4 dimensions and row geometry for native PDF annotations.
+        let y = |row: i32| {
+            842 - (((MARGIN as f32 + (TOP + row * HEIGHT) as f32 * 1.74) * 72. / 25.4).round()
+                as i32)
+        };
+        let row = (i % ROWS) as i32;
+        link(&mut doc, toc_page, [50, y(row + 1), 545, y(row)], target)?;
+        let mark = doc.add_bookmark(
+            Bookmark::new(ch.page.name().into(), [0.; 3], 0, target),
+            ch.parent.map(|p| marks[p]),
+        );
+        marks.push(mark);
+        for &id in &pages[i] {
+            number += 1;
+            footer(
+                &mut doc,
+                id,
+                font,
+                number,
+                total,
+                Some(toc_page),
+                ch.parent.map(|p| pages[p][0]),
+            )?;
+        }
+    }
+    if let Some(outline) = doc.build_outline() {
+        doc.catalog_mut()?.set("Outlines", outline);
+    }
+    doc.prune_objects();
+    let mut data = Vec::new();
+    doc.save_to(&mut data)?;
+    Ok(data)
+}
+
+pub(super) async fn render(chapters: &[Chapter]) -> Result<Vec<u8>, String> {
+    let name = printer()?;
+    let mut parts = Vec::new();
+    let mut starts = Vec::new();
+    let mut next = chapters.len().div_ceil(ROWS) + 1;
+    for ch in chapters {
+        let bytes = print_html(&html(&ch.page), &name).await?;
+        if chapters.len() == 1 {
+            return Ok(bytes);
+        }
+        let part = Document::load_mem(&bytes).map_err(|e| e.to_string())?;
+        starts.push(next);
+        next += part.page_iter().count();
+        parts.push(part);
+    }
+    let bytes = print_html(&contents(chapters, &starts), &name).await?;
+    let doc = Document::load_mem(&bytes).map_err(|e| e.to_string())?;
+    assemble(doc, parts, chapters).map_err(|e| format!("No se pudo crear el índice. {e}"))
+}
