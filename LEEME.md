@@ -1,4 +1,4 @@
-# Niva Docs 0.11.0
+# Niva Docs 0.12.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -63,9 +63,17 @@ Selecciona texto o sitúa el cursor en una palabra. En Formato elige Texto o Res
 
 Despliega Más opciones para ver los estilos de párrafo, la alineación, la sangría, la fuente de página y Limpiar formato. Página y Tarjeta están en Insertar.
 
+## Edición por bloques
+
+Pasa el puntero por un párrafo, una tabla o un bloque incrustado. Arrastra el tirador ⠿ del margen izquierdo y suéltalo donde aparezca la línea de color. Cada párrafo se mueve completo, aunque ocupe varias líneas en pantalla.
+
+Haz clic en ⠿ para insertar debajo, duplicar, subir, bajar o eliminar. Duplicar una referencia a una subpágina conserva el vínculo al original. Ctrl+Z deshace el cambio y Ctrl+Y lo rehace.
+
+Escribe `# Título`, `## Subtítulo`, `### Encabezado` o `> Cita` y pulsa Intro al final del párrafo para aplicar el formato. Con Mayús+Intro conservas los caracteres literales.
+
 ## Herramientas de edición
 
-Escribe `/` en una línea vacía o pulsa Ctrl+Espacio. Busca una acción y pulsa Intro. Esc cierra el menú. Selecciona texto para abrir la barra flotante y aplicar formato o resaltado translúcido. Usa Alt+Mayús+↑ o ↓ para mover párrafos y las flechas del bloque para reordenarlo. Formato → Más opciones permite convertir un párrafo en página o tarjeta.
+Escribe `/` en una línea vacía o pulsa Ctrl+Espacio. Filtra las acciones escribiendo, elige con ↑ o ↓ y pulsa Intro. Esc cierra el menú. Selecciona texto para abrir la barra flotante y aplicar formato o resaltado translúcido. Usa Alt+Mayús+↑ o ↓ para mover párrafos y las flechas del bloque para reordenarlo. Formato → Más opciones permite convertir un párrafo en página o tarjeta.
 
 En las tablas, haz clic en una celda para cambiar la alineación, negrita y formato numérico. Ctrl+V pega datos tabulados desde esa celda. Las colecciones tienen tres vistas sobre los mismos registros. El tablero usa Pendiente, En curso y Listo. Cambia el estado con el selector o arrastra el asa hacia otra columna.
 
