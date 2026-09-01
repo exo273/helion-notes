@@ -66,7 +66,7 @@ fn replace(b: &Buf, i: i32, len: i32, s: &str) {
         b.insert(&mut a, s);
     }
 }
-fn normalize(b: &Buf, first: i32, last: i32) {
+pub fn normalize(b: &Buf, first: i32, last: i32) {
     let mut i = first.max(0);
     while i > 0 && parse(&read(b, i - 1)).is_some() {
         i -= 1
@@ -236,6 +236,51 @@ fn handle(b: &Buf, key: gdk::Key, mods: gdk::ModifierType) -> bool {
     b.end_user_action();
     true
 }
+// Only consume complete headings and quotes. Shift+Enter keeps the literal markup.
+fn markdown(u: &Rc<Ui>, key: gdk::Key, mods: gdk::ModifierType) -> bool {
+    use gdk::{Key as K, ModifierType as M};
+    if !matches!(key, K::Return | K::KP_Enter)
+        || mods.intersects(M::SHIFT_MASK | M::ALT_MASK | M::CONTROL_MASK | M::SUPER_MASK)
+    {
+        return false;
+    }
+    let b = u.view.buffer();
+    let at = b.iter_at_offset(b.cursor_position());
+    if b.has_selection() || !at.ends_line() {
+        return false;
+    }
+    let line = at.line();
+    let text = read(&b, line);
+    if text.contains('\u{fffc}') {
+        return false;
+    }
+    let Some((prefix, key)) = markdown_prefix(&text) else {
+        return false;
+    };
+    u.checkpoint(true);
+    b.begin_user_action();
+    replace(&b, line, prefix, "");
+    editor::format(&b, key);
+    b.insert_at_cursor("\n");
+    b.end_user_action();
+    true
+}
+fn markdown_prefix(text: &str) -> Option<(i32, &'static str)> {
+    [("# ", "h1"), ("## ", "h2"), ("### ", "h3"), ("> ", "quote")]
+        .into_iter()
+        .find_map(|(marker, tag)| {
+            let body = text.strip_prefix(marker)?;
+            (!body.trim().is_empty()).then_some((marker.len() as i32, tag))
+        })
+}
+#[test]
+fn heading_markers() {
+    assert_eq!(markdown_prefix("## Análisis"), Some((3, "h2")));
+    assert_eq!(markdown_prefix("> Cita"), Some((2, "quote")));
+    for text in ["#etiqueta", "#### ejemplo", "> ", "C# ejemplo"] {
+        assert!(markdown_prefix(text).is_none());
+    }
+}
 pub fn wire(u: &Rc<Ui>) {
     let keys = gtk::EventControllerKey::new();
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -244,7 +289,7 @@ pub fn wire(u: &Rc<Ui>) {
         let Some(u) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
-        if u.view.has_focus() && handle(&u.view.buffer(), k, m) {
+        if u.view.has_focus() && (markdown(&u, k, m) || handle(&u.view.buffer(), k, m)) {
             glib::Propagation::Stop
         } else {
             glib::Propagation::Proceed
