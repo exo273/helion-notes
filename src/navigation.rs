@@ -115,4 +115,95 @@ impl Ui {
             }
         }
     }
+    fn close_tab(self: &Rc<Self>, id: usize) {
+        if !self.save() {
+            return;
+        }
+        let ids = self.tabs.visible(&self.lib.borrow());
+        let Some(at) = ids.iter().position(|&i| i == id) else {
+            return;
+        };
+        self.tabs.ids.borrow_mut().retain(|&i| i != id);
+        self.tabs.positions.borrow_mut().remove(&id);
+        if self.paper.is_visible() && self.lib.borrow().current == id {
+            if let Some(&next) = ids
+                .get(at + 1)
+                .or_else(|| at.checked_sub(1).and_then(|i| ids.get(i)))
+            {
+                self.open(next);
+            } else {
+                self.browse();
+            }
+        } else {
+            self.refresh_tabs();
+        }
+    }
+    pub fn close_current(self: &Rc<Self>) {
+        let id = self.lib.borrow().current;
+        if self.paper.is_visible() {
+            self.close_tab(id)
+        }
+    }
+    pub fn cycle_tab(self: &Rc<Self>, step: isize) {
+        let ids = self.tabs.visible(&self.lib.borrow());
+        if ids.is_empty() {
+            return;
+        }
+        let current = self.lib.borrow().current;
+        let next = if self.paper.is_visible() {
+            let at = ids.iter().position(|&id| id == current).unwrap_or(0);
+            (at as isize + step).rem_euclid(ids.len() as isize) as usize
+        } else {
+            0
+        };
+        self.open(ids[next]);
+        let view = self.view.clone();
+        glib::idle_add_local_once(move || {
+            view.grab_focus();
+        });
+    }
+    pub fn backlinks(self: &Rc<Self>, lib: &Library) {
+        let mut first = true;
+        for (i, p) in lib.pages.iter().enumerate() {
+            if i == lib.current || p.trash || p.space != lib.active {
+                continue;
+            }
+            if p.styles
+                .iter()
+                .any(|(tag, _, _)| target(tag) == Some(lib.current))
+                || p.blocks
+                    .iter()
+                    .any(|(_, b)| matches!(b,blocks::Block::Link(id,_) if *id==lib.current))
+            {
+                if first {
+                    self.outline.append(&label("Enlaces entrantes", "section"));
+                    first = false;
+                }
+                let btn = item("insert-link-symbolic", p.name());
+                btn.set_tooltip_text(Some(p.name()));
+                bind(&btn, self, move |u| u.open(i));
+                self.outline.append(&btn);
+            }
+        }
+    }
+}
+pub fn target(tag: &str) -> Option<usize> {
+    tag.strip_prefix("page:")?.parse().ok()
+}
+
+fn fold(s: &str) -> String {
+    s.to_lowercase()
+        .replace('á', "a")
+        .replace('é', "e")
+        .replace('í', "i")
+        .replace('ó', "o")
+        .replace('ú', "u")
+        .replace('ü', "u")
+}
+struct ResultRow {
+    id: usize,
+    title: String,
+    location: String,
+    body: String,
+    modified: i64,
 }
