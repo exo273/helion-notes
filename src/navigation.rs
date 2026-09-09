@@ -281,3 +281,125 @@ fn insert(u: &Rc<Ui>, id: usize, end: i32) {
     b.place_cursor(&a);
     u.view.grab_focus();
 }
+
+pub fn palette(u: &Rc<Ui>, link: Option<i32>) {
+    if !u.save() {
+        return;
+    }
+    let Some(parent) = u.view.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let dlg = gtk::Window::builder()
+        .transient_for(&parent)
+        .modal(true)
+        .default_width(550)
+        .default_height(432)
+        .title(if link.is_some() {
+            "Enlazar página"
+        } else {
+            "Abrir página"
+        })
+        .build();
+    let col = Row::new(Vertical, 10);
+    col.add_css_class("finder");
+    let input = Entry::builder()
+        .placeholder_text("Buscar por título, cuaderno o contenido…")
+        .build();
+    col.append(&input);
+    let list = gtk::ListBox::new();
+    list.add_css_class("boxed-list");
+    let pane = scroll(&list);
+    col.append(&pane);
+    col.append(&label(
+        "↑ ↓  Seleccionar      Intro  Confirmar      Esc  Cancelar",
+        "subdued",
+    ));
+    dlg.set_child(Some(&col));
+    let entries = entries(&u.lib.borrow(), link.is_some());
+    let ids = Rc::new(RefCell::new(Vec::new()));
+    let lookup = ids.clone();
+    let rows = list.clone();
+    let refresh = move |e: &Entry| {
+        rows.remove_all();
+        let mut ids = lookup.borrow_mut();
+        ids.clear();
+        for r in matches(&entries, &e.text()) {
+            ids.push(r.id);
+            let row = Row::new(Vertical, 2);
+            row.add_css_class("finder-result");
+            for (s, style) in [(&r.title, "heading"), (&r.location, "subdued")] {
+                let text = label(s, style);
+                text.set_ellipsize(gtk::pango::EllipsizeMode::End);
+                row.append(&text);
+            }
+            rows.append(&row);
+        }
+        rows.select_row(rows.row_at_index(0).as_ref());
+        pane.vadjustment().set_value(0.);
+    };
+    list.set_placeholder(Some(&label("No hay páginas coincidentes", "subdued")));
+    refresh(&input);
+    input.connect_changed(refresh);
+    let weak = Rc::downgrade(u);
+    let win = dlg.downgrade();
+    list.connect_row_activated(move |_, row| {
+        let (Some(u), Some(win)) = (weak.upgrade(), win.upgrade()) else {
+            return;
+        };
+        let Some(&id) = ids.borrow().get(row.index() as usize) else {
+            return;
+        };
+        win.close();
+        if let Some(end) = link {
+            insert(&u, id, end)
+        } else {
+            u.open(id)
+        }
+    });
+    let keys = gtk::EventControllerKey::new();
+    keys.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let win = dlg.downgrade();
+    keys.connect_key_pressed(move |_, k, _, _| {
+        use gdk::Key as K;
+        match k {
+            K::Escape => {
+                if let Some(w) = win.upgrade() {
+                    w.close();
+                }
+            }
+            K::Return | K::KP_Enter => {
+                if let Some(row) = list.selected_row() {
+                    row.activate();
+                }
+            }
+            K::Up | K::Down => {
+                if let Some(row) = list.selected_row() {
+                    let i = row.index() + if k == K::Up { -1 } else { 1 };
+                    if let Some(next) = list.row_at_index(i) {
+                        list.select_row(Some(&next));
+                        if let Some(bounds) = next.compute_bounds(&list)
+                            && let Some(pane) = list
+                                .ancestor(ScrolledWindow::static_type())
+                                .and_downcast::<ScrolledWindow>()
+                        {
+                            pane.vadjustment().clamp_page(
+                                bounds.y() as f64,
+                                (bounds.y() + bounds.height()) as f64,
+                            );
+                        }
+                    }
+                }
+            }
+            _ => return glib::Propagation::Proceed,
+        }
+        glib::Propagation::Stop
+    });
+    dlg.add_controller(keys);
+    dlg.present();
+    input.grab_focus();
+}
+fn link_at(view: &TextView, x: i32, y: i32) -> Option<usize> {
+    let (x, y) = view.window_to_buffer_coords(gtk::TextWindowType::Widget, x, y);
+    let (at, _) = view.iter_at_position(x, y)?;
+    at.tags().iter().find_map(|t| target(&t.name()?))
+}
