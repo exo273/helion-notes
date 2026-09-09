@@ -207,3 +207,77 @@ struct ResultRow {
     body: String,
     modified: i64,
 }
+fn entries(lib: &Library, link: bool) -> Vec<ResultRow> {
+    lib.pages
+        .iter()
+        .enumerate()
+        .filter(|(i, p)| p.space == lib.active && !p.trash && (!link || *i != lib.current))
+        .map(|(i, p)| {
+            let mut location = if p.folder.is_empty() {
+                lib.spaces[lib.active].clone()
+            } else {
+                p.folder.clone()
+            };
+            if let Some(j) = lib.visible_parent(i) {
+                location += &format!("  /  {}", lib.pages[j].name());
+            }
+            let mut body = fold(&p.text);
+            for (_, block) in &p.blocks {
+                if !matches!(block, blocks::Block::Media(_)) {
+                    body.push(' ');
+                    body += &fold(&block.plain());
+                }
+            }
+            ResultRow {
+                id: i,
+                title: p.name().into(),
+                location,
+                body,
+                modified: p.modified,
+            }
+        })
+        .collect()
+}
+fn matches<'a>(entries: &'a [ResultRow], query: &str) -> Vec<&'a ResultRow> {
+    let q = fold(query.trim());
+    let mut found = Vec::new();
+    for r in entries {
+        let title = fold(&r.title);
+        let score = if q.is_empty() || title == q {
+            0
+        } else if title.starts_with(&q) {
+            1
+        } else if title.contains(&q) {
+            2
+        } else if fold(&r.location).contains(&q) {
+            3
+        } else if r.body.contains(&q) {
+            4
+        } else {
+            continue;
+        };
+        found.push((score, std::cmp::Reverse(r.modified), r));
+    }
+    found.sort_by_key(|x| (x.0, x.1));
+    found.into_iter().map(|x| x.2).collect()
+}
+
+fn insert(u: &Rc<Ui>, id: usize, end: i32) {
+    let b = u.view.buffer();
+    if end < 2 || end > b.char_count() {
+        return;
+    }
+    let mut a = b.iter_at_offset(end - 2);
+    let mut z = b.iter_at_offset(end);
+    if b.slice(&a, &z, true) != "[[" {
+        return;
+    }
+    let text = u.lib.borrow().pages[id].name().to_string();
+    let tag = format!("page:{id}");
+    editor::ensure(&b, &tag);
+    b.delete(&mut a, &mut z);
+    u.checkpoint(true);
+    b.insert_with_tags_by_name(&mut a, &text, &[&tag]);
+    b.place_cursor(&a);
+    u.view.grab_focus();
+}
