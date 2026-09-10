@@ -403,3 +403,133 @@ fn link_at(view: &TextView, x: i32, y: i32) -> Option<usize> {
     let (at, _) = view.iter_at_position(x, y)?;
     at.tags().iter().find_map(|t| target(&t.name()?))
 }
+pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
+    let find = icon("system-search-symbolic", "Abrir página · Ctrl+K");
+    bind(&find, u, |u| palette(u, None));
+    bar.pack_start(&find);
+    let add = icon("list-add-symbolic", "Nueva página · Ctrl+N");
+    bind(&add, u, |u| u.create());
+    u.tabs.bar.append(&add);
+    let weak = Rc::downgrade(u);
+    u.view.buffer().connect_insert_text(move |b, at, text| {
+        if text != "[" || at.offset() == 0 {
+            return;
+        }
+        let Some(u) = weak.upgrade() else { return };
+        if u.loading.get() || !u.view.is_focus() || b.iter_at_offset(at.offset() - 1).char() != '['
+        {
+            return;
+        }
+        let end = at.offset() + 1;
+        let id = u.lib.borrow().current;
+        glib::idle_add_local_once(move || {
+            if u.view.is_focus()
+                && u.lib.borrow().current == id
+                && u.view.buffer().cursor_position() == end
+            {
+                palette(&u, Some(end));
+            }
+        });
+    });
+    u.view.set_has_tooltip(true);
+    let weak = Rc::downgrade(u);
+    u.view
+        .connect_query_tooltip(move |view, x, y, keyboard, tip| {
+            if keyboard {
+                return false;
+            }
+            let Some(u) = weak.upgrade() else {
+                return false;
+            };
+            let Some(id) = link_at(view, x, y) else {
+                return false;
+            };
+            let lib = u.lib.borrow();
+            if let Some(page) = lib
+                .pages
+                .get(id)
+                .filter(|p| !p.trash && p.space == lib.active)
+            {
+                tip.set_text(Some(&format!("Ctrl + clic para abrir «{}»", page.name())));
+            } else {
+                tip.set_text(Some("Página no disponible"));
+            }
+            true
+        });
+    let click = gtk::GestureClick::new();
+    click.set_button(1);
+    click.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(u);
+    click.connect_pressed(move |g, _, x, y| {
+        let Some(u) = weak.upgrade() else { return };
+        if !g
+            .current_event_state()
+            .contains(gdk::ModifierType::CONTROL_MASK)
+        {
+            return;
+        }
+        if let Some(id) = link_at(&u.view, x as i32, y as i32) {
+            g.set_state(gtk::EventSequenceState::Claimed);
+            let ok = {
+                let l = u.lib.borrow();
+                l.pages
+                    .get(id)
+                    .is_some_and(|p| p.space == l.active && !p.trash)
+            };
+            if ok {
+                u.open(id)
+            } else {
+                u.status.set_text("Enlace no disponible");
+            }
+        }
+    });
+    u.view.add_controller(click);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn search_scope_ranking_and_accents() {
+        let mut lib = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
+        lib.spaces.push("Privado".into());
+        lib.current = 0;
+        lib.pages = vec![
+            Page {
+                title: "Índice".into(),
+                text: "Una fórmula".into(),
+                ..Default::default()
+            },
+            Page {
+                title: "Fórmulas".into(),
+                parent: Some(0),
+                ..Default::default()
+            },
+            Page {
+                title: "Fórmula".into(),
+                space: 1,
+                ..Default::default()
+            },
+            Page {
+                title: "Fórmula".into(),
+                trash: true,
+                ..Default::default()
+            },
+            Page {
+                title: "Notas".into(),
+                folder: "Fórmulas".into(),
+                ..Default::default()
+            },
+        ];
+        let rows = entries(&lib, false);
+        assert_eq!(
+            matches(&rows, " FORMULA ")
+                .iter()
+                .map(|r| r.id)
+                .collect::<Vec<_>>(),
+            vec![1, 4, 0]
+        );
+        assert_eq!(entries(&lib, true).len(), 2);
+        assert_eq!(matches(&rows, "indice")[0].id, 0);
+    }
+}
