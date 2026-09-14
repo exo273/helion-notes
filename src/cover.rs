@@ -109,3 +109,123 @@ impl Cover {
         self.queue_draw();
     }
 }
+pub fn wire(u: &Rc<Ui>) {
+    u.cover.set_cursor_from_name(Some("grab"));
+    u.cover
+        .set_tooltip_text(Some("Arrastra para encuadrar · Ajusta el zoom en Estilo"));
+    let drag = gtk::GestureDrag::new();
+    let origin = Rc::new(Cell::new(None));
+    let start = origin.clone();
+    let weak = Rc::downgrade(u);
+    drag.connect_drag_begin(move |g, _, _| {
+        let Some(u) = weak.upgrade() else { return };
+        let lib = u.lib.borrow();
+        let crop = lib.pages[lib.current].crop;
+        let image = u.cover.imp().image.borrow();
+        let Some(tex) = image.as_ref() else { return };
+        let (w, h) = (u.cover.width() as f64, u.cover.height() as f64);
+        let (tw, th) = crop.size(w, h, tex.width() as f64, tex.height() as f64);
+        start.set(Some((lib.current, crop, tw - w, th - h)));
+        u.cover.set_cursor_from_name(Some("grabbing"));
+        g.set_state(gtk::EventSequenceState::Claimed);
+    });
+    let weak = Rc::downgrade(u);
+    drag.connect_drag_update(move |_, dx, dy| {
+        let Some(u) = weak.upgrade() else { return };
+        let Some((id, initial, x, y)) = origin.get() else {
+            return;
+        };
+        if u.lib.borrow().current != id {
+            return;
+        }
+        // Make a small amount of room only when there is no crop to pan.
+        let crop = if initial.zoom == 0 && x < 12. && y < 12. {
+            if dx.abs().max(dy.abs()) < 5. {
+                return;
+            }
+            let enlarged = Crop {
+                zoom: 25,
+                ..initial
+            };
+            let extra = |v: f64, size: i32| v * 1.25 + size as f64 * 0.25;
+            enlarged.moved(
+                dx,
+                dy,
+                extra(x, u.cover.width()),
+                extra(y, u.cover.height()),
+            )
+        } else {
+            initial.moved(dx, dy, x, y)
+        };
+        if crop != u.cover.imp().crop.get() {
+            u.change(|p| p.crop = crop);
+            u.cover.update(crop);
+            if let Some((_, s)) = u.design.zoom.borrow().as_ref() {
+                s.set_value(100. + crop.zoom as f64);
+            }
+        }
+    });
+    drag.connect_drag_end(|g, _, _| {
+        if let Some(w) = g.widget() {
+            w.set_cursor_from_name(Some("grab"));
+        }
+    });
+    u.cover.add_controller(drag);
+}
+pub fn controls(u: &Rc<Ui>, parent: &Row) {
+    let row = Row::new(Horizontal, 5);
+    let zoom = gtk::Scale::with_range(Horizontal, 100., 250., 5.);
+    zoom.set_hexpand(true);
+    zoom.set_tooltip_text(Some("Zoom de portada"));
+    let amount = label("100%", "subdued");
+    let reset = icon("edit-undo-symbolic", "Centrar y restablecer zoom");
+    row.append(&label("Zoom", "subdued"));
+    row.append(&zoom);
+    row.append(&amount);
+    row.append(&reset);
+    parent.append(&row);
+    let weak = Rc::downgrade(u);
+    zoom.connect_value_changed(move |s| {
+        let Some(u) = weak.upgrade() else { return };
+        let value = s.value().round() as u8;
+        amount.set_text(&format!("{value}%"));
+        if u.loading.get() || !u.cover.is_visible() {
+            return;
+        }
+        let mut crop = u.cover.imp().crop.get();
+        let next = value.saturating_sub(100);
+        if next == crop.zoom {
+            return;
+        }
+        crop.zoom = next;
+        u.change(|p| p.crop = crop);
+        u.cover.update(crop);
+    });
+    bind(&reset, u, |u| {
+        u.change(|p| p.crop = Crop::default());
+        u.sync();
+    });
+    u.design.zoom.replace(Some((row, zoom)));
+}
+pub fn sync(u: &Ui, p: &Page) {
+    u.cover.update(p.crop);
+    if let Some((row, scale)) = u.design.zoom.borrow().as_ref() {
+        row.set_visible(p.cover);
+        scale.set_value(100. + p.crop.zoom.min(150) as f64);
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn framing() {
+        let c = Crop::default();
+        assert_eq!(c.focus(), (0.5, 0.5));
+        assert_eq!(c.size(600., 100., 300., 200.), (600., 400.));
+        assert_eq!(c.moved(100., -150., 0., 300.).focus(), (0.5, 1.));
+        assert_eq!(c.moved(900., -900., 200., 200.).focus(), (0., 1.));
+        let enlarged = Crop { zoom: 100, ..c };
+        assert_eq!(enlarged.size(600., 100., 300., 200.), (1200., 800.));
+        assert!(enlarged.print_style().contains("scale(2)"));
+    }
+}
