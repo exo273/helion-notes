@@ -50,8 +50,7 @@ fn clipped(text: &str, css: &str) -> Label {
 }
 fn card(p: &Page, title: &str, detail: &str, compact: bool) -> Button {
     let inner = Row::new(if compact { Horizontal } else { Vertical }, 0);
-    let cover = gtk::Picture::for_paintable(&art(p));
-    cover.set_content_fit(gtk::ContentFit::Cover);
+    let cover = cover::Cover::new(p);
     cover.set_size_request(
         if compact { 112 } else { 206 },
         if compact { 76 } else { 112 },
@@ -336,6 +335,7 @@ impl Ui {
         if !books.is_empty() {
             self.folder_list.append(&label("Cuadernos", "section"));
         }
+        let mut covers = Vec::new();
         for (folder, ids) in books {
             let b = item("folder-symbolic", &folder);
             if mode == 5 && folder == *self.filter.borrow() {
@@ -364,6 +364,8 @@ impl Ui {
                     ),
                     lib.compact,
                 );
+                b.set_widget_name(&format!("child{id}"));
+                covers.push(*id);
                 bind(&b, self, move |u| u.book(&folder));
                 self.grid.insert(&b, -1)
             }
@@ -403,9 +405,14 @@ impl Ui {
                     )
                 };
                 let c = card(p, p.name(), &detail, lib.compact);
+                c.set_widget_name(&format!("child{i}"));
+                covers.push(i);
                 bind(&c, self, move |u| u.open(i));
                 self.grid.insert(&c, -1)
             }
+        }
+        if home {
+            self.design.cards(&lib, &covers);
         }
         self.blank.set_visible(self.grid.first_child().is_none());
         self.blank.set_text(if !q.is_empty() {
