@@ -113,3 +113,16 @@ popover .chosen {background:alpha(@accent_color,.2);}
 .note-tab.selected-tab {background:alpha(@accent_color,.15);color:@accent_color;}
 .finder {padding:18px;}
 .finder-result {padding:8px 12px;}
+.gallery-content {padding:18px;}
+button.gallery-tile, .inspector button.open-themes {padding:3px;border:2px solid transparent;background:transparent;box-shadow:none;border-radius:16px;}
+button.gallery-tile {padding-bottom:9px;}
+button.gallery-tile:hover, .inspector button.open-themes:hover {background:alpha(@accent_color,.09);border-color:alpha(@accent_color,.38);}
+button.gallery-tile.active-theme {border-color:@accent_color;background:alpha(@accent_color,.09);}
+.gallery-tile .heading {font-weight:600;}
+.mini-field {border-radius:11px;padding:17px 8px;}
+.mini-paper {padding:12px 14px 14px;border-radius:8px;box-shadow:0 3px 9px rgba(0,0,0,.17);}
+.mini-mark,.mini-line {border-radius:3px;}
+.mini-title {font-size:1.02rem; font-weight:750;}
+.mini-description {font-size:.81rem;font-weight:400;opacity:.8;margin-bottom:3px;}
+.style-fold > title {padding:8px 3px;font-weight:600;}
+.style-fold > title:hover {color:@accent_color;}
