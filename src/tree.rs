@@ -40,6 +40,9 @@ impl Library {
             theme: p.theme,
             colors: p.colors.clone(),
             font: p.font,
+            font_size: p.font_size,
+            leading: p.leading,
+            backdrop: p.backdrop,
             wide: p.wide,
             cover: card,
             landscape: self.pages.len() % 4,
@@ -254,8 +257,7 @@ impl Ui {
             let frame = gtk::Overlay::new();
             frame.set_height_request(74);
             frame.set_overflow(gtk::Overflow::Hidden);
-            let pic = gtk::Picture::for_paintable(&library::art(p));
-            pic.set_content_fit(gtk::ContentFit::Cover);
+            let pic = cover::Cover::new(p);
             frame.add_overlay(&pic);
             content.append(&frame);
         } else {
