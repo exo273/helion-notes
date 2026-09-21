@@ -8,9 +8,11 @@ use std::{
 fn is_default<T: Default + PartialEq>(x: &T) -> bool {
     *x == T::default()
 }
-#[derive(Default, Clone, PartialEq, Serialize, Deserialize)]
+#[derive(Debug, Default, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Page {
+    #[serde(skip_serializing_if = "String::is_empty")]
+    pub local_id: String,
     pub blocks: Vec<(i32, crate::blocks::Block)>,
     pub parent: Option<usize>,
     pub card: bool,
@@ -166,21 +168,34 @@ impl Library {
         Ok(lib)
     }
     pub fn save(&self, file: &Path) -> io::Result<()> {
-        use std::os::unix::fs::OpenOptionsExt;
-        let dir = file.parent().unwrap();
-        fs::create_dir_all(dir)?;
-        let tmp = file.with_extension("tmp");
-        let mut out = fs::OpenOptions::new()
-            .create(true)
-            .truncate(true)
-            .write(true)
-            .mode(0o600)
-            .open(&tmp)?;
-        out.write_all(&serde_json::to_vec(self)?)?;
-        out.sync_all()?;
-        fs::rename(tmp, file)?;
-        fs::File::open(dir)?.sync_all()
+        let bytes = serde_json::to_vec(self)?;
+        atomic(file, &bytes)?;
+        if file.file_name() == Some(std::ffi::OsStr::new("documentos.json")) {
+            atomic(&file.with_file_name("recuperacion.json"), &bytes)?;
+        }
+        Ok(())
     }
+}
+pub fn atomic(file: &Path, bytes: &[u8]) -> io::Result<()> {
+    use std::os::unix::fs::OpenOptionsExt;
+    let dir = file.parent().unwrap();
+    fs::create_dir_all(dir)?;
+    let tmp = file.with_extension(format!("{}.tmp", gtk::glib::uuid_string_random()));
+    let mut out = fs::OpenOptions::new()
+        .create_new(true)
+        .write(true)
+        .mode(0o600)
+        .open(&tmp)?;
+    let result = (|| {
+        out.write_all(bytes)?;
+        out.sync_all()?;
+        fs::rename(&tmp, file)?;
+        fs::File::open(dir)?.sync_all()
+    })();
+    if result.is_err() {
+        let _ = fs::remove_file(tmp);
+    }
+    result
 }
 #[cfg(test)]
 mod tests {
