@@ -325,3 +325,74 @@ pub fn dialog(u: &Rc<Ui>) {
     list.select_row(list.row_at_index(0).as_ref());
     win.present();
 }
+fn recover(file: &Path) -> io::Result<()> {
+    let backup = fs::read(file.with_file_name("recuperacion.json"))?;
+    Library::parse(&backup)?;
+    if file.try_exists()? {
+        let bytes = fs::read(file)?;
+        if Library::parse(&bytes).is_ok() {
+            return Err(io::Error::other(
+                "La biblioteca ya es válida. Vuelve a abrir Niva.",
+            ));
+        }
+        model::atomic(
+            &file.with_file_name(format!("danada-{}.json", glib::real_time())),
+            &bytes,
+        )?;
+    }
+    model::atomic(file, &backup)
+}
+pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool {
+    if !broken && file.exists() {
+        return false;
+    }
+    let Ok(backup) =
+        fs::read(file.with_file_name("recuperacion.json")).and_then(|b| Library::parse(&b))
+    else {
+        return false;
+    };
+    let win = ApplicationWindow::builder()
+        .application(app)
+        .title("Recuperar Niva Docs")
+        .default_width(460)
+        .build();
+    let pane = Row::new(Vertical, 15);
+    pane.set_margin_top(24);
+    pane.set_margin_bottom(24);
+    pane.set_margin_start(24);
+    pane.set_margin_end(24);
+    pane.append(&label("Copia de recuperación disponible", "title-3"));
+    let msg = label(
+        &format!(
+            "No se pudo abrir la biblioteca. La copia local contiene {} páginas en {} espacios. Si existe un archivo dañado, Niva lo conservará.",
+            backup.pages.len(),
+            backup.spaces.len()
+        ),
+        "body",
+    );
+    msg.set_wrap(true);
+    msg.set_max_width_chars(50);
+    pane.append(&msg);
+    let restore = Button::with_label("Recuperar biblioteca");
+    restore.add_css_class("suggested-action");
+    pane.append(&restore);
+    win.set_child(Some(&pane));
+    let weak = win.downgrade();
+    let file = file.to_owned();
+    restore.connect_clicked(move |_| {
+        let Some(w) = weak.upgrade() else { return };
+        match recover(&file) {
+            Err(e) => msg.set_text(&e.to_string()),
+            Ok(()) => {
+                let Some(app) = w.application().and_downcast::<adw::Application>() else {
+                    return;
+                };
+                let _hold = app.hold();
+                w.close();
+                build(&app);
+            }
+        }
+    });
+    win.present();
+    true
+}
