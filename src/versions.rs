@@ -205,3 +205,123 @@ fn excerpt(p: &Page) -> String {
     }
     s
 }
+pub fn dialog(u: &Rc<Ui>) {
+    if !u.save() {
+        return;
+    }
+    let Some(parent) = u.view.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let current = u.current();
+    let history = match folder(&u.file, &current.local_id).and_then(|d| files(&d)) {
+        Ok(v) => v,
+        Err(e) => {
+            u.status.set_text(&e.to_string());
+            return;
+        }
+    };
+    let win = gtk::Window::builder()
+        .transient_for(&parent)
+        .modal(true)
+        .title("Historial de versiones")
+        .default_width(770)
+        .default_height(500)
+        .build();
+    let root = Row::new(Vertical, 14);
+    root.add_css_class("finder");
+    let row = Row::new(Horizontal, 18);
+    let list = gtk::ListBox::new();
+    list.add_css_class("boxed-list");
+    let left = scroll(&list);
+    left.set_width_request(218);
+    row.append(&left);
+    let right = Row::new(Vertical, 8);
+    right.set_hexpand(true);
+    let title = label(current.name(), "title-2");
+    title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    let info = label("", "subdued");
+    let body = label("", "version-body");
+    body.set_yalign(0.);
+    body.set_wrap(true);
+    body.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    body.set_selectable(true);
+    right.append(&title);
+    right.append(&info);
+    right.append(&scroll(&body));
+    row.append(&right);
+    root.append(&row);
+    let hint = label(
+        "Al restaurar se guarda primero la versión actual.",
+        "subdued",
+    );
+    let tools = Row::new(Horizontal, 8);
+    hint.set_hexpand(true);
+    hint.set_wrap(true);
+    tools.append(&hint);
+    let copy = Button::with_label("Abrir como copia");
+    let replace = Button::with_label("Restaurar");
+    replace.add_css_class("suggested-action");
+    tools.append(&copy);
+    tools.append(&replace);
+    root.append(&tools);
+    win.set_child(Some(&root));
+    let selected = Rc::new(RefCell::new(None::<PathBuf>));
+    for (button, as_copy) in [(&copy, true), (&replace, false)] {
+        let target = selected.clone();
+        let weak = win.downgrade();
+        let status = hint.clone();
+        bind(button, u, move |u| {
+            let Some(path) = target.borrow().clone() else {
+                return;
+            };
+            match restore(u, &path, as_copy) {
+                Ok(()) => {
+                    if let Some(w) = weak.upgrade() {
+                        w.close()
+                    }
+                }
+                Err(e) => status.set_text(&e.to_string()),
+            }
+        });
+    }
+    for (time, _) in &history {
+        let date = glib::DateTime::from_unix_local(time / 1_000_000)
+            .and_then(|d| d.format("%d/%m/%Y  ·  %H:%M:%S"))
+            .map(|s| s.to_string())
+            .unwrap_or_default();
+        list.append(&label(&date, "version-date"));
+    }
+    replace.set_sensitive(false);
+    copy.set_sensitive(false);
+    if history.is_empty() {
+        body.set_text("Todavía no hay versiones anteriores. Usa «Guardar versión» en Info para crear una ahora.");
+    }
+    list.connect_row_selected(move |_, r| {
+        let Some((_, path)) = r.and_then(|r| history.get(r.index() as usize)) else {
+            return;
+        };
+        let loaded = read(path, &current.local_id);
+        replace.set_sensitive(loaded.is_ok());
+        copy.set_sensitive(loaded.is_ok());
+        selected.replace(loaded.is_ok().then(|| path.clone()));
+        match loaded {
+            Ok(rev) => {
+                title.set_text(rev.page.name());
+                info.set_text(&format!(
+                    "{}  ·  {} palabras  ·  {} bloques",
+                    rev.reason,
+                    rev.page.text.split_whitespace().count(),
+                    rev.page.blocks.len()
+                ));
+                body.set_text(&excerpt(&rev.page));
+            }
+            Err(e) => {
+                title.set_text("Versión no disponible");
+                info.set_text("");
+                body.set_text(&e.to_string());
+            }
+        }
+    });
+    list.select_row(list.row_at_index(0).as_ref());
+    win.present();
+}
