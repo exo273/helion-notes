@@ -396,3 +396,95 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     win.present();
     true
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn sample() -> (PathBuf, Library) {
+        let file = std::env::temp_dir()
+            .join(format!("niva-version-{}", glib::uuid_string_random()))
+            .join("documentos.json");
+        let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
+        l.current = 0;
+        identify(&mut l);
+        (file, l)
+    }
+    #[test]
+    fn retention_and_debounce() {
+        let (f, mut l) = sample();
+        let state = State::default();
+        state.persist(&l, &f).unwrap();
+        let dir = folder(&f, &l.pages[0].local_id).unwrap();
+        let initial = l.pages[0].clone();
+        for n in 0..3 {
+            l.pages[0].title = n.to_string();
+            state.persist(&l, &f).unwrap();
+        }
+        let entries = files(&dir).unwrap();
+        assert_eq!(entries.len(), 1);
+        assert_eq!(
+            read(&entries[0].1, &initial.local_id).unwrap().page,
+            initial
+        );
+        for i in 0..LIMIT + 2 {
+            l.pages[0].title = i.to_string();
+            record(&l, &f, &l.pages[0], "Manual").unwrap();
+        }
+        let entries = files(&dir).unwrap();
+        assert_eq!(entries.len(), LIMIT);
+        assert_eq!(
+            read(&entries[0].1, &initial.local_id).unwrap().page.title,
+            "31"
+        );
+        fs::remove_dir_all(f.parent().unwrap()).unwrap();
+    }
+    #[test]
+    fn restore_remaps_links_and_preserves_folder() {
+        let (f, mut l) = sample();
+        l.pages[0].styles.push(("page:1".into(), 0, 1));
+        let p = l.pages[0].clone();
+        record(&l, &f, &p, "Manual").unwrap();
+        let path = files(&folder(&f, &p.local_id).unwrap()).unwrap()[0]
+            .1
+            .clone();
+        l.pages[0].folder = "Nuevo".into();
+        l.pages[0].title = "Edición actual".into();
+        l.pages.insert(1, Page::default());
+        for copy in [true, false] {
+            let restored = recovered(&l, read(&path, &p.local_id).unwrap(), copy).unwrap();
+            let q = &restored.pages[restored.current];
+            assert_eq!(
+                q.title,
+                p.title.clone() + if copy { " · Recuperada" } else { "" }
+            );
+            assert_eq!(q.folder, "Nuevo");
+            assert_eq!(q.local_id == p.local_id, !copy);
+            assert!(matches!(q.blocks[0].1, blocks::Block::Link(2, _)));
+            assert!(q.styles.iter().any(|(key, _, _)| key == "page:2"));
+            if copy {
+                assert_eq!(restored.pages[0].title, "Edición actual");
+            }
+        }
+        fs::remove_dir_all(f.parent().unwrap()).unwrap()
+    }
+    #[test]
+    fn recover_missing_or_corrupt_only() {
+        let (f, l) = sample();
+        l.save(&f).unwrap();
+        assert!(recover(&f).is_err());
+        fs::write(&f, b"incompleto").unwrap();
+        recover(&f).unwrap();
+        assert_eq!(Library::load(&f).unwrap().pages, l.pages);
+        assert!(
+            fs::read_dir(f.parent().unwrap())
+                .unwrap()
+                .flatten()
+                .any(|e| e.file_name().to_string_lossy().starts_with("danada-")
+                    && fs::read(e.path()).unwrap() == b"incompleto")
+        );
+        fs::remove_file(&f).unwrap();
+        recover(&f).unwrap();
+        assert_eq!(Library::load(&f).unwrap().pages, l.pages);
+        fs::remove_dir_all(f.parent().unwrap()).unwrap()
+    }
+}
