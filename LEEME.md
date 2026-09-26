@@ -1,6 +1,14 @@
-# Niva Docs 0.15.0
+# Niva Docs 0.16.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
+
+## Estudiar
+
+Abre una página y pulsa **Estudiar** para crear fichas de pregunta y respuesta. Repasa las pendientes del espacio, muestra la solución y elige una dificultad. La primera vez, Otra vez programa 10 minutos, Difícil un día, Bien dos y Fácil cuatro. Los intervalos posteriores dependen de la respuesta anterior. En **Mis fichas** puedes corregir o eliminar una ficha. Las fichas se ocultan si su página está en la papelera. El archivo local `fichas.json` junto a `documentos.json` contiene las preguntas, respuestas y fechas de repaso. No se sincroniza con Nextcloud y puede conservar datos de páginas eliminadas. Inclúyelo en tus copias locales.
+
+En **Asistente IA** o desde **IA** al seleccionar texto, elige selección, página o cuaderno del espacio activo. **Ver fuentes** muestra el texto y los títulos que se incluirán en la solicitud, con un máximo de 50 000 caracteres. Se excluyen las imágenes y la papelera. Pulsa Enviar para compartir las fuentes con el proveedor elegido, independientemente del permiso de lectura por MCP. Con agentes de escritorio usa Copiar y abrir y pega la respuesta en la vista editable.
+
+Puedes pedir resúmenes, esquemas, preguntas, fichas, revisión de redacción o una consulta libre. Comprueba las citas antes de guardar. Crear nota enlaza las páginas aportadas como contexto. Reemplazar selección inserta texto plano y conserva una versión anterior. Para importar fichas revisa que cada línea tenga el formato `pregunta | respuesta`. Se vinculan a la página abierta. Cambiar el alcance, la tarea o el proveedor limpia la propuesta.
 
 ## Prueba rápida
 
