@@ -75,3 +75,84 @@ pub fn import(u: &Ui, id: &str, text: &str) -> Result<String, String> {
     add(&u.file.with_file_name("fichas.json"), id, text)
         .map(|n| format!("Fichas nuevas · {n}. Repásalas en Estudiar."))
 }
+fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
+    let path = u.file.with_file_name("fichas.json");
+    let Ok(cards) = read(&path) else {
+        show(u, win, body);
+        return;
+    };
+    let popup = gtk::Window::builder()
+        .title("Mis fichas")
+        .modal(true)
+        .transient_for(win)
+        .default_width(480)
+        .default_height(440)
+        .build();
+    let list = Row::new(Vertical, 10);
+    list.add_css_class("connections");
+    let l = u.lib.borrow();
+    for (idx, c) in cards.iter().enumerate() {
+        let Some(p) = l
+            .pages
+            .iter()
+            .find(|p| p.local_id == c.origin && p.space == l.active && !p.trash)
+        else {
+            continue;
+        };
+        let title = label(p.name(), "section");
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        list.append(&title);
+        let front = Entry::builder().text(&c.front).build();
+        let back = Entry::builder().text(&c.back).build();
+        list.append(&front);
+        list.append(&back);
+        let row = Row::new(Horizontal, 8);
+        list.append(&row);
+        let remove = gtk::CheckButton::with_label("Eliminar");
+        row.append(&remove);
+        let save = Button::with_label("Aplicar");
+        row.append(&save);
+        let status = label("", "subdued");
+        row.append(&status);
+        let (w, b, d, path, expected) = (
+            win.downgrade(),
+            body.downgrade(),
+            popup.downgrade(),
+            path.clone(),
+            c.clone(),
+        );
+        bind(&save, u, move |u| {
+            let Some(((w, b), d)) = w.upgrade().zip(b.upgrade()).zip(d.upgrade()) else {
+                return;
+            };
+            let result = read(&path).and_then(|mut all| {
+                if all.get(idx) != Some(&expected) {
+                    return Err(io::Error::other("Reabre la lista."));
+                }
+                if remove.is_active() {
+                    all.remove(idx);
+                } else {
+                    let (q, a) = (
+                        front.text().trim().to_owned(),
+                        back.text().trim().to_owned(),
+                    );
+                    if q.is_empty() || a.is_empty() {
+                        return Err(io::Error::other("Completa ambos campos."));
+                    }
+                    all[idx].front = q;
+                    all[idx].back = a;
+                }
+                write(&path, &all)
+            });
+            match result {
+                Ok(()) => {
+                    d.close();
+                    show(u, &w, &b)
+                }
+                Err(e) => status.set_text(&e.to_string()),
+            }
+        });
+    }
+    popup.set_child(Some(&scroll(&list)));
+    popup.present()
+}
