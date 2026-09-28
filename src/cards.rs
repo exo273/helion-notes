@@ -300,3 +300,95 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
         });
     }
 }
+pub fn dialog(u: &Rc<Ui>) {
+    if !u.save() {
+        return;
+    }
+    let Some(parent) = u.space.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    let win = gtk::Window::builder()
+        .title("Estudiar")
+        .modal(true)
+        .transient_for(&parent)
+        .default_width(530)
+        .default_height(520)
+        .build();
+    let root = Row::new(Vertical, 14);
+    root.add_css_class("connections");
+    win.set_child(Some(&root));
+    let body = Row::new(Vertical, 10);
+    body.set_vexpand(true);
+    root.append(&body);
+    show(u, &win, &body);
+    if study::active(u) {
+        let page = u.current();
+        let ai = Button::with_label("Asistente IA · estudiar o escribir");
+        root.append(&ai);
+        let w = win.downgrade();
+        bind(&ai, u, move |u| {
+            if let Some(w) = w.upgrade() {
+                w.close()
+            }
+            agents::study(u)
+        });
+        let title = label(&format!("Nueva ficha en «{}»", page.name()), "section");
+        title.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        root.append(&title);
+        let q = Entry::builder().placeholder_text("Pregunta").build();
+        let a = Entry::builder().placeholder_text("Respuesta").build();
+        let buf = u.view.buffer();
+        if let Some((s, e)) = buf.selection_bounds() {
+            a.set_text(&buf.text(&s, &e, true).replace('\n', " "))
+        }
+        let add = Button::with_label("Añadir ficha");
+        add.add_css_class("suggested-action");
+        root.append(&q);
+        root.append(&a);
+        root.append(&add);
+        let status = label(
+            "Las fichas y el progreso se guardan en este equipo.",
+            "subdued",
+        );
+        root.append(&status);
+        let w = win.downgrade();
+        bind(&add, u, move |u| {
+            let text = format!("{} | {}", q.text(), a.text());
+            match self::add(&u.file.with_file_name("fichas.json"), &page.local_id, &text) {
+                Ok(_) => {
+                    q.set_text("");
+                    a.set_text("");
+                    q.grab_focus();
+                    status.set_text("Ficha guardada.");
+                    if let Some(w) = w.upgrade() {
+                        show(u, &w, &body)
+                    }
+                }
+                Err(e) => status.set_text(&e),
+            }
+        });
+    } else {
+        root.append(&label(
+            "Abre una página para añadir fichas o usar la IA.",
+            "subdued",
+        ))
+    }
+    win.present()
+}
+#[test]
+fn review_and_import() {
+    let path = std::env::temp_dir().join(glib::uuid_string_random().as_str());
+    assert_eq!(add(&path, "p", "a | b\na | b").unwrap(), 1);
+    let mut deck = read(&path).unwrap();
+    deck[0].grade(2, 0);
+    assert_eq!(deck[0].due, 172800);
+    deck[0].grade(2, 0);
+    assert_eq!(deck[0].days, 4);
+    deck[0].grade(0, 1);
+    assert_eq!(deck[0].due, 601);
+    write(&path, &deck).unwrap();
+    assert!(add(&path, "p", "a|b").is_err());
+    assert!(add(&path, "p", "x|y\nmal").is_err());
+    assert_eq!(read(&path).unwrap(), deck);
+    fs::remove_file(path).unwrap()
+}
