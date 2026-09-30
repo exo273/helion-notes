@@ -253,6 +253,14 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
         bar.append(&b);
         bind(&b, u, move |u| u.format(k));
     }
+    let ai = Button::builder()
+        .label("IA")
+        .tooltip_text("Estudiar o revisar la selección")
+        .focus_on_click(false)
+        .css_classes(["flat"])
+        .build();
+    bar.append(&ai);
+    bind(&ai, u, agents::study);
     wrap.add_overlay(&bar);
     let weak = Rc::downgrade(u);
     let pending = Rc::new(Cell::new(false));
