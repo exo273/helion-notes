@@ -177,3 +177,128 @@ impl Panel {
         Ok(None)
     }
 }
+pub fn setup(
+    u: &Rc<Ui>,
+    win: &gtk::Window,
+    layout: &Row,
+    view: &TextView,
+    state: &Label,
+) -> (
+    Row,
+    Row,
+    impl Fn(&str) -> Result<String, &'static str> + use<>,
+) {
+    let b = u.view.buffer();
+    let selection = b
+        .selection_bounds()
+        .map(|(a, z)| (a.offset(), z.offset(), b.slice(&a, &z, true).to_string()));
+    let scope = gtk::DropDown::from_strings(&["Selección", "Página", "Cuaderno"]);
+    scope.set_selected(if selection.is_some() { 0 } else { 1 });
+    let task = gtk::DropDown::from_strings(&TASKS);
+    let panel = Rc::new(Panel {
+        sources: sources(&u.lib.borrow()),
+        selection,
+        folder: u.current().folder,
+        scope: scope.clone(),
+        task: task.clone(),
+    });
+    let controls = Row::new(Horizontal, 8);
+    let preview = Button::with_label("Ver fuentes");
+    scope.set_hexpand(true);
+    task.set_hexpand(true);
+    controls.append(&scope);
+    controls.append(&task);
+    controls.append(&preview);
+    layout.append(&controls);
+    let info = label("", "subdued");
+    info.set_wrap(true);
+    info.set_wrap_mode(gtk::pango::WrapMode::WordChar);
+    info.set_lines(2);
+    info.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    layout.append(&info);
+    let actions = Row::new(Horizontal, 8);
+    actions.set_homogeneous(true);
+    let note = Button::with_label("Crear nota");
+    let replace = Button::with_label("Reemplazar selección");
+    let cards = Button::with_label("Guardar fichas");
+    for (act, btn) in [&note, &replace, &cards].into_iter().enumerate() {
+        actions.append(btn);
+        let (p, w, s, buf) = (panel.clone(), win.downgrade(), state.clone(), view.buffer());
+        bind(btn, u, move |u| {
+            let text = buf.text(&buf.start_iter(), &buf.end_iter(), true);
+            match p.apply(u, act, text.trim()) {
+                Ok(Some(message)) => s.set_text(&message),
+                Ok(None) => {
+                    if let Some(w) = w.upgrade() {
+                        w.close()
+                    }
+                }
+                Err(e) => s.set_text(&e),
+            }
+        })
+    }
+    let update = {
+        let p = Rc::downgrade(&panel);
+        let buf = view.buffer();
+        move |_: &gtk::DropDown| {
+            let Some(p) = p.upgrade() else { return };
+            let n = p.pages().len();
+            buf.set_text("");
+            let desc = if p.scope.selected() == 2 {
+                format!("{} · {n} páginas", p.folder)
+            } else {
+                p.sources[0].title.clone()
+            };
+            info.set_text(&match p.reference() {
+                Ok(_) => format!("Al enviar se compartirá con el proveedor · {desc}"),
+                Err(e) => e.into(),
+            });
+            replace.set_visible(
+                p.scope.selected() == 0
+                    && p.task.selected() != 3
+                    && selection_text(p.selection.as_ref()).is_ok(),
+            );
+            cards.set_visible(p.task.selected() == 3);
+        }
+    };
+    update(&scope);
+    scope.connect_selected_notify(update.clone());
+    task.connect_selected_notify(update);
+    let (p, w) = (Rc::downgrade(&panel), win.downgrade());
+    preview.connect_clicked(move |_| {
+        let Some((p, w)) = p.upgrade().zip(w.upgrade()) else {
+            return;
+        };
+        let popup = gtk::Window::builder()
+            .title("Fuentes que se enviarán")
+            .transient_for(&w)
+            .modal(true)
+            .default_width(540)
+            .default_height(420)
+            .build();
+        let v = TextView::builder()
+            .editable(false)
+            .wrap_mode(gtk::WrapMode::WordChar)
+            .top_margin(18)
+            .left_margin(18)
+            .right_margin(18)
+            .build();
+        v.buffer()
+            .set_text(&p.reference().unwrap_or_else(String::from));
+        popup.set_child(Some(&scroll(&v)));
+        popup.present()
+    });
+    (controls, actions, move |s| panel.prompt(s))
+}
+#[test]
+fn source_boundaries() {
+    let mut l:Library=serde_json::from_str(r#"{"pages":[{"folder":"A"},{"folder":"B"},{"folder":"A","trash":true},{"folder":"A","space":1},{"folder":"A"}],"current":4}"#).unwrap();
+    assert_eq!(
+        sources(&l).iter().map(|s| s.index).collect::<Vec<_>>(),
+        [4, 0]
+    );
+    l.pages[4].folder.clear();
+    l.pages[0].folder.clear();
+    assert_eq!(sources(&l).len(), 1);
+    assert!(selection_text(Some(&(0, 1, "\u{fffc}".to_string()))).is_err())
+}
