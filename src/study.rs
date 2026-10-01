@@ -102,4 +102,78 @@ impl Panel {
             self.reference()?
         ))
     }
+    fn apply(&self, u: &Rc<Ui>, action: usize, text: &str) -> Result<Option<String>, String> {
+        if text.is_empty() || text.contains('\u{fffc}') {
+            return Err("Revisa el texto de la propuesta.".into());
+        }
+        if !active(u)
+            || u.current().local_id != self.sources[0].id
+            || !self.pages().iter().all(|s| {
+                u.lib.borrow().pages.get(s.index).is_some_and(|p| {
+                    p.local_id == s.id
+                        && !p.trash
+                        && p.space == u.current().space
+                        && p.folder == self.folder
+                        && p.name() == s.title
+                        && mcp::content(p) == s.text
+                })
+            })
+        {
+            return Err("Las fuentes cambiaron. Vuelve a abrir el asistente.".into());
+        }
+        match action {
+            0 => {
+                let mut p = Page {
+                    title: format!(
+                        "{} · {}",
+                        TASKS[self.task.selected() as usize],
+                        self.sources[0].title
+                    ),
+                    space: u.current().space,
+                    folder: self.folder.clone(),
+                    modified: glib::real_time(),
+                    text: format!("{text}\n\nFuentes proporcionadas\n"),
+                    ..Default::default()
+                };
+                let mut offset = p.text.chars().count() as i32;
+                for (i, s) in self.pages().iter().enumerate() {
+                    let link = format!("[{}] {}", i + 1, s.title);
+                    let end = offset + link.chars().count() as i32;
+                    p.styles.push((format!("page:{}", s.index), offset, end));
+                    p.text.push_str(&link);
+                    p.text.push('\n');
+                    offset = end + 1;
+                }
+                let mut l = u.lib.borrow_mut();
+                l.current = l.pages.len();
+                l.pages.push(p);
+                drop(l);
+                u.load();
+            }
+            1 => {
+                let original = selection_text(self.selection.as_ref())?;
+                let &(start, end, _) = self.selection.as_ref().unwrap();
+                let b = u.view.buffer();
+                let (mut a, mut z) = (b.iter_at_offset(start), b.iter_at_offset(end));
+                if self.scope.selected() != 0 || b.slice(&a, &z, true).as_str() != original {
+                    return Err("La selección cambió.".into());
+                }
+                versions::record(
+                    &u.lib.borrow(),
+                    &u.file,
+                    &u.current(),
+                    "Antes de revisar con IA",
+                )
+                .map_err(|e| e.to_string())?;
+                u.checkpoint(true);
+                b.delete(&mut a, &mut z);
+                b.insert(&mut a, text);
+                b.place_cursor(&a);
+                u.save();
+                u.refresh();
+            }
+            _ => return cards::import(u, &self.sources[0].id, text).map(Some),
+        }
+        Ok(None)
+    }
 }
