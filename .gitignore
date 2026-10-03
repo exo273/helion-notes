@@ -13,3 +13,4 @@ nextcloud-*.json
 respaldo-*/
 *.bak
 *.tmp
+/meridian-notes
