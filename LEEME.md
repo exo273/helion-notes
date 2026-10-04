@@ -1,6 +1,6 @@
-# Niva Docs 0.16.0
+# Meridian Notes 0.16.0
 
-Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
+Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
 ## Estudiar
 
@@ -12,7 +12,7 @@ Puedes pedir resúmenes, esquemas, preguntas, fichas, revisión de redacción o 
 
 ## Prueba rápida
 
-Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/niva-ejemplos` después de instalar. Los ejemplos se guardan aparte en `$XDG_DATA_HOME/niva-docs/ejemplos/liria/documentos.json`. En Estudio de color, abre la tarjeta y cambia la colección entre tabla, galería y Kanban. En Taller de diagramas pulsa Editar en cada bloque. En Tirada de otoño prueba las celdas y el editor de código.
+Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/meridian-ejemplos` después de instalar. Los ejemplos se guardan aparte en `$XDG_DATA_HOME/niva-docs/ejemplos/liria/documentos.json`. En Estudio de color, abre la tarjeta y cambia la colección entre tabla, galería y Kanban. En Taller de diagramas pulsa Editar en cada bloque. En Tirada de otoño prueba las celdas y el editor de código.
 
 ## Escribir
 
@@ -32,13 +32,13 @@ Escribe `[[` en el cuerpo de la nota para enlazar otra página del espacio. Sele
 
 Abre una página y pulsa **Ctrl+P** o elige **Exportar página → Exportar a PDF** en la barra superior. También puedes usar **Exportar PDF** en el panel de información. Elige el nombre y la carpeta de destino.
 
-Niva genera el PDF localmente en A4 con fondo blanco y texto seleccionable. Incluye la portada si está activada, las decoraciones, imágenes, tablas y vistas previas de diagramas y fórmulas. El PDF incluye la página abierta y todas sus subpáginas y tarjetas visibles, en orden jerárquico. Para exportar una sola rama, ábrela antes de pulsar Ctrl+P.
+Meridian genera el PDF localmente en A4 con fondo blanco y texto seleccionable. Incluye la portada si está activada, las decoraciones, imágenes, tablas y vistas previas de diagramas y fórmulas. El PDF incluye la página abierta y todas sus subpáginas y tarjetas visibles, en orden jerárquico. Para exportar una sola rama, ábrela antes de pulsar Ctrl+P.
 
-Si hay subpáginas, Niva añade un índice clickeable, marcadores anidados para el lector de PDF y numeración. Cada sección empieza en una hoja nueva. Usa **Volver al índice** para regresar a la hoja del índice que contiene esa sección o **Página superior** para subir un nivel.
+Si hay subpáginas, Meridian añade un índice clickeable, marcadores anidados para el lector de PDF y numeración. Cada sección empieza en una hoja nueva. Usa **Volver al índice** para regresar a la hoja del índice que contiene esa sección o **Página superior** para subir un nivel.
 
 ## Datos
 
-Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia externa, cierra la aplicación y copia la carpeta de datos completa y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. La sincronización con Nextcloud es opcional. Los archivos locales no se cifran en la aplicación. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Niva Docs 0.6 o posterior para abrir los bloques nuevos.
+Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia externa, cierra la aplicación y copia la carpeta de datos completa y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. La sincronización con Nextcloud es opcional. Los archivos locales no se cifran en la aplicación. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Meridian Notes 0.6 o posterior para abrir los bloques nuevos.
 
 ## Espacios y cuadernos
 
@@ -113,50 +113,50 @@ Cada párrafo de texto admite una decoración independiente. Las filas con tabla
 
 ## Historial y recuperación
 
-En **Info → Guardar versión** puedes crear un punto de restauración antes de editar. Niva guarda el estado anterior al primer cambio de una página y agrupa los cambios posteriores en intervalos de un minuto mientras la editas. Conserva las últimas 30 versiones por página, incluidas las manuales, en la carpeta local `versiones/`. El historial comienza con esta versión de Niva y permanece en el equipo.
+En **Info → Guardar versión** puedes crear un punto de restauración antes de editar. Meridian guarda el estado anterior al primer cambio de una página y agrupa los cambios posteriores en intervalos de un minuto mientras la editas. Conserva las últimas 30 versiones por página, incluidas las manuales, en la carpeta local `versiones/`. El historial comienza con esta versión de Meridian y permanece en el equipo.
 
 Abre **Info → Historial de versiones** y selecciona una fecha para ver un extracto de texto. **Abrir como copia** crea otra página. **Restaurar** guarda primero el estado actual y recupera el título, contenido, bloques y diseño. Conserva el cuaderno y la página superior actuales. Los enlaces dependen de que sus destinos sigan disponibles. Las imágenes externas de portada siguen dependiendo del archivo original.
 
-Cada guardado de la biblioteca actualiza también `recuperacion.json`. Si el archivo principal falta o está dañado, al abrir Niva puedes recuperar la última copia válida. Se conserva el archivo dañado con el prefijo `danada-`. Ambas copias viven en el mismo directorio. Mantén también copias externas para cubrir una avería del disco.
+Cada guardado de la biblioteca actualiza también `recuperacion.json`. Si el archivo principal falta o está dañado, al abrir Meridian puedes recuperar la última copia válida. Se conserva el archivo dañado con el prefijo `danada-`. Ambas copias viven en el mismo directorio. Mantén también copias externas para cubrir una avería del disco.
 
 ## Nextcloud
 
 Selecciona un espacio y abre Nextcloud en la barra izquierda. Pega la URL HTTPS de WebDAV que aparece en la configuración de Archivos de Nextcloud, o selecciona una carpeta que el cliente de escritorio ya sincronice. GNOME gestiona el inicio de sesión de WebDAV mediante GVfs. Usa una contraseña de aplicación cuando el servidor lo requiera. La URL debe apuntar a una carpeta existente y no debe incluir credenciales.
 
-Pulsa **Sincronizar ahora** en cada equipo. Niva guarda un JSON por espacio. Incluye la papelera, las subpáginas, las imágenes insertadas y los bloques editables. Las rutas de portadas externas, permisos MCP y preferencias de escritorio quedan fuera. El archivo contiene texto legible. Usa una carpeta privada. Para descargar en otro equipo, crea un espacio vacío del mismo nombre y elige la misma carpeta.
+Pulsa **Sincronizar ahora** en cada equipo. Meridian guarda un JSON por espacio. Incluye la papelera, las subpáginas, las imágenes insertadas y los bloques editables. Las rutas de portadas externas, permisos MCP y preferencias de escritorio quedan fuera. El archivo contiene texto legible. Usa una carpeta privada. Para descargar en otro equipo, crea un espacio vacío del mismo nombre y elige la misma carpeta.
 
 La opción **Sincronización automática** está marcada al configurar un espacio nuevo. En las conexiones de versiones anteriores, actívala una vez por espacio. El cambio de la casilla se guarda al instante en conexiones existentes. Si cambias de carpeta, pulsa **Sincronizar ahora** para confirmar el nuevo destino.
 
-Con Niva abierto, la app comprueba cada espacio conectado al arrancar, unos segundos después de editar y cada minuto. Las descargas esperan a que vuelvas a la biblioteca para no interrumpir la escritura. Coloca el puntero sobre Nextcloud para consultar el estado. Si cierras Niva antes de la subida, los cambios guardados se revisarán al abrir de nuevo. Si WebDAV solicita autenticación, vuelve a pulsar **Sincronizar ahora**.
+Con Meridian abierto, la app comprueba cada espacio conectado al arrancar, unos segundos después de editar y cada minuto. Las descargas esperan a que vuelvas a la biblioteca para no interrumpir la escritura. Coloca el puntero sobre Nextcloud para consultar el estado. Si cierras Meridian antes de la subida, los cambios guardados se revisarán al abrir de nuevo. Si WebDAV solicita autenticación, vuelve a pulsar **Sincronizar ahora**.
 
-Si ambos lados cambiaron, la sincronización automática deja el conflicto pendiente. Pulsa **Sincronizar ahora** para comparar los títulos de las páginas que difieren. **Usar este equipo** o **Usar Nextcloud** selecciona la versión de todo el espacio y conserva la otra en un espacio local independiente. **Cancelar** deja ambos lados intactos. También puedes usar **Descargar copia** para examinar el contenido antes de decidir. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
+Si ambos lados cambiaron, la sincronización automática deja el conflicto pendiente. Pulsa **Sincronizar ahora** para comparar los títulos de las páginas que difieren. **Usar este equipo** o **Usar Nextcloud** selecciona la versión de todo el espacio y conserva la otra en un espacio local independiente. **Cancelar** deja ambos lados intactos. También puedes usar **Descargar copia** para examinar el contenido antes de decidir. Meridian no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
 
 ## Chat y agentes
 
-Elige **Chat y agentes**. Codex usa `codex exec` en modo efímero, de solo lectura y con la búsqueda web y la consola desactivadas. Requiere Codex CLI reciente con sesión iniciada. El mensaje, hasta 16 000 caracteres del historial reciente y el contexto elegido se envían al proveedor. La página se adjunta como texto únicamente cuando se elige esa opción. Cierra el chat para descartar el historial en Niva. El uso del servicio está sujeto a los límites y condiciones de tu cuenta.
+Elige **Chat y agentes**. Codex usa `codex exec` en modo efímero, de solo lectura y con la búsqueda web y la consola desactivadas. Requiere Codex CLI reciente con sesión iniciada. El mensaje, hasta 16 000 caracteres del historial reciente y el contexto elegido se envían al proveedor. La página se adjunta como texto únicamente cuando se elige esa opción. Cierra el chat para descartar el historial en Meridian. El uso del servicio está sujeto a los límites y condiciones de tu cuenta.
 
-Con Claude Desktop, **Copiar y abrir** pone el mensaje en el portapapeles. Pégalo en la aplicación instalada y lee la respuesta allí. Niva no inicia sesión por ti ni accede a los tokens de Claude.
+Con Claude Desktop, **Copiar y abrir** pone el mensaje en el portapapeles. Pégalo en la aplicación instalada y lee la respuesta allí. Meridian no inicia sesión por ti ni accede a los tokens de Claude.
 
-Para registrar el servidor local después de una instalación nueva, ejecuta `./conectar-agentes.py` y reinicia los clientes. El registro se conserva al actualizar. Para otros clientes MCP usa el ejecutable instalado en `~/.local/bin/niva-docs` con la opción `--mcp` mediante stdio. Expande la ruta absoluta si el cliente no interpreta la tilde.
+Para registrar el servidor local después de una instalación nueva, ejecuta `./conectar-agentes.py` y reinicia los clientes. El registro se conserva al actualizar. Para otros clientes MCP usa el ejecutable instalado en `~/.local/bin/meridian-notes` con la opción `--mcp` mediante stdio. Expande la ruta absoluta si el cliente no interpreta la tilde.
 
-Activa **Compartir este espacio por MCP** solo en los espacios que quieras exponer a los agentes conectados. Los clientes externos pueden consultar todos los espacios habilitados. En Codex y las llamadas de herramientas gestionadas directamente por Niva, el modo de consulta limita las herramientas de Niva al espacio activo. Los agentes externos conservan sus propios permisos. Las herramientas `niva_search` y `niva_read` son de solo lectura y excluyen la papelera. Desmarcar la casilla revoca futuras consultas, sin borrar información ya recibida por los clientes. La biblioteca de ejemplos y la personal se gestionan por separado.
+Activa **Compartir este espacio por MCP** solo en los espacios que quieras exponer a los agentes conectados. Los clientes externos pueden consultar todos los espacios habilitados. En Codex y las llamadas de herramientas gestionadas directamente por Meridian, el modo de consulta limita las herramientas de Meridian al espacio activo. Los agentes externos conservan sus propios permisos. Las herramientas `niva_search` y `niva_read` son de solo lectura y excluyen la papelera. Desmarcar la casilla revoca futuras consultas, sin borrar información ya recibida por los clientes. La biblioteca de ejemplos y la personal se gestionan por separado.
 
 ## Proveedores de chat en 0.8
 
 En **Chat y agentes**, abre el selector superior. Cambiar de proveedor borra la conversación de la ventana. El historial reciente se incluye al continuar, incluso si cambias de modo de contexto. Pulsa el icono de limpiar para empezar desde cero.
 
-- **Kiro Crew** usa el comando instalado `kirocrew chat -m -`. Requiere una sesión configurada. Conserva las herramientas y permisos del agente, sin activar la aprobación automática. Los permisos MCP se aplican a las herramientas de Niva y no restringen otras capacidades del agente.
+- **Kiro Crew** usa el comando instalado `kirocrew chat -m -`. Requiere una sesión configurada. Conserva las herramientas y permisos del agente, sin activar la aprobación automática. Los permisos MCP se aplican a las herramientas de Meridian y no restringen otras capacidades del agente.
 - **Antigravity y Cursor** abren sus aplicaciones de escritorio con el mensaje copiado. Pega con Ctrl+V y revisa antes de enviar. Los clientes pueden solicitar autorización para activar MCP. El registro de Kiro usa `~/.kiro/settings/mcp.json`, el de Cursor usa `~/.cursor/mcp.json` y el de Antigravity usa `~/.gemini/config/mcp_config.json`.
-- **Hermes Agent** requiere su servidor de API en ejecución. La dirección inicial es `http://127.0.0.1:8642/v1` y el modelo es `hermes-agent`. Si el servidor pide autenticación, introduce la clave en el campo protegido. Para usar Niva como servidor MCP nativo de Hermes en el mismo equipo, añade la entrada siguiente dentro de `mcp_servers` de `~/.hermes/config.yaml` adaptando la ruta a tu usuario.
+- **Hermes Agent** requiere su servidor de API en ejecución. La dirección inicial es `http://127.0.0.1:8642/v1` y el modelo es `hermes-agent`. Si el servidor pide autenticación, introduce la clave en el campo protegido. Para usar Meridian como servidor MCP nativo de Hermes en el mismo equipo, añade la entrada siguiente dentro de `mcp_servers` de `~/.hermes/config.yaml` adaptando la ruta a tu usuario.
 
 ```yaml
 mcp_servers:
-  niva:
-    command: "/home/usuario/.local/bin/niva-docs"
+  meridian:
+    command: "/home/usuario/.local/bin/meridian-notes"
     args: ["--mcp"]
 ```
 
-- **DeepSeek** usa `https://api.deepseek.com/chat/completions`. Escribe una clave de API o define `DEEPSEEK_API_KEY` en el entorno de Niva. El modelo inicial es `deepseek-flash`. Las llamadas pueden generar cargos.
+- **DeepSeek** usa `https://api.deepseek.com/chat/completions`. Escribe una clave de API o define `DEEPSEEK_API_KEY` en el entorno de Meridian. El modelo inicial es `deepseek-flash`. Las llamadas pueden generar cargos.
 - **Personalizado** acepta servidores compatibles con Chat Completions. Introduce la URL base como `http://127.0.0.1:11434/v1`, un nombre de modelo disponible en ese servidor y la clave si corresponde. También puedes pegar la URL completa terminada en `/chat/completions`. Para servidores remotos utiliza HTTPS. El botón de guardar conserva solo la dirección y el modelo, fuera de la biblioteca.
 
-En los proveedores HTTP, el modo de consulta del espacio requiere que el servidor admita llamadas de herramientas o disponga de una conexión MCP propia. Niva puede enviar al proveedor los resultados de búsqueda y el texto de las páginas consultadas. La conexión HTTP admite hasta cinco rondas por mensaje. Usa Solo conversación o Adjuntar texto si tu modelo no implementa herramientas. Las claves escritas en la ventana se descartan al cerrar o cambiar de proveedor. Evita poner credenciales en las URL.
+En los proveedores HTTP, el modo de consulta del espacio requiere que el servidor admita llamadas de herramientas o disponga de una conexión MCP propia. Meridian puede enviar al proveedor los resultados de búsqueda y el texto de las páginas consultadas. La conexión HTTP admite hasta cinco rondas por mensaje. Usa Solo conversación o Adjuntar texto si tu modelo no implementa herramientas. Las claves escritas en la ventana se descartan al cerrar o cambiar de proveedor. Evita poner credenciales en las URL.
