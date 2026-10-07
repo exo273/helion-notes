@@ -65,8 +65,8 @@ fn ready(u: &Ui) -> bool {
 }
 pub fn watch(u: &Rc<Ui>, button: &Button) {
     if cfg!(debug_assertions)
-        && std::env::var_os("NIVA_PREVIEW").is_some()
-        && std::env::var_os("NIVA_TEST_SYNC").is_none()
+        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_TEST_SYNC").is_none()
     {
         return;
     }
@@ -197,7 +197,7 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
     serde_json::to_vec(&copy).map_err(|e| e.to_string())
 }
 fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
-    let remote = Library::parse(data).map_err(|_| "Archivo de Niva inválido o vacío")?;
+    let remote = Library::parse(data).map_err(|_| "Archivo de Meridian inválido o vacío")?;
     if remote.spaces != [local.spaces[local.active].clone()] {
         return Err("El archivo corresponde a otro espacio.".into());
     }
@@ -656,7 +656,7 @@ pub fn dialog(u: &Rc<Ui>) {
     auto.set_active(existing.uri.is_empty() || existing.automatic);
     row.append(&auto);
     let desc = label(
-        "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Niva esté abierto. Las descargas se aplican al volver a la biblioteca.",
+        "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Meridian esté abierto. Las descargas se aplican al volver a la biblioteca.",
         "subdued",
     );
     desc.set_wrap(true);
