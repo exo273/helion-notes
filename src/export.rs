@@ -280,7 +280,7 @@ pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
             },
         ];
         sample.current = 0;
-        if std::env::var_os("NIVA_LONG").is_some() {
+        if std::env::var_os("MERIDIAN_LONG").is_some() {
             for i in 0..18 {
                 sample.pages.push(Page {
                     title: format!("Notas adicionales {i}"),
