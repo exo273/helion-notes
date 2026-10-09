@@ -110,9 +110,9 @@ fn footer(
     resources
         .get_mut(b"Font")?
         .as_dict_mut()?
-        .set("NivaNav", font);
+        .set("MeridianNav", font);
     let mut text = format!(
-        "Q q 0.38 0.35 0.47 rg BT /NivaNav 9 Tf 1 0 0 1 495 25 Tm ({number} / {total}) Tj "
+        "Q q 0.38 0.35 0.47 rg BT /MeridianNav 9 Tf 1 0 0 1 495 25 Tm ({number} / {total}) Tj "
     );
     if let Some(target) = index {
         text += r"0.39 0.24 0.73 rg 1 0 0 1 51 25 Tm (Volver al \355ndice) Tj ";
