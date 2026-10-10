@@ -206,7 +206,7 @@ impl Ui {
     }
     pub fn setup(self: &Rc<Self>) {
         self.spaces();
-        if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+        if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
             self.lib.borrow_mut().spaces.push("Trabajo".into());
             self.switch(1);
             self.book("Prueba");
@@ -227,7 +227,7 @@ impl Ui {
             self.mode.set(0);
             self.lib.borrow_mut().current = 0;
         }
-        if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+        if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
             let mut l = self.lib.borrow_mut();
             for (i, (title, folder, text)) in [
                 (
@@ -265,11 +265,11 @@ impl Ui {
         if !self.file.exists() {
             self.persist();
         }
-        if cfg!(debug_assertions) && std::env::var_os("NIVA_BOOKS").is_some() {
+        if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_BOOKS").is_some() {
             self.mode.set(3);
             self.browse()
-        } else if cfg!(debug_assertions) && std::env::var_os("NIVA_EDITOR").is_some() {
-            if std::env::var_os("NIVA_TREE").is_some() {
+        } else if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_EDITOR").is_some() {
+            if std::env::var_os("MERIDIAN_TREE").is_some() {
                 self.demo_tree();
             }
             self.load()
