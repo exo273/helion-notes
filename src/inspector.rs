@@ -185,9 +185,9 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
         v
     });
     stack.set_visible_child_name(
-        if cfg!(debug_assertions) && std::env::var_os("NIVA_BLOCKS").is_some() {
+        if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_BLOCKS").is_some() {
             "Insertar"
-        } else if cfg!(debug_assertions) && std::env::var_os("NIVA_STYLE").is_some() {
+        } else if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_STYLE").is_some() {
             "Estilo"
         } else {
             "Formato"
@@ -275,7 +275,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
         });
         toggle.set_active(
             name == "Texto"
-                || bg && cfg!(debug_assertions) && std::env::var_os("NIVA_MARK").is_some(),
+                || bg && cfg!(debug_assertions) && std::env::var_os("MERIDIAN_MARK").is_some(),
         );
         previous = Some(toggle);
         let prefix = if deco {
@@ -468,7 +468,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     let extra = Row::new(Vertical, 6);
     let arrow = gtk::Expander::builder()
         .label("Más opciones")
-        .expanded(cfg!(debug_assertions) && std::env::var_os("NIVA_MORE").is_some())
+        .expanded(cfg!(debug_assertions) && std::env::var_os("MERIDIAN_MORE").is_some())
         .child(&extra)
         .build();
     fmt.append(&arrow);
