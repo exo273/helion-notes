@@ -65,7 +65,9 @@ impl Provider {
     }
     pub fn hint(self) -> &'static str {
         match self {
-            Self::Codex => "Codex usa su sesión local. El historial de Niva se borra al cerrar.",
+            Self::Codex => {
+                "Codex usa su sesión local. El historial de Meridian se borra al cerrar."
+            }
             Self::Kiro => {
                 "Kiro Crew usa su sesión y sus permisos locales. Puede consumir créditos y usar sus propias herramientas."
             }
