@@ -332,7 +332,7 @@ fn recover(file: &Path) -> io::Result<()> {
         let bytes = fs::read(file)?;
         if Library::parse(&bytes).is_ok() {
             return Err(io::Error::other(
-                "La biblioteca ya es válida. Vuelve a abrir Niva.",
+                "La biblioteca ya es válida. Vuelve a abrir Meridian.",
             ));
         }
         model::atomic(
@@ -353,7 +353,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     };
     let win = ApplicationWindow::builder()
         .application(app)
-        .title("Recuperar Niva Docs")
+        .title("Recuperar Meridian Notes")
         .default_width(460)
         .build();
     let pane = Row::new(Vertical, 15);
@@ -364,7 +364,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     pane.append(&label("Copia de recuperación disponible", "title-3"));
     let msg = label(
         &format!(
-            "No se pudo abrir la biblioteca. La copia local contiene {} páginas en {} espacios. Si existe un archivo dañado, Niva lo conservará.",
+            "No se pudo abrir la biblioteca. La copia local contiene {} páginas en {} espacios. Si existe un archivo dañado, Meridian lo conservará.",
             backup.pages.len(),
             backup.spaces.len()
         ),
