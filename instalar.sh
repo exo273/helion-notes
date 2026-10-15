@@ -30,32 +30,6 @@ Keywords=Meridian;notas;documentos;escritura;notes;
 StartupNotify=true
 StartupWMClass=$id
 DESKTOP
-# Keep existing MCP clients working and preserve the position in GNOME favorites.
-previous="$base/applications/io.local.NivaDocs.desktop"
-legacy="$HOME/.local/bin/niva-docs"
-if [[ -f "$previous" ]] && grep -Fxq 'Name=Niva Docs' "$previous" && grep -Fxq "Exec=\"$legacy\"" "$previous"; then
-  backup=$(mktemp -d "$base/meridian-notes/antes-meridian-XXXXXX")
-  cp -p "$previous" "$backup/"
-  if [[ -f "$legacy" && ! -L "$legacy" ]]; then
-    cp -p "$legacy" "$backup/"
-    ln -sfn meridian-notes "$legacy"
-  fi
-  if command -v gsettings >/dev/null && favorites=$(gsettings get org.gnome.shell favorite-apps 2>/dev/null); then
-    if [[ "$favorites" == *"'io.local.NivaDocs.desktop'"* && "$favorites" != *"'$id.desktop'"* ]]; then
-      gsettings set org.gnome.shell favorite-apps "${favorites/io.local.NivaDocs.desktop/$id.desktop}"
-    fi
-  fi
-  rm "$previous"
-  echo "Respaldo de Niva Docs en $backup"
-fi
-old="$base/applications/io.local.Liria.desktop"
-if test -f "$old" && grep -Fxq 'Name=Liria' "$old" && grep -Fxq "Exec=\"$HOME/.local/bin/liria\"" "$old"; then
-  mkdir -p "$base/liria"
-  backup=$(mktemp -d "$base/liria/respaldo-0.2-XXXXXX")
-  if test -f "$base/liria/documentos.json"; then cp -p "$base/liria/documentos.json" "$backup/"; fi
-  mv "$old" "$backup/"
-  echo "Respaldo en $backup"
-fi
 if command -v update-desktop-database >/dev/null; then update-desktop-database "$base/applications"; fi
 if test -f "$base/icons/hicolor/icon-theme.cache"; then gtk-update-icon-cache -ft "$base/icons/hicolor"; fi
 echo "Meridian Notes instalado en $bin"
