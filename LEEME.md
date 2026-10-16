@@ -1,4 +1,4 @@
-# Meridian Notes 0.16.0
+# Meridian Notes 0.16.1
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -12,7 +12,7 @@ Puedes pedir resúmenes, esquemas, preguntas, fichas, revisión de redacción o 
 
 ## Prueba rápida
 
-Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/meridian-ejemplos` después de instalar. Los ejemplos se guardan aparte en `$XDG_DATA_HOME/niva-docs/ejemplos/liria/documentos.json`. En Estudio de color, abre la tarjeta y cambia la colección entre tabla, galería y Kanban. En Taller de diagramas pulsa Editar en cada bloque. En Tirada de otoño prueba las celdas y el editor de código.
+Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/meridian-ejemplos` después de instalar. Los ejemplos se guardan aparte en `$XDG_DATA_HOME/meridian-notes/ejemplos/documentos.json`. En Estudio de color, abre la tarjeta y cambia la colección entre tabla, galería y Kanban. En Taller de diagramas pulsa Editar en cada bloque. En Tirada de otoño prueba las celdas y el editor de código.
 
 ## Escribir
 
@@ -38,7 +38,7 @@ Si hay subpáginas, Meridian añade un índice clickeable, marcadores anidados p
 
 ## Datos
 
-Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia externa, cierra la aplicación y copia la carpeta de datos completa y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. La sincronización con Nextcloud es opcional. Los archivos locales no se cifran en la aplicación. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Meridian Notes 0.6 o posterior para abrir los bloques nuevos.
+La biblioteca se guarda en `$XDG_DATA_HOME/meridian-notes/documentos.json`, normalmente `~/.local/share/meridian-notes/documentos.json`. Para hacer una copia externa, cierra la aplicación y copia la carpeta de datos completa y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. La sincronización con Nextcloud es opcional. Los archivos locales no se cifran en la aplicación. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Meridian Notes 0.6 o posterior para abrir los bloques nuevos.
 
 ## Espacios y cuadernos
 
@@ -139,7 +139,7 @@ Con Claude Desktop, **Copiar y abrir** pone el mensaje en el portapapeles. Péga
 
 Para registrar el servidor local después de una instalación nueva, ejecuta `./conectar-agentes.py` y reinicia los clientes. El registro se conserva al actualizar. Para otros clientes MCP usa el ejecutable instalado en `~/.local/bin/meridian-notes` con la opción `--mcp` mediante stdio. Expande la ruta absoluta si el cliente no interpreta la tilde.
 
-Activa **Compartir este espacio por MCP** solo en los espacios que quieras exponer a los agentes conectados. Los clientes externos pueden consultar todos los espacios habilitados. En Codex y las llamadas de herramientas gestionadas directamente por Meridian, el modo de consulta limita las herramientas de Meridian al espacio activo. Los agentes externos conservan sus propios permisos. Las herramientas `niva_search` y `niva_read` son de solo lectura y excluyen la papelera. Desmarcar la casilla revoca futuras consultas, sin borrar información ya recibida por los clientes. La biblioteca de ejemplos y la personal se gestionan por separado.
+Activa **Compartir este espacio por MCP** solo en los espacios que quieras exponer a los agentes conectados. Los clientes externos pueden consultar todos los espacios habilitados. En Codex y las llamadas de herramientas gestionadas directamente por Meridian, el modo de consulta limita las herramientas de Meridian al espacio activo. Los agentes externos conservan sus propios permisos. Las herramientas `meridian_search` y `meridian_read` son de solo lectura y excluyen la papelera. Desmarcar la casilla revoca futuras consultas, sin borrar información ya recibida por los clientes. La biblioteca de ejemplos y la personal se gestionan por separado.
 
 ## Proveedores de chat en 0.8
 
