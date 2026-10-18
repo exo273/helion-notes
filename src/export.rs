@@ -67,7 +67,8 @@ async fn print_html(html: &str, name: &str) -> Result<Vec<u8>, String> {
         .map_err(|_| "Tiempo de exportación agotado.")?
 }
 async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
-    let (file, stream) = gio::File::new_tmp(Some("niva-XXXXXX.pdf")).map_err(|e| e.to_string())?;
+    let (file, stream) =
+        gio::File::new_tmp(Some("meridian-XXXXXX.pdf")).map_err(|e| e.to_string())?;
     let tmp = Temp(file);
     stream
         .close(gio::Cancellable::NONE)
