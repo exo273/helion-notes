@@ -250,7 +250,7 @@ mod tests {
     #[test]
     fn api_tools() {
         let path =
-            std::env::temp_dir().join(format!("niva-api-{}.json", glib::uuid_string_random()));
+            std::env::temp_dir().join(format!("meridian-api-{}.json", glib::uuid_string_random()));
         let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
         l.shared = vec![0, 1];
         l.spaces.push("Privado".into());
@@ -292,9 +292,9 @@ mod tests {
                         assert!(body.to_string().contains("Estudio de color"))
                     }
                     let (name, args) = if i == 0 {
-                        ("niva_search", "{}")
+                        ("meridian_search", "{}")
                     } else {
-                        ("niva_read", r#"{"id":0}"#)
+                        ("meridian_read", r#"{"id":0}"#)
                     };
                     json!({"role":"assistant","content":null,"tool_calls":[{"id":i.to_string(),"type":"function","function":{"name":name,"arguments":args}}]})
                 };
