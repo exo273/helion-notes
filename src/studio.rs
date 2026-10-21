@@ -130,7 +130,7 @@ pub fn launch(
     let uri = gio::File::for_path(base.join("index.html")).uri();
     let payload = serde_json::json!({"kind":kind,"source":source,"trial":trial}).to_string();
     let html = include_str!("../engines/editor.html")
-        .replace("NIVADATA", &glib::base64_encode(payload.as_bytes()));
+        .replace("MERIDIANDATA", &glib::base64_encode(payload.as_bytes()));
     let win = gtk::Window::builder()
         .title(format!("Meridian Notes · {kind}"))
         .modal(true)
@@ -149,8 +149,8 @@ pub fn launch(
     let view = web.downgrade();
     let w = win.downgrade();
     let done = Rc::new(done);
-    mgr.register_script_message_handler("niva", None);
-    mgr.connect_script_message_received(Some("niva"), move |_, v| {
+    mgr.register_script_message_handler("meridian", None);
+    mgr.connect_script_message_received(Some("meridian"), move |_, v| {
         let Some(bytes) = v.to_string_as_bytes() else {
             return;
         };
@@ -336,7 +336,7 @@ fn examples_roundtrip() {
 }
 #[test]
 fn local_imports() {
-    let dir = std::env::temp_dir().join(format!("niva-import-{}", glib::uuid_string_random()));
+    let dir = std::env::temp_dir().join(format!("meridian-import-{}", glib::uuid_string_random()));
     std::fs::create_dir(&dir).unwrap();
     let lib: Library = serde_json::from_str(include_str!("../engines/samples.json")).unwrap();
     for (_, b) in &lib.pages[2].blocks {
