@@ -330,7 +330,7 @@ mod tests {
     #[test]
     fn nesting() {
         let f = std::env::temp_dir()
-            .join(format!("niva-tree-{}", std::process::id()))
+            .join(format!("meridian-tree-{}", std::process::id()))
             .join("db.json");
         let mut l = Library::load(&f).unwrap();
         l.append_child(true);
