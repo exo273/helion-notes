@@ -402,7 +402,7 @@ mod tests {
     use super::*;
     fn sample() -> (PathBuf, Library) {
         let file = std::env::temp_dir()
-            .join(format!("niva-version-{}", glib::uuid_string_random()))
+            .join(format!("meridian-version-{}", glib::uuid_string_random()))
             .join("documentos.json");
         let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
         l.current = 0;
