@@ -3,7 +3,7 @@
   <h1>Meridian Notes</h1>
   <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
   Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
-  <p>0.16.1 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.0 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#instalación">Instalación</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 </div>
 
@@ -17,12 +17,12 @@ Meridian Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organ
 
 ### Desde el código fuente
 
-Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
+Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6, Hunspell 1.7 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
 
 En CachyOS o Arch Linux, si aún no tienes estas dependencias, puedes instalarlas con Pacman. Si ya gestionas Rust con rustup, omite el paquete `rust`.
 
 ```bash
-sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz
+sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz hunspell hunspell-es_es hunspell-en_us
 ```
 
 Con acceso al repositorio, ejecuta lo siguiente como usuario normal.
@@ -42,6 +42,14 @@ Abre **Meridian Notes** desde el menú de aplicaciones o ejecuta `~/.local/bin/m
 Si tienes el paquete para CachyOS x86-64, instala las bibliotecas de ejecución indicadas arriba, extrae el archivo y ejecuta `./instalar.sh` dentro de la carpeta `MeridianNotes`. El repositorio Git contiene el código fuente y los recursos. El ejecutable se incluye en el paquete compilado.
 
 Para **actualizar**, cierra Meridian, haz una [copia de la biblioteca](#datos-y-recuperación) y repite la instalación con el paquete nuevo. Si compilaste desde Git, ejecuta `git pull --ff-only` y repite los pasos desde `cargo build`.
+
+## Idiomas y ortografía
+
+Abre **Idioma y ortografía** con el botón **abc** de la barra superior. El español es el idioma inicial. También puedes elegir inglés, francés, alemán, italiano, portugués, neerlandés, polaco, sueco, checo, rumano, griego, ucraniano o ruso. Pulsa **Aplicar** y vuelve a abrir Meridian para cambiar la interfaz. Tus notas conservan su idioma. Algunas traducciones automáticas aún requieren revisión y ciertos controles externos pueden aparecer en otro idioma.
+
+El **Idioma de escritura** se aplica al momento de guardar la preferencia y es independiente de la interfaz. Activa **Revisar ortografía** y haz clic derecho sobre una palabra subrayada para corregirla, ignorarla temporalmente o añadirla al diccionario personal. El corrector revisa el cuerpo de la nota sin conexión, omite código, enlaces y direcciones de correo y no comprueba gramática.
+
+Instala Hunspell 1.7 (para compilar en Debian, `libhunspell-dev`) y los diccionarios que necesites. Meridian busca diccionarios del sistema y de ONLYOFFICE. También puedes colocar pares UTF-8 como `es_ES.aff` y `es_ES.dic` en `~/.local/share/meridian-notes/dictionaries/` y reiniciar. Las palabras personales se guardan por idioma en `~/.local/share/meridian-notes/words/` y las preferencias en `~/.config/meridian-notes/language.json`.
 
 ## Primeros pasos
 
