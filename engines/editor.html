@@ -14,22 +14,24 @@ body.capture header,body.capture textarea{display:none}body.capture main,body.ca
 <header><strong id="title"></strong><select id="samples"></select><span id="msg">Cargando…</span><button id="apply" disabled>Guardar bloque</button></header>
 <main><textarea spellcheck="false" aria-label="Código fuente"></textarea><div id="preview"><div id="result"></div></div></main><div id="board" hidden></div>
 <script nonce="MeridianLocal">
-const {kind,source,trial}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('MERIDIANDATA'),c=>c.charCodeAt(0))));
+const {kind,source,trial,labels,lang}=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob('MERIDIANDATA'),c=>c.charCodeAt(0))));
 const $=s=>document.querySelector(s),area=$('textarea'),out=$('#result'),apply=$('#apply'),samples=$('#samples'),msg=$('#msg');
+document.documentElement.lang=lang;
+msg.textContent=labels[0];apply.textContent=labels[1];area.setAttribute('aria-label',labels[2]);
 const send=data=>window.webkit.messageHandlers.meridian.postMessage(JSON.stringify(data));
 function fail(e){msg.textContent=String(e.message||e);msg.title=msg.textContent;apply.disabled=true;if(trial)send({error:msg.textContent})}
 window.onerror=(_,a,b,c,e)=>fail(e||_);
 window.onunhandledrejection=e=>fail(e.reason);
 function ready(){msg.textContent='';apply.disabled=false;if(trial)setTimeout(()=>apply.click(),500)}
-function load(src,done){let s=document.createElement('script');s.src=src;s.onload=done;s.onerror=()=>fail('No se pudo cargar '+src);document.head.append(s)}
+function load(src,done){let s=document.createElement('script');s.src=src;s.onload=done;s.onerror=()=>fail(labels[3]+' '+src);document.head.append(s)}
 window.EXCALIDRAW_ASSET_PATH='./';
-$('#title').textContent=kind;
+$('#title').textContent=kind==='Pizarrón'?labels[6]:kind;
 const flow=kind==='Mermaid',board=kind==='Pizarrón';
 let revision=0,timer;
 async function render(){
  const id=++revision;apply.disabled=true;
  try{
- if(!area.value.trim())throw Error('Escribe una expresión');
+ if(!area.value.trim())throw Error(labels[4]);
  let node;
  if(flow){const r=await mermaid.render('diagram'+id,area.value);node=document.createElement('div');node.innerHTML=r.svg}
  else {node=await MathJax.tex2svgPromise(area.value,{display:true});if(node.querySelector('[data-mjx-error]'))throw Error(node.querySelector('[data-mjx-error]').getAttribute('data-mjx-error'))}
@@ -50,7 +52,7 @@ if(board){
  let css=document.createElement('link');css.rel='stylesheet';css.href='board.css';document.head.append(css);load('board.js',()=>{});
 }else{
  const presets=flow?{'Flujo':'flowchart LR\n  A[Idea] --> B{Revisión}\n  B -->|Sí| C[Publicar]\n  B -->|No| A','Secuencia':'sequenceDiagram\n  Ana->>Luis: Propuesta\n  Luis-->>Ana: Aprobada','Estado':'stateDiagram-v2\n  [*] --> Idea\n  Idea --> Diseño\n  Diseño --> [*]','Circular':'pie title Horas\n  "Diseño" : 3\n  "Edición" : 2'}:{'Suma':String.raw`\sum_{i=1}^{n} i = \frac{n(n+1)}{2}`,'Raíces':String.raw`x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}`,'Integral':String.raw`\int_0^1 x^2\,dx=\frac13`};
- samples.add(new Option('Ejemplos',''));for(const name in presets)samples.add(new Option(name,name));
+ samples.add(new Option(labels[5],''));for(const name in presets)samples.add(new Option(name,name));
  area.value=source||Object.values(presets)[0];samples.onchange=()=>{if(samples.value){area.setRangeText(presets[samples.value],0,area.value.length);samples.value='';render()}};
  area.oninput=()=>{revision++;apply.disabled=true;clearTimeout(timer);timer=setTimeout(render,300)};
  if(flow)load('flow.js',()=>{mermaid.initialize({startOnLoad:false,securityLevel:'strict',suppressErrorRendering:true});render()});
