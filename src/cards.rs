@@ -37,7 +37,7 @@ fn write(path: &Path, cards: &[Card]) -> io::Result<()> {
 }
 fn add(path: &Path, id: &str, text: &str) -> Result<usize, String> {
     if id.is_empty() {
-        return Err("Guarda la página primero.".into());
+        return Err(tr("Guarda la página primero.").into());
     }
     let mut cards = read(path).map_err(|e| e.to_string())?;
     let start = cards.len();
@@ -50,7 +50,13 @@ fn add(path: &Path, id: &str, text: &str) -> Result<usize, String> {
             .map(|(a, b)| (a.trim(), b.trim()))
             .filter(|(a, b)| !a.is_empty() && !b.is_empty() && !b.contains('|'))
         else {
-            return Err(format!("Línea {} · usa pregunta | respuesta", i + 1));
+            return Err(format!(
+                "{} {} · {} | {}",
+                tr("Línea"),
+                i + 1,
+                tr("Pregunta"),
+                tr("Respuesta")
+            ));
         };
         if !cards
             .iter()
@@ -66,14 +72,19 @@ fn add(path: &Path, id: &str, text: &str) -> Result<usize, String> {
         }
     }
     if cards.len() == start {
-        return Err("Sin fichas nuevas. Revisa si están repetidas.".into());
+        return Err(tr("Sin fichas nuevas. Revisa si están repetidas.").into());
     }
     write(path, &cards).map_err(|e| e.to_string())?;
     Ok(cards.len() - start)
 }
 pub fn import(u: &Ui, id: &str, text: &str) -> Result<String, String> {
-    add(&u.file.with_file_name("fichas.json"), id, text)
-        .map(|n| format!("Fichas nuevas · {n}. Repásalas en Estudiar."))
+    add(&u.file.with_file_name("fichas.json"), id, text).map(|n| {
+        format!(
+            "{} · {n}. {}",
+            tr("Fichas nuevas"),
+            tr("Repásalas en Estudiar.")
+        )
+    })
 }
 fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
     let path = u.file.with_file_name("fichas.json");
@@ -82,7 +93,7 @@ fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
         return;
     };
     let popup = gtk::Window::builder()
-        .title("Mis fichas")
+        .title(tr("Mis fichas"))
         .modal(true)
         .transient_for(win)
         .default_width(480)
@@ -108,9 +119,9 @@ fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
         list.append(&back);
         let row = Row::new(Horizontal, 8);
         list.append(&row);
-        let remove = gtk::CheckButton::with_label("Eliminar");
+        let remove = gtk::CheckButton::with_label(tr("Eliminar"));
         row.append(&remove);
-        let save = Button::with_label("Aplicar");
+        let save = Button::with_label(tr("Aplicar"));
         row.append(&save);
         let status = label("", "subdued");
         row.append(&status);
@@ -127,7 +138,7 @@ fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
             };
             let result = read(&path).and_then(|mut all| {
                 if all.get(idx) != Some(&expected) {
-                    return Err(io::Error::other("Reabre la lista."));
+                    return Err(io::Error::other(tr("Reabre la lista.")));
                 }
                 if remove.is_active() {
                     all.remove(idx);
@@ -137,7 +148,7 @@ fn manage(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
                         back.text().trim().to_owned(),
                     );
                     if q.is_empty() || a.is_empty() {
-                        return Err(io::Error::other("Completa ambos campos."));
+                        return Err(io::Error::other(tr("Completa ambos campos.")));
                     }
                     all[idx].front = q;
                     all[idx].back = a;
@@ -185,14 +196,17 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
     let header = Row::new(Horizontal, 10);
     body.append(&header);
     header.append(&label(
-        &format!("Pendientes · {pending}     Total · {}", deck.len()),
+        &format!("{} · {pending} / {}", tr("Pendientes"), deck.len()),
         "section",
     ));
     let Some(&(i, p, c)) = deck.first() else {
-        body.append(&label("Crea tu primera ficha desde una página.", "subdued"));
+        body.append(&label(
+            tr("Crea tu primera ficha desde una página."),
+            "subdued",
+        ));
         return;
     };
-    let edit = Button::with_label("Mis fichas");
+    let edit = Button::with_label(tr("Mis fichas"));
     header.append(&edit);
     let (w, b) = (win.downgrade(), body.downgrade());
     bind(&edit, u, move |u| {
@@ -205,10 +219,10 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
             .and_then(|d| d.format("%d/%m · %H:%M"))
             .unwrap_or_default();
         body.append(&label(
-            &format!("Al día. Próximo repaso el {date}"),
+            &format!("{} · {date}", tr("Próximo repaso")),
             "brand",
         ));
-        let again = Button::with_label("Comprobar pendientes");
+        let again = Button::with_label(tr("Comprobar pendientes"));
         body.append(&again);
         let (w, b) = (win.downgrade(), body.downgrade());
         bind(&again, u, move |u| {
@@ -249,7 +263,7 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
     let pane = scroll(&content);
     pane.set_min_content_height(120);
     body.append(&pane);
-    let reveal = Button::with_label("Mostrar respuesta");
+    let reveal = Button::with_label(tr("Mostrar respuesta"));
     body.append(&reveal);
     let grades = Row::new(Horizontal, 6);
     grades.set_homogeneous(true);
@@ -263,7 +277,10 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
     });
     let status = label("", "subdued");
     body.append(&status);
-    for (g, title) in ["Otra vez", "Difícil", "Bien", "Fácil"].iter().enumerate() {
+    for (g, title) in [tr("Otra vez"), tr("Difícil"), tr("Bien"), tr("Fácil")]
+        .iter()
+        .enumerate()
+    {
         let mut preview = c.clone();
         preview.grade(g, time);
         let delay = if g == 0 {
@@ -286,9 +303,9 @@ fn show(u: &Rc<Ui>, win: &gtk::Window, body: &Row) {
             };
             let result = read(&path).and_then(|mut cards| {
                 if cards.get(i) != Some(&expected) {
-                    return Err(io::Error::other(
+                    return Err(io::Error::other(tr(
                         "La ficha cambió. Vuelve a abrir Estudiar.",
-                    ));
+                    )));
                 }
                 cards[i].grade(g, now());
                 write(&path, &cards)
@@ -308,7 +325,7 @@ pub fn dialog(u: &Rc<Ui>) {
         return;
     };
     let win = gtk::Window::builder()
-        .title("Estudiar")
+        .title(tr("Estudiar"))
         .modal(true)
         .transient_for(&parent)
         .default_width(530)
@@ -323,7 +340,7 @@ pub fn dialog(u: &Rc<Ui>) {
     show(u, &win, &body);
     if study::active(u) {
         let page = u.current();
-        let ai = Button::with_label("Asistente IA · estudiar o escribir");
+        let ai = Button::with_label(tr("Asistente IA · estudiar o escribir"));
         root.append(&ai);
         let w = win.downgrade();
         bind(&ai, u, move |u| {
@@ -332,22 +349,25 @@ pub fn dialog(u: &Rc<Ui>) {
             }
             agents::study(u)
         });
-        let title = label(&format!("Nueva ficha en «{}»", page.name()), "section");
+        let title = label(
+            &format!("{} · {}", tr("Nueva ficha"), page.name()),
+            "section",
+        );
         title.set_ellipsize(gtk::pango::EllipsizeMode::End);
         root.append(&title);
-        let q = Entry::builder().placeholder_text("Pregunta").build();
-        let a = Entry::builder().placeholder_text("Respuesta").build();
+        let q = Entry::builder().placeholder_text(tr("Pregunta")).build();
+        let a = Entry::builder().placeholder_text(tr("Respuesta")).build();
         let buf = u.view.buffer();
         if let Some((s, e)) = buf.selection_bounds() {
             a.set_text(&buf.text(&s, &e, true).replace('\n', " "))
         }
-        let add = Button::with_label("Añadir ficha");
+        let add = Button::with_label(tr("Añadir ficha"));
         add.add_css_class("suggested-action");
         root.append(&q);
         root.append(&a);
         root.append(&add);
         let status = label(
-            "Las fichas y el progreso se guardan en este equipo.",
+            tr("Las fichas y el progreso se guardan en este equipo."),
             "subdued",
         );
         root.append(&status);
@@ -359,7 +379,7 @@ pub fn dialog(u: &Rc<Ui>) {
                     q.set_text("");
                     a.set_text("");
                     q.grab_focus();
-                    status.set_text("Ficha guardada.");
+                    status.set_text(tr("Ficha guardada."));
                     if let Some(w) = w.upgrade() {
                         show(u, &w, &body)
                     }
@@ -369,7 +389,7 @@ pub fn dialog(u: &Rc<Ui>) {
         });
     } else {
         root.append(&label(
-            "Abre una página para añadir fichas o usar la IA.",
+            tr("Abre una página para añadir fichas o usar la IA."),
             "subdued",
         ))
     }
