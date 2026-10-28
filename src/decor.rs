@@ -67,7 +67,7 @@ pub fn apply(b: &TextBuffer, key: &str) {
     }
     if a == z && !clear && recolor.is_none() {
         let start = a.offset();
-        b.insert(&mut z, "Texto");
+        b.insert(&mut z, tr("Texto"));
         a = b.iter_at_offset(start);
         b.select_range(&z, &a)
     }
@@ -196,10 +196,13 @@ glib::wrapper! {
 
 pub fn panel(u: &Rc<Ui>, parent: &Row, palette: &gtk::ToggleButton) {
     let head = Row::new(Horizontal, 4);
-    let title = label("Decoraciones", "section");
+    let title = label(tr("Decoraciones"), "section");
     title.set_hexpand(true);
     head.append(&title);
-    let clear = icon("edit-clear-symbolic", "Quitar decoración de los párrafos");
+    let clear = icon(
+        "edit-clear-symbolic",
+        tr("Quitar decoración de los párrafos"),
+    );
     bind(&clear, u, |u| u.format("deco:none"));
     head.append(&clear);
     parent.append(&head);
@@ -211,7 +214,7 @@ pub fn panel(u: &Rc<Ui>, parent: &Row, palette: &gtk::ToggleButton) {
             parent.append(&row)
         }
         let button = Button::builder()
-            .label(name)
+            .label(tr(name))
             .focus_on_click(false)
             .hexpand(true)
             .css_classes(["decoration"])
