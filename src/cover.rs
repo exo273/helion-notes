@@ -111,8 +111,9 @@ impl Cover {
 }
 pub fn wire(u: &Rc<Ui>) {
     u.cover.set_cursor_from_name(Some("grab"));
-    u.cover
-        .set_tooltip_text(Some("Arrastra para encuadrar · Ajusta el zoom en Estilo"));
+    u.cover.set_tooltip_text(Some(tr(
+        "Arrastra para encuadrar · Ajusta el zoom en Estilo",
+    )));
     let drag = gtk::GestureDrag::new();
     let origin = Rc::new(Cell::new(None));
     let start = origin.clone();
@@ -176,10 +177,10 @@ pub fn controls(u: &Rc<Ui>, parent: &Row) {
     let row = Row::new(Horizontal, 5);
     let zoom = gtk::Scale::with_range(Horizontal, 100., 250., 5.);
     zoom.set_hexpand(true);
-    zoom.set_tooltip_text(Some("Zoom de portada"));
+    zoom.set_tooltip_text(Some(tr("Zoom de portada")));
     let amount = label("100%", "subdued");
-    let reset = icon("edit-undo-symbolic", "Centrar y restablecer zoom");
-    row.append(&label("Zoom", "subdued"));
+    let reset = icon("edit-undo-symbolic", tr("Centrar y restablecer zoom"));
+    row.append(&label(tr("Zoom"), "subdued"));
     row.append(&zoom);
     row.append(&amount);
     row.append(&reset);
