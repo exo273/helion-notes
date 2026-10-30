@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use crate::model::Page;
 use gtk::{TextBuffer, TextIter, TextTag, pango, prelude::*};
 
@@ -277,10 +278,10 @@ pub fn format(b: &TextBuffer, key: &str) {
         b.insert(
             &mut a,
             match key {
-                "h1" => "Título",
-                "h2" => "Subtítulo",
-                "quote" => "Cita",
-                _ => "Texto",
+                "h1" => tr("Título"),
+                "h2" => tr("Subtítulo"),
+                "quote" => tr("Cita"),
+                _ => tr("Texto"),
             },
         );
         z = a;
