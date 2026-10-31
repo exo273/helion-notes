@@ -47,8 +47,10 @@ const MARGIN: i32 = 17;
 fn contents(chapters: &[Chapter], starts: &[usize]) -> String {
     use glib::markup_escape_text as esc;
     let title = esc(chapters[0].page.name());
+    let language = crate::i18n::language();
+    let heading = esc(tr("Índice"));
     let mut s = format!(
-        r#"<!doctype html><html lang='es'><meta charset='utf-8'><title>{title}</title>{PRINT}
+        r#"<!doctype html><html lang='{language}'><meta charset='utf-8'><title>{title}</title>{PRINT}
     <style>
     section+section{{page-break-before:always;break-before:page}}
     header{{position:relative;padding-top:{TOP}%}}
@@ -63,7 +65,9 @@ fn contents(chapters: &[Chapter], starts: &[usize]) -> String {
     </style>"#
     );
     for (chunk, items) in chapters.chunks(ROWS).enumerate() {
-        s += &format!("<section><header><aside><div>{title}</div><h2>Índice</h2></aside></header>");
+        s += &format!(
+            "<section><header><aside><div>{title}</div><h2>{heading}</h2></aside></header>"
+        );
         for (j, ch) in items.iter().enumerate() {
             let i = chunk * ROWS + j;
             let indent = ch.depth.min(10) * 5;
@@ -168,7 +172,10 @@ fn assemble(
     );
     doc.catalog_mut()?.set("Pages", root);
     let font=doc.add_object(dictionary!{"Type"=>"Font","Subtype"=>"Type1","BaseFont"=>"Helvetica","Encoding"=>"WinAnsiEncoding"});
-    doc.add_bookmark(Bookmark::new("Índice".into(), [0.; 3], 2, index[0]), None);
+    doc.add_bookmark(
+        Bookmark::new(tr("Índice").into(), [0.; 3], 2, index[0]),
+        None,
+    );
     for (i, &id) in index.iter().enumerate() {
         footer(&mut doc, id, font, i + 1, total, None, None)?;
     }
