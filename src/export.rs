@@ -59,12 +59,12 @@ fn printer() -> Result<String, String> {
     found
         .get()
         .cloned()
-        .ok_or("GTK no encontró la impresora virtual de archivos.".into())
+        .ok_or(tr("GTK no encontró la impresora virtual de archivos.").into())
 }
 async fn print_html(html: &str, name: &str) -> Result<Vec<u8>, String> {
     glib::future_with_timeout(Duration::from_secs(90), print_sheet(html, name))
         .await
-        .map_err(|_| "Tiempo de exportación agotado.")?
+        .map_err(|_| tr("Tiempo de exportación agotado."))?
 }
 async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
     let (file, stream) =
@@ -112,7 +112,9 @@ async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
         }
     });
     web.load_html(html, None);
-    rxload.await.map_err(|_| "Error al cargar la página.")??;
+    rxload
+        .await
+        .map_err(|_| tr("Error al cargar la página."))??;
     let op = webkit6::PrintOperation::new(&web);
     op.set_page_setup(&setup);
     op.set_print_settings(&print);
@@ -120,14 +122,14 @@ async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
     op.connect_failed(move |_, e| error(Err(e.to_string())));
     op.connect_finished(move |_| finish(Ok(())));
     op.print();
-    rx.await.map_err(|_| "No se completó la impresión.")??;
+    rx.await.map_err(|_| tr("No se completó la impresión."))??;
     let (data, _) = tmp
         .0
         .load_contents_future()
         .await
         .map_err(|e| e.to_string())?;
     if !data.starts_with(b"%PDF-") || !data.trim_ascii_end().ends_with(b"%%EOF") {
-        return Err("El PDF generado está incompleto.".into());
+        return Err(tr("El PDF generado está incompleto.").into());
     }
     Ok(data.to_vec())
 }
@@ -171,12 +173,15 @@ async fn write(
     Ok(())
 }
 fn destination(file: &gio::File, ext: &str) -> Result<(gio::File, bool), String> {
-    let mut name = file.basename().ok_or("Elige un nombre de archivo.")?;
+    let mut name = file.basename().ok_or(tr("Elige un nombre de archivo."))?;
     match name.extension() {
         Some(current) if current.eq_ignore_ascii_case(ext) => Ok((file.clone(), false)),
         None => {
             name.set_extension(ext);
-            Ok((file.parent().ok_or("Elige una carpeta.")?.child(name), true))
+            Ok((
+                file.parent().ok_or(tr("Elige una carpeta."))?.child(name),
+                true,
+            ))
         }
         _ => Err(format!("Usa la extensión .{ext}")),
     }
@@ -198,9 +203,9 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
         filters.append(&filter);
         let dialog = gtk::FileDialog::builder()
             .title(if as_pdf {
-                "Exportar a PDF"
+                tr("Exportar a PDF")
             } else {
-                "Exportar a HTML"
+                tr("Exportar a HTML")
             })
             .modal(true)
             .filters(&filters)
@@ -222,7 +227,7 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
                 return;
             }
         };
-        u.status.set_text("Exportando…");
+        u.status.set_text(tr("Exportando…"));
         let _hold = win.application().map(|app| app.hold());
         let result = write(&file, &chapters, as_pdf, exclusive).await;
         match result {
@@ -232,9 +237,9 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
                 "HTML exportado"
             }),
             Err(e) => {
-                u.status.set_text("Error al exportar");
+                u.status.set_text(tr("Error al exportar"));
                 gtk::AlertDialog::builder()
-                    .message("No se pudo exportar la página")
+                    .message(tr("No se pudo exportar la página"))
                     .detail(e)
                     .build()
                     .show(Some(&win))
