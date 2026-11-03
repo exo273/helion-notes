@@ -1,3 +1,4 @@
+use crate::i18n::tr;
 use serde::{Deserialize, Serialize};
 use std::{
     fs, io,
@@ -45,13 +46,13 @@ pub struct Page {
 impl Page {
     pub fn name(&self) -> &str {
         if self.title.trim().is_empty() {
-            "Sin título"
+            tr("Sin título")
         } else {
             self.title.trim()
         }
     }
     pub fn welcome() -> Self {
-        let text = "Este es tu espacio para escribir, ordenar ideas y darles forma. Todo lo que crees aquí se guarda en tu equipo.
+        let spanish = "Este es tu espacio para escribir, ordenar ideas y darles forma. Todo lo que crees aquí se guarda en tu equipo.
 
 Una página en blanco
 Pulsa Ctrl + N para empezar. Escribe el título y pulsa Intro para pasar al texto. Puedes organizar tus páginas en carpetas desde el panel derecho.
@@ -62,11 +63,27 @@ Prueba el editor
 ☐  Oculta los paneles laterales para escribir sin distracciones.
 
 Las buenas ideas suelen empezar con una sola línea.";
+        let text = if crate::i18n::language() == "es" {
+            spanish.to_owned()
+        } else {
+            format!(
+                "{}\n\n{}\nCtrl + N · {}\n\n{}\n☐  {}. {}\n☐  {}\n☐  {}\n\n{}",
+                tr("Todo lo que crees aquí se guarda en tu equipo."),
+                tr("Una página en blanco"),
+                tr("Nueva página"),
+                tr("Prueba el editor"),
+                tr("Selecciona estas palabras"),
+                tr("Elige un color."),
+                tr("Pulsa la casilla para marcar esta tarea."),
+                tr("Oculta los paneles laterales para escribir sin distracciones."),
+                tr("Las buenas ideas suelen empezar con una sola línea.")
+            )
+        };
         let mut p = Page {
-            title: "Bienvenido a Meridian Notes".into(),
-            text: text.into(),
+            title: tr("Bienvenido a Meridian Notes").into(),
+            text,
             cover: true,
-            folder: "Personal".into(),
+            folder: tr("Personal").into(),
             ..Default::default()
         };
         for (tag, s) in [
@@ -79,7 +96,9 @@ Las buenas ideas suelen empezar con una sola línea.";
                 "Las buenas ideas suelen empezar con una sola línea.",
             ),
         ] {
-            let i = text[..text.find(s).unwrap()].chars().count() as i32;
+            let s = tr(s);
+            let Some(at) = p.text.find(s) else { continue };
+            let i = p.text[..at].chars().count() as i32;
             p.styles.push((tag.into(), i, i + s.chars().count() as i32));
         }
         p
@@ -103,7 +122,7 @@ pub struct Library {
     pub current: usize,
 }
 fn spaces() -> Vec<String> {
-    vec!["Mi espacio".into()]
+    vec![tr("Mi espacio").into()]
 }
 impl Library {
     pub fn load(file: &Path) -> io::Result<Self> {
@@ -131,20 +150,20 @@ impl Library {
             || lib.pages.iter().any(|p| p.space >= lib.spaces.len())
             || lib.current >= lib.pages.len()
         {
-            return Err(io::Error::other("Índice de páginas inválido"));
+            return Err(io::Error::other(tr("Índice de páginas inválido")));
         }
         if lib.pages.iter().enumerate().any(|(i, p)| {
             p.parent
                 .is_some_and(|j| j >= i || lib.pages[j].space != p.space)
         }) {
-            return Err(io::Error::other("Jerarquía de páginas inválida"));
+            return Err(io::Error::other(tr("Jerarquía de páginas inválida")));
         }
         for p in &lib.pages {
             let mut prev = -1;
             let chars = p.text.chars().collect::<Vec<_>>();
             for (i, block) in &p.blocks {
                 if *i <= prev || chars.get(*i as usize) != Some(&'\u{fffc}') {
-                    return Err(io::Error::other("Bloque mal ubicado"));
+                    return Err(io::Error::other(tr("Bloque mal ubicado")));
                 }
                 if let crate::blocks::Block::Table(rows) = block {
                     if rows.is_empty()
@@ -153,7 +172,7 @@ impl Library {
                         || rows[0].len() > 24
                         || rows.iter().any(|r| r.len() != rows[0].len())
                     {
-                        return Err(io::Error::other("Tabla inválida"));
+                        return Err(io::Error::other(tr("Tabla inválida")));
                     }
                 }
                 prev = *i;
@@ -221,7 +240,8 @@ impl Page {
     pub fn html(&self) -> String {
         use gtk::glib::markup_escape_text as esc;
         let mut out = format!(
-            "<!doctype html><html lang='es'><meta charset='utf-8'><title>{}</title><style>table{{border-collapse:collapse;width:100%;margin:16px 0;white-space:pre-wrap}}td,th{{border:1px solid #cac7d9;text-align:left;padding:9px}}th{{background:#ede7ff}}body{{max-width:740px;margin:5em auto;padding:0 2em;font:17px/1.6 system-ui;color:#272437}}article{{white-space:pre-wrap;overflow-wrap:anywhere}}</style><h1>{}</h1><article>",
+            "<!doctype html><html lang='{}'><meta charset='utf-8'><title>{}</title><style>table{{border-collapse:collapse;width:100%;margin:16px 0;white-space:pre-wrap}}td,th{{border:1px solid #cac7d9;text-align:left;padding:9px}}th{{background:#ede7ff}}body{{max-width:740px;margin:5em auto;padding:0 2em;font:17px/1.6 system-ui;color:#272437}}article{{white-space:pre-wrap;overflow-wrap:anywhere}}</style><h1>{}</h1><article>",
+            crate::i18n::language(),
             esc(self.name()),
             esc(self.name())
         );
