@@ -93,7 +93,7 @@ pub fn commands(u: &Rc<Ui>) {
     wrap.add_overlay(&pop);
     let col = Row::new(Vertical, 6);
     let input = Entry::builder()
-        .placeholder_text("Buscar bloque…")
+        .placeholder_text(tr("Buscar bloque…"))
         .width_chars(25)
         .build();
     col.append(&input);
@@ -106,6 +106,7 @@ pub fn commands(u: &Rc<Ui>) {
     col.append(&pane);
     let mut options = Vec::new();
     for &(name, k) in ITEMS {
+        let name = tr(name);
         let btn = item(
             match k {
                 "page" => "text-x-generic-symbolic",
@@ -126,7 +127,7 @@ pub fn commands(u: &Rc<Ui>) {
         list.append(&btn);
         options.push((clean(name), btn));
     }
-    let empty = label("Sin resultados", "subdued");
+    let empty = label(tr("Sin resultados"), "subdued");
     empty.set_visible(false);
     list.append(&empty);
     let nav = gtk::EventControllerKey::new();
@@ -229,15 +230,15 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
     bar.set_halign(gtk::Align::Start);
     bar.set_valign(gtk::Align::Start);
     for (text, k, hint) in [
-        ("<b>B</b>", "bold", "Negrita"),
-        ("<i>I</i>", "italic", "Cursiva"),
-        ("<u>U</u>", "underline", "Subrayar"),
-        ("<s>S</s>", "strike", "Tachar"),
-        ("&lt;/&gt;", "code", "Código"),
-        ("●", "hl#ffdf30", "Amarillo"),
-        ("●", "hl#4cdab5", "Menta"),
-        ("●", "hl#b698ff", "Lavanda"),
-        ("×", "reset-mark", "Quitar resaltado"),
+        ("<b>B</b>", "bold", tr("Negrita")),
+        ("<i>I</i>", "italic", tr("Cursiva")),
+        ("<u>U</u>", "underline", tr("Subrayar")),
+        ("<s>S</s>", "strike", tr("Tachar")),
+        ("&lt;/&gt;", "code", tr("Código")),
+        ("●", "hl#ffdf30", tr("Amarillo")),
+        ("●", "hl#4cdab5", tr("Menta")),
+        ("●", "hl#b698ff", tr("Lavanda")),
+        ("×", "reset-mark", tr("Quitar resaltado")),
     ] {
         let l = Label::new(None);
         l.set_markup(text);
@@ -254,8 +255,8 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
         bind(&b, u, move |u| u.format(k));
     }
     let ai = Button::builder()
-        .label("IA")
-        .tooltip_text("Estudiar o revisar la selección")
+        .label(tr("IA"))
+        .tooltip_text(tr("Estudiar o revisar la selección"))
         .focus_on_click(false)
         .css_classes(["flat"])
         .build();
@@ -297,10 +298,12 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
         let (Some(u), Some(bar)) = (weak.upgrade(), button.upgrade()) else {
             return glib::ControlFlow::Break;
         };
-        if bar.is_visible()
-            && let Some((a, z)) = u.view.buffer().selection_bounds()
-        {
-            position(&bar, &u, &a, &z)
+        if bar.is_visible() {
+            if let Some((a, z)) = u.view.buffer().selection_bounds() {
+                position(&bar, &u, &a, &z)
+            } else {
+                bar.set_visible(false)
+            }
         }
         glib::ControlFlow::Continue
     });
