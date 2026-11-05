@@ -66,31 +66,31 @@ impl Provider {
     pub fn hint(self) -> &'static str {
         match self {
             Self::Codex => {
-                "Codex usa su sesión local. El historial de Meridian se borra al cerrar."
+                tr("Codex usa su sesión local. El historial de Meridian se borra al cerrar.")
             }
-            Self::Kiro => {
-                "Kiro Crew usa su sesión y sus permisos locales. Puede consumir créditos y usar sus propias herramientas."
-            }
-            Self::Hermes => {
-                "Conecta el servidor API de Hermes. Su agente puede utilizar las herramientas que tenga configuradas."
-            }
-            Self::DeepSeek => {
-                "Usa la API de DeepSeek. Puede generar cargos. La clave se borra al cambiar de agente o cerrar."
-            }
-            Self::Custom => {
-                "API compatible con Chat Completions. Usa HTTPS o un servidor local. La clave solo se mantiene en esta ventana."
-            }
-            _ => {
-                "Copia el mensaje y pégalo en la aplicación con Ctrl+V. La respuesta aparecerá allí."
-            }
+            Self::Kiro => tr(
+                "Kiro Crew usa su sesión y sus permisos locales. Puede consumir créditos y usar sus propias herramientas.",
+            ),
+            Self::Hermes => tr(
+                "Conecta el servidor API de Hermes. Su agente puede utilizar las herramientas que tenga configuradas.",
+            ),
+            Self::DeepSeek => tr(
+                "Usa la API de DeepSeek. Puede generar cargos. La clave se borra al cambiar de agente o cerrar.",
+            ),
+            Self::Custom => tr(
+                "API compatible con Chat Completions. Usa HTTPS o un servidor local. La clave solo se mantiene en esta ventana.",
+            ),
+            _ => tr(
+                "Copia el mensaje y pégalo en la aplicación con Ctrl+V. La respuesta aparecerá allí.",
+            ),
         }
     }
 }
 pub fn endpoint(base: &str) -> Res<String> {
     let base = base.trim().trim_end_matches('/');
-    let uri =
-        glib::Uri::parse(base, glib::UriFlags::NONE).map_err(|_| "Revisa la URL del servidor.")?;
-    let host = uri.host().ok_or("Falta el servidor.")?;
+    let uri = glib::Uri::parse(base, glib::UriFlags::NONE)
+        .map_err(|_| tr("Revisa la URL del servidor."))?;
+    let host = uri.host().ok_or(tr("Falta el servidor."))?;
     let local = matches!(host.as_str(), "localhost" | "127.0.0.1" | "::1");
     if host.is_empty()
         || uri.userinfo().is_some()
@@ -99,7 +99,7 @@ pub fn endpoint(base: &str) -> Res<String> {
         || base.contains(['\\', ' ', '\n', '\r'])
         || !(uri.scheme() == "https" || local && uri.scheme() == "http")
     {
-        return Err("Usa HTTPS o HTTP local, sin credenciales ni parámetros en la URL.".into());
+        return Err(tr("Usa HTTPS o HTTP local, sin credenciales ni parámetros en la URL.").into());
     }
     Ok(if base.ends_with("/chat/completions") {
         base.into()
@@ -119,14 +119,14 @@ impl Api {
         if p == Provider::DeepSeek && key.is_empty() {
             key = std::env::var("DEEPSEEK_API_KEY").unwrap_or_default();
             if key.is_empty() {
-                return Err("Introduce la clave de API de DeepSeek.".into());
+                return Err(tr("Introduce la clave de API de DeepSeek.").into());
             }
         }
         if key.chars().any(|c| c.is_control() || c.is_whitespace()) {
-            return Err("Revisa la clave de API.".into());
+            return Err(tr("Revisa la clave de API.").into());
         }
         if model.trim().is_empty() {
-            return Err("Escribe el nombre del modelo.".into());
+            return Err(tr("Escribe el nombre del modelo.").into());
         }
         Ok(Self {
             url,
@@ -153,7 +153,7 @@ impl Api {
             );
         }
         for _ in 0..5 {
-            let req = soup::Message::new("POST", &self.url).map_err(|_| "URL no válida.")?;
+            let req = soup::Message::new("POST", &self.url).map_err(|_| tr("URL no válida."))?;
             req.set_flags(soup::MessageFlags::NO_REDIRECT);
             if !self.key.is_empty() {
                 req.request_headers()
@@ -165,13 +165,13 @@ impl Api {
             let data = session
                 .send_and_read_future(&req, glib::Priority::DEFAULT)
                 .await
-                .map_err(|_| "No se pudo conectar. Revisa el servidor y su certificado.")?;
+                .map_err(|_| tr("No se pudo conectar. Revisa el servidor y su certificado."))?;
             match req.status_code() {
                 200..=299 => (),
                 401 | 403 => {
-                    return Err("El servidor rechazó la clave o el acceso al modelo.".into());
+                    return Err(tr("El servidor rechazó la clave o el acceso al modelo.").into());
                 }
-                402 | 429 => return Err("Revisa el saldo y los límites de la API.".into()),
+                402 | 429 => return Err(tr("Revisa el saldo y los límites de la API.").into()),
                 n => {
                     return Err(format!(
                         "HTTP {n}. Revisa la URL, el modelo y el soporte de herramientas."
@@ -179,35 +179,36 @@ impl Api {
                 }
             }
             let res: Value =
-                serde_json::from_slice(&data).map_err(|_| "Respuesta JSON inválida.")?;
+                serde_json::from_slice(&data).map_err(|_| tr("Respuesta JSON inválida."))?;
             let msg = &res["choices"][0]["message"];
             let Some(calls) = msg["tool_calls"].as_array().filter(|v| !v.is_empty()) else {
                 return msg["content"]
                     .as_str()
                     .filter(|s| !s.trim().is_empty())
                     .map(str::to_owned)
-                    .ok_or("El servidor no devolvió texto.".into());
+                    .ok_or(tr("El servidor no devolvió texto.").into());
             };
             let (path, id) = scope
                 .as_ref()
-                .ok_or("Las herramientas están desactivadas en este modo.")?;
+                .ok_or(tr("Las herramientas están desactivadas en este modo."))?;
             if calls.len() > 6 {
-                return Err("Demasiadas consultas en un turno.".into());
+                return Err(tr("Demasiadas consultas en un turno.").into());
             }
             let messages = body["messages"].as_array_mut().unwrap();
             messages.push(msg.clone());
             for call in calls {
                 let f = &call["function"];
                 let args = serde_json::from_str(f["arguments"].as_str().unwrap_or("{}"))
-                    .map_err(|_| "Parámetros de herramienta inválidos.")?;
-                let lib = Library::load(path).map_err(|_| "No se pudo consultar el espacio.")?;
+                    .map_err(|_| tr("Parámetros de herramienta inválidos."))?;
+                let lib =
+                    Library::load(path).map_err(|_| tr("No se pudo consultar el espacio."))?;
                 let result = mcp::call(&lib, f["name"].as_str().unwrap_or(""), &args, Some(*id))?;
                 messages.push(
                     json!({"role":"tool","tool_call_id":call["id"],"content":result.to_string()}),
                 )
             }
         }
-        Err("Se alcanzó el límite de consultas de este turno.".into())
+        Err(tr("Se alcanzó el límite de consultas de este turno.").into())
     }
 }
 
