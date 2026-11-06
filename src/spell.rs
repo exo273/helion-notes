@@ -122,3 +122,96 @@ fn dictionaries() -> BTreeMap<String, PathBuf> {
     }
     out
 }
+fn words_path(code: &str) -> PathBuf {
+    glib::user_data_dir()
+        .join("meridian-notes/words")
+        .join(format!("{code}.txt"))
+}
+struct Checker {
+    code: String,
+    dict: Dictionary,
+    known: HashSet<String>,
+    ignored: HashSet<String>,
+}
+impl Checker {
+    fn load(code: &str, path: &Path) -> Option<Self> {
+        Some(Self {
+            code: code.into(),
+            dict: Dictionary::open(path)?,
+            known: fs::read_to_string(words_path(code))
+                .unwrap_or_default()
+                .lines()
+                .map(str::to_owned)
+                .collect(),
+            ignored: HashSet::new(),
+        })
+    }
+    fn accept(&mut self, word: &str, save: bool) -> std::io::Result<()> {
+        let word = word.to_lowercase();
+        if save {
+            let mut known = self.known.clone();
+            known.insert(word);
+            let mut entries: Vec<_> = known.iter().cloned().collect();
+            entries.sort();
+            model::atomic(&words_path(&self.code), entries.join("\n").as_bytes())?;
+            self.known = known
+        } else {
+            self.ignored.insert(word);
+        }
+        Ok(())
+    }
+    fn mistakes(&self, s: &str) -> Vec<(i32, i32)> {
+        let mut errors = vec![];
+        let mut pos = 0;
+        let mut cache = std::collections::HashMap::new();
+        for token in s.split_inclusive(|c: char| c.is_whitespace() || c == '\u{fffc}') {
+            if !token.contains("://")
+                && !token.contains('@')
+                && !token.contains("www.")
+                && !token.contains('_')
+            {
+                let mut start = 0;
+                let mut offset = pos;
+                for (i, (byte, c)) in token
+                    .char_indices()
+                    .chain(std::iter::once((token.len(), ' ')))
+                    .enumerate()
+                {
+                    if c.is_alphabetic() || matches!(c, '\'' | '’' | '\u{300}'..='\u{36f}') {
+                        continue;
+                    }
+                    let word = &token[start..byte];
+                    let end = pos + i as i32;
+                    if (2..=60).contains(&(end - offset))
+                        && !*cache.entry(word).or_insert_with(|| {
+                            let key = word.to_lowercase();
+                            self.known.contains(&key)
+                                || self.ignored.contains(&key)
+                                || self.dict.correct(word)
+                        })
+                    {
+                        errors.push((offset, end))
+                    }
+                    start = byte + c.len_utf8();
+                    offset = end + 1;
+                }
+            }
+            pos += token.chars().count() as i32;
+        }
+        errors
+    }
+}
+type State = Rc<RefCell<Option<Checker>>>;
+fn scan(b: &gtk::TextBuffer, tag: &gtk::TextTag, state: &State) {
+    let (start, end) = b.bounds();
+    b.remove_tag(tag, &start, &end);
+    if let Some(c) = state.borrow().as_ref() {
+        let code = b.tag_table().lookup("code");
+        for (a, z) in c.mistakes(&b.slice(&start, &end, true)) {
+            let it = b.iter_at_offset(a);
+            if !code.as_ref().is_some_and(|t| it.has_tag(t)) {
+                b.apply_tag(tag, &it, &b.iter_at_offset(z))
+            }
+        }
+    }
+}
