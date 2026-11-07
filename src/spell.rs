@@ -320,3 +320,144 @@ fn settings(
         });
     });
 }
+pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
+    let paths = dictionaries();
+    let mut prefs = Preferences::load();
+    if prefs.dictionary == "es_ES"
+        && !paths.contains_key("es_ES")
+        && let Some(code) = paths.keys().find(|s| s.starts_with("es_") || *s == "es")
+    {
+        prefs.dictionary = code.clone()
+    }
+    let state = Rc::new(RefCell::new(
+        paths
+            .get(&prefs.dictionary)
+            .filter(|_| prefs.enabled)
+            .and_then(|p| Checker::load(&prefs.dictionary, p)),
+    ));
+    // Anonymous tags are excluded from page serialization, undo history and exports.
+    let tag = gtk::TextTag::builder()
+        .underline(gtk::pango::Underline::Error)
+        .underline_rgba(&gdk::RGBA::new(0.95, 0.22, 0.26, 1.))
+        .build();
+    let b = u.view.buffer();
+    b.tag_table().add(&tag);
+    settings(bar, u, &tag, &state, paths, prefs);
+    let pending = Rc::new(RefCell::new(None::<glib::SourceId>));
+    let (st, t) = (state.clone(), tag.clone());
+    b.connect_changed(move |b| {
+        if let Some(id) = pending.take() {
+            id.remove()
+        }
+        if st.borrow().is_none() {
+            return;
+        }
+        let (buf, st, t) = (b.downgrade(), st.clone(), t.clone());
+        let timer = pending.clone();
+        let id = glib::timeout_add_local_once(Duration::from_millis(370), move || {
+            timer.take();
+            if let Some(b) = buf.upgrade() {
+                scan(&b, &t, &st)
+            }
+        });
+        pending.replace(Some(id));
+    });
+    let click = gtk::GestureClick::new();
+    click.set_button(3);
+    click.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let weak = Rc::downgrade(u);
+    click.connect_pressed(move |g, _, x, y| {
+        let Some(u) = weak.upgrade() else { return };
+        let (bx, by) =
+            u.view
+                .window_to_buffer_coords(gtk::TextWindowType::Widget, x as i32, y as i32);
+        let Some(mut a) = u.view.iter_at_location(bx, by) else {
+            return;
+        };
+        if !a.has_tag(&tag) {
+            return;
+        }
+        let mut z = a;
+        if !a.starts_tag(Some(&tag)) {
+            a.backward_to_tag_toggle(Some(&tag));
+        }
+        z.forward_to_tag_toggle(Some(&tag));
+        let b = u.view.buffer();
+        let word = b.text(&a, &z, true).to_string();
+        let Some(items) = state.borrow().as_ref().map(|c| c.dict.suggest(&word)) else {
+            return;
+        };
+        g.set_state(gtk::EventSequenceState::Claimed);
+        let pop = gtk::Popover::new();
+        pop.set_parent(&u.view);
+        pop.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+        let col = Row::new(Vertical, 3);
+        pop.set_child(Some(&col));
+        col.append(&label(
+            if items.is_empty() {
+                tr("Sin sugerencias")
+            } else {
+                tr("Sugerencias")
+            },
+            "section",
+        ));
+        let start = a.offset();
+        let end = z.offset();
+        let id = u.current().local_id;
+        for (idx, title) in items
+            .iter()
+            .map(String::as_str)
+            .map(|s| (0, s))
+            .chain([(1, tr("Ignorar")), (2, tr("Añadir al diccionario"))])
+        {
+            if idx == 1 {
+                col.append(&gtk::Separator::new(Horizontal))
+            }
+            let btn = Button::with_label(title);
+            btn.add_css_class("flat");
+            col.append(&btn);
+            let (pop, st, t, word, repl, id) = (
+                pop.downgrade(),
+                state.clone(),
+                tag.clone(),
+                word.clone(),
+                title.to_owned(),
+                id.clone(),
+            );
+            bind(&btn, &u, move |u| {
+                if let Some(p) = pop.upgrade() {
+                    p.popdown()
+                }
+                let b = u.view.buffer();
+                if u.current().local_id != id || end > b.char_count() {
+                    return;
+                }
+                let (mut a, mut z) = (b.iter_at_offset(start), b.iter_at_offset(end));
+                if b.slice(&a, &z, true).as_str() != word {
+                    return;
+                }
+                if idx == 0 {
+                    u.checkpoint(true);
+                    let styles = a.tags();
+                    let tags: Vec<_> = styles.iter().filter(|x| x.name().is_some()).collect();
+                    b.begin_user_action();
+                    b.delete(&mut a, &mut z);
+                    b.insert_with_tags(&mut a, &repl, &tags);
+                    b.place_cursor(&a);
+                    b.end_user_action();
+                } else {
+                    if let Some(c) = st.borrow_mut().as_mut()
+                        && c.accept(&word, idx == 2).is_err()
+                    {
+                        u.status.set_text(tr("No se pudo guardar."));
+                        return;
+                    }
+                    scan(&b, &t, &st)
+                }
+            });
+        }
+        pop.connect_closed(|p| p.unparent());
+        pop.popup()
+    });
+    u.view.add_controller(click);
+}
