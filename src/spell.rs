@@ -215,3 +215,108 @@ fn scan(b: &gtk::TextBuffer, tag: &gtk::TextTag, state: &State) {
         }
     }
 }
+fn settings(
+    bar: &gtk::HeaderBar,
+    u: &Rc<Ui>,
+    tag: &gtk::TextTag,
+    state: &State,
+    paths: BTreeMap<String, PathBuf>,
+    prefs: Preferences,
+) {
+    let menu = gtk::MenuButton::builder()
+        .icon_name("tools-check-spelling-symbolic")
+        .tooltip_text(tr("Idioma y ortografía"))
+        .css_classes(["flat"])
+        .build();
+    bar.pack_end(&menu);
+    let pop = gtk::Popover::new();
+    menu.set_popover(Some(&pop));
+    let col = Row::new(Vertical, 9);
+    col.add_css_class("connections");
+    col.set_width_request(300);
+    pop.set_child(Some(&col));
+    col.append(&label(tr("Idioma de la interfaz"), "section"));
+    let ui = gtk::DropDown::from_strings(&LANGUAGES.map(|(_, name)| name));
+    ui.set_selected(
+        LANGUAGES
+            .iter()
+            .position(|(code, _)| *code == i18n::language())
+            .unwrap_or(0) as u32,
+    );
+    col.append(&ui);
+    let toggle = gtk::CheckButton::with_label(tr("Revisar ortografía"));
+    toggle.set_active(prefs.enabled);
+    toggle.set_sensitive(!paths.is_empty());
+    col.append(&toggle);
+    col.append(&label(tr("Idioma de escritura"), "section"));
+    let codes: Vec<_> = paths.keys().cloned().collect();
+    let titles: Vec<_> = codes
+        .iter()
+        .map(|code| {
+            let name = LANGUAGES
+                .iter()
+                .find(|(k, _)| Some(*k) == code.split('_').next())
+                .map(|(_, name)| *name);
+            name.map_or_else(|| code.clone(), |n| format!("{n} · {code}"))
+        })
+        .collect();
+    let dict = gtk::DropDown::from_strings(&titles.iter().map(String::as_str).collect::<Vec<_>>());
+    dict.set_selected(
+        codes
+            .iter()
+            .position(|s| s == &prefs.dictionary)
+            .map_or(gtk::INVALID_LIST_POSITION, |n| n as u32),
+    );
+    dict.set_sensitive(!codes.is_empty());
+    col.append(&dict);
+    let status = label(
+        if codes.is_empty() {
+            tr("No hay diccionarios instalados.")
+        } else if state.borrow().is_none() && prefs.enabled {
+            tr("Elige un diccionario local.")
+        } else {
+            tr("Reinicia la aplicación para aplicar el idioma.")
+        },
+        "subdued",
+    );
+    status.set_wrap(true);
+    status.set_max_width_chars(32);
+    col.append(&status);
+    let save = Button::with_label(tr("Aplicar"));
+    save.add_css_class("suggested-action");
+    col.append(&save);
+    let state = state.clone();
+    let tag = tag.clone();
+    bind(&save, u, move |u| {
+        let language = LANGUAGES[ui.selected() as usize].0.to_owned();
+        let enabled = toggle.is_active() && !codes.is_empty();
+        let code = codes
+            .get(dict.selected() as usize)
+            .unwrap_or(&prefs.dictionary);
+        let next = if enabled {
+            let Some(c) = paths.get(code).and_then(|p| Checker::load(code, p)) else {
+                status.set_text(tr("Elige un diccionario local."));
+                return;
+            };
+            Some(c)
+        } else {
+            None
+        };
+        let p = Preferences {
+            language,
+            enabled,
+            dictionary: code.clone(),
+        };
+        if p.save().is_err() {
+            status.set_text(tr("No se pudo guardar."));
+            return;
+        }
+        state.replace(next);
+        scan(&u.view.buffer(), &tag, &state);
+        status.set_text(if p.language != i18n::language() {
+            tr("Reinicia la aplicación para aplicar el idioma.")
+        } else {
+            tr("Guardado")
+        });
+    });
+}
