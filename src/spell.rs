@@ -461,3 +461,21 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
     });
     u.view.add_controller(click);
 }
+#[test]
+fn check_spanish() {
+    let paths = dictionaries();
+    let Some(p) = paths.get("es_ES") else { return };
+    let c = Checker::load("es_ES", p).unwrap();
+    assert!(c.dict.correct("ortografía"));
+    assert!(!c.dict.correct("ortograffa"));
+    assert!(
+        c.dict
+            .suggest("ortografia")
+            .iter()
+            .any(|s| s == "ortografía")
+    );
+    assert_eq!(
+        c.mistakes("día \u{fffc} ortograffa https://ejemplo.zz"),
+        [(6, 16)]
+    );
+}
