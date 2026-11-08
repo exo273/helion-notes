@@ -33,13 +33,13 @@ fn show(body: &Row, m: &Media) {
         frame.add_css_class("media");
         body.append(&frame)
     } else {
-        body.append(&label("Vista previa no disponible", "subdued"))
+        body.append(&label(tr("Vista previa no disponible"), "subdued"))
     }
 }
 pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, m: &Media) {
     show(body, m);
     if m.kind != "Imagen" {
-        let edit = Button::with_label("Editar");
+        let edit = Button::with_label(tr("Editar"));
         tools.append(&edit);
         let data = d.clone();
         let row = body.downgrade();
@@ -59,7 +59,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, m: &Media) {
             });
         });
     }
-    let export = icon("document-save-as-symbolic", "Guardar archivo fuente");
+    let export = icon("document-save-as-symbolic", tr("Guardar archivo fuente"));
     tools.append(&export);
     let data = d.clone();
     bind(&export, u, move |u| {
@@ -124,15 +124,25 @@ pub fn launch(
         }
     };
     if !base.join("board.js").exists() {
-        u.status.set_text("Faltan motores. Ejecuta instalar.sh");
+        u.status.set_text(tr("Faltan motores. Ejecuta instalar.sh"));
         return;
     }
     let uri = gio::File::for_path(base.join("index.html")).uri();
-    let payload = serde_json::json!({"kind":kind,"source":source,"trial":trial}).to_string();
+    let labels = [
+        "Cargando…",
+        "Guardar bloque",
+        "Código fuente",
+        "No se pudo cargar",
+        "Escribe una expresión",
+        "Ejemplos",
+        "Pizarrón",
+    ]
+    .map(tr);
+    let payload = serde_json::json!({"kind":kind,"source":source,"trial":trial,"labels":labels,"lang":i18n::language()}).to_string();
     let html = include_str!("../engines/editor.html")
         .replace("MERIDIANDATA", &glib::base64_encode(payload.as_bytes()));
     let win = gtk::Window::builder()
-        .title(format!("Meridian Notes · {kind}"))
+        .title(format!("Meridian Notes · {}", tr(kind)))
         .modal(true)
         .transient_for(&parent)
         .default_width(1040)
@@ -175,7 +185,9 @@ pub fn launch(
             } else {
                 let h = data["height"].as_i64().unwrap_or_default();
                 if !(1..=12000).contains(&h) {
-                    win.set_title(Some("Vista demasiado grande. Reduce la altura del bloque"));
+                    win.set_title(Some(tr(
+                        "Vista demasiado grande. Reduce la altura del bloque",
+                    )));
                     return;
                 }
                 let Ok(tex) = web
@@ -185,7 +197,7 @@ pub fn launch(
                     )
                     .await
                 else {
-                    win.set_title(Some("No se pudo capturar el bloque"));
+                    win.set_title(Some(tr("No se pudo capturar el bloque")));
                     return;
                 };
                 #[allow(deprecated)]
@@ -235,7 +247,7 @@ pub fn launch(
 
 fn error(win: &ApplicationWindow, msg: &str) {
     gtk::AlertDialog::builder()
-        .message("No se pudo procesar el archivo")
+        .message(tr("No se pudo procesar el archivo"))
         .detail(msg)
         .build()
         .show(Some(win));
@@ -252,7 +264,7 @@ fn read_file(path: &std::path::Path) -> Result<Imported, String> {
         .unwrap_or_default()
         .to_lowercase();
     if fs::metadata(path).map_err(|e| e.to_string())?.len() > 32 * 1024 * 1024 {
-        return Err("El tamaño máximo es de 32 MiB.".into());
+        return Err(tr("El tamaño máximo es de 32 MiB.").into());
     }
     let kind = match ext.as_str() {
         "png" | "jpg" | "jpeg" => {
@@ -270,16 +282,16 @@ fn read_file(path: &std::path::Path) -> Result<Imported, String> {
         "mmd" | "mermaid" => "Mermaid",
         "tex" => "TeX",
         "excalidraw" => "Pizarrón",
-        _ => return Err("Elige PNG, JPG, MMD, Mermaid, TeX o Excalidraw.".into()),
+        _ => return Err(tr("Elige PNG, JPG, MMD, Mermaid, TeX o Excalidraw.").into()),
     };
     let source = fs::read_to_string(path).map_err(|e| e.to_string())?;
     if source.trim().is_empty() {
-        return Err("El archivo está vacío.".into());
+        return Err(tr("El archivo está vacío.").into());
     }
     if kind == "Pizarrón" {
         let json: serde_json::Value = serde_json::from_str(&source).map_err(|e| e.to_string())?;
         if !json["elements"].is_array() {
-            return Err("Faltan los elementos del dibujo.".into());
+            return Err(tr("Faltan los elementos del dibujo.").into());
         }
     }
     Ok(Imported::Source(kind, source))
@@ -291,7 +303,7 @@ pub fn import(u: &Rc<Ui>) {
     let u = u.clone();
     let page = u.lib.borrow().current;
     let dialog = gtk::FileDialog::builder()
-        .title("Imagen, Mermaid, TeX o Excalidraw")
+        .title(tr("Imagen, Mermaid, TeX o Excalidraw"))
         .modal(true)
         .build();
     glib::spawn_future_local(async move {
@@ -299,11 +311,14 @@ pub fn import(u: &Rc<Ui>) {
             return;
         };
         let Some(path) = f.path() else {
-            return error(&win, "Selecciona un archivo local.");
+            return error(&win, tr("Selecciona un archivo local."));
         };
         let result = gio::spawn_blocking(move || read_file(&path)).await;
         if page != u.lib.borrow().current {
-            return error(&win, "Vuelve a abrir el archivo en la página de destino.");
+            return error(
+                &win,
+                tr("Vuelve a abrir el archivo en la página de destino."),
+            );
         }
         match result {
             Ok(Ok(Imported::Picture(s, png))) => u.insert_block(Block::Media(Media {
@@ -315,7 +330,7 @@ pub fn import(u: &Rc<Ui>) {
                 launch(&u, k, &s, false, |u, m| u.insert_block(Block::Media(m)))
             }
             Ok(Err(msg)) => error(&win, &msg),
-            Err(_) => error(&win, "No se pudo leer el contenido."),
+            Err(_) => error(&win, tr("No se pudo leer el contenido.")),
         }
     });
 }
