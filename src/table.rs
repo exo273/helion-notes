@@ -195,7 +195,8 @@ impl Table {
                             busy.set(false)
                         }
                         u.active_table.replace(Rc::downgrade(&t));
-                        u.cell_label.set_text(&format!("Celda {}", t.loc.text()));
+                        u.cell_label
+                            .set_text(&format!("{} {}", tr("Celda"), t.loc.text()));
                         u.panels.set_visible_child_name("Celda");
                     }
                 });
@@ -242,7 +243,7 @@ impl Table {
                                         return;
                                     }
                                     let Some(add) = parse(&s) else {
-                                        u.status.set_text("Revisa los datos pegados");
+                                        u.status.set_text(tr("Revisa los datos pegados"));
                                         return;
                                     };
                                     u.checkpoint(true);
@@ -258,7 +259,7 @@ impl Table {
                                             e.grab_focus();
                                         }
                                     } else {
-                                        u.status.set_text("Límite de 200 × 24")
+                                        u.status.set_text(tr("Límite de 200 × 24"))
                                     }
                                 }
                             });
@@ -350,7 +351,7 @@ impl Table {
                     c += 1
                 }
                 _ => {
-                    u.status.set_text("Límite de la tabla");
+                    u.status.set_text(tr("Límite de la tabla"));
                     return;
                 }
             }
@@ -386,7 +387,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, data: &Data) {
     });
     table.redraw(u);
     tools.append(&table.loc);
-    for (s, k) in [("+ Fila", "+f"), ("+ Col.", "+c")] {
+    for (s, k) in [(tr("+ Fila"), "+f"), (tr("+ Col."), "+c")] {
         let b = Button::builder()
             .label(s)
             .focus_on_click(false)
@@ -399,14 +400,14 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, data: &Data) {
     let pop = gtk::Popover::new();
     let menu = Row::new(Vertical, 1);
     for (s, k) in [
-        ("Orden ascendente", "asc"),
-        ("Orden descendente", "desc"),
-        ("Subir fila", "up"),
-        ("Bajar fila", "down"),
-        ("Columna a la izquierda", "left"),
-        ("Columna a la derecha", "right"),
-        ("Eliminar fila", "-f"),
-        ("Eliminar columna", "-c"),
+        (tr("Orden ascendente"), "asc"),
+        (tr("Orden descendente"), "desc"),
+        (tr("Subir fila"), "up"),
+        (tr("Bajar fila"), "down"),
+        (tr("Columna a la izquierda"), "left"),
+        (tr("Columna a la derecha"), "right"),
+        (tr("Eliminar fila"), "-f"),
+        (tr("Eliminar columna"), "-c"),
     ] {
         let btn = Button::with_label(s);
         btn.add_css_class("flat");
