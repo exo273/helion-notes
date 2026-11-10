@@ -83,7 +83,7 @@ impl Ui {
             return;
         }
         if self.current().trash {
-            self.status.set_text("Restaura la página primero");
+            self.status.set_text(tr("Restaura la página primero"));
             return;
         }
         self.link_child(card, String::new());
@@ -96,7 +96,8 @@ impl Ui {
         let (mut a, mut z) = editor::line(&b);
         let title = b.slice(&a, &z, true).to_string();
         if title.contains(['\u{fffc}', '\n']) {
-            self.status.set_text("Selecciona un único párrafo de texto");
+            self.status
+                .set_text(tr("Selecciona un único párrafo de texto"));
             return;
         }
         if !self.save() {
@@ -127,7 +128,7 @@ impl Ui {
     pub fn render_tree(self: &Rc<Self>, lib: &Library) {
         clear(&self.outline);
         clear(&self.children);
-        self.outline.append(&label("Índice", "section"));
+        self.outline.append(&label(tr("Índice"), "section"));
         let mut root = lib.current;
         while let Some(i) = lib.visible_parent(root) {
             root = i
@@ -168,7 +169,7 @@ impl Ui {
             .collect::<Vec<_>>();
         headers.sort_by_key(|e| e.1);
         if !headers.is_empty() {
-            self.outline.append(&label("En esta página", "section"))
+            self.outline.append(&label(tr("En esta página"), "section"))
         }
         for (_, start, end) in headers {
             let offset = *start;
@@ -242,7 +243,7 @@ impl Ui {
             .join(" ");
         let summary = short(
             if body.is_empty() {
-                "Abrir para escribir…"
+                tr("Abrir para escribir…")
             } else {
                 &body
             },
