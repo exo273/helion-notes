@@ -38,7 +38,7 @@ impl State {
                     || now - self.checkpoint.get() >= INTERVAL
                     || prev.trash != p.trash)
             {
-                record(l, file, prev, "Automática")?;
+                record(l, file, prev, tr("Automática"))?;
                 self.checkpoint.set(now);
             }
         }
@@ -55,7 +55,7 @@ struct Revision {
 }
 fn folder(file: &Path, id: &str) -> io::Result<PathBuf> {
     if !glib::uuid_string_is_valid(id) {
-        return Err(io::Error::other("Página sin identificar"));
+        return Err(io::Error::other(tr("Página sin identificar")));
     }
     Ok(file.with_file_name("versiones").join(id))
 }
@@ -115,7 +115,7 @@ pub fn record(l: &Library, file: &Path, p: &Page, reason: &str) -> io::Result<()
 fn read(path: &Path, id: &str) -> io::Result<Revision> {
     let rev: Revision = serde_json::from_slice(&fs::read(path)?)?;
     if rev.page.local_id != id {
-        return Err(io::Error::other("La versión pertenece a otra página"));
+        return Err(io::Error::other(tr("La versión pertenece a otra página")));
     }
     Ok(rev)
 }
@@ -124,7 +124,7 @@ fn recovered(l: &Library, rev: Revision, copy: bool) -> io::Result<Library> {
     let current = &l.pages[l.current];
     let mut p = rev.page;
     if p.local_id != current.local_id {
-        return Err(io::Error::other("La página cambió"));
+        return Err(io::Error::other(tr("La página cambió")));
     }
     let ids: HashMap<_, _> = l
         .pages
@@ -166,12 +166,12 @@ fn recovered(l: &Library, rev: Revision, copy: bool) -> io::Result<Library> {
 }
 fn restore(u: &Rc<Ui>, path: &Path, copy: bool) -> io::Result<()> {
     if !u.save() {
-        return Err(io::Error::other("No se pudo guardar la página actual"));
+        return Err(io::Error::other(tr("No se pudo guardar la página actual")));
     }
     let p = u.current();
     let next = recovered(&u.lib.borrow(), read(path, &p.local_id)?, copy)?;
     if !copy {
-        record(&u.lib.borrow(), &u.file, &p, "Antes de restaurar")?;
+        record(&u.lib.borrow(), &u.file, &p, tr("Antes de restaurar"))?;
     }
     next.save(&u.file)?;
     u.versions.reset();
@@ -186,8 +186,8 @@ pub fn manual(u: &Rc<Ui>) {
     if !u.save() {
         return;
     }
-    match record(&u.lib.borrow(), &u.file, &u.current(), "Manual") {
-        Ok(()) => u.status.set_text("Versión guardada"),
+    match record(&u.lib.borrow(), &u.file, &u.current(), tr("Manual")) {
+        Ok(()) => u.status.set_text(tr("Versión guardada")),
         Err(e) => u.status.set_text(&format!("Error de versión · {e}")),
     }
 }
@@ -223,7 +223,7 @@ pub fn dialog(u: &Rc<Ui>) {
     let win = gtk::Window::builder()
         .transient_for(&parent)
         .modal(true)
-        .title("Historial de versiones")
+        .title(tr("Historial de versiones"))
         .default_width(770)
         .default_height(500)
         .build();
@@ -251,15 +251,15 @@ pub fn dialog(u: &Rc<Ui>) {
     row.append(&right);
     root.append(&row);
     let hint = label(
-        "Al restaurar se guarda primero la versión actual.",
+        tr("Al restaurar se guarda primero la versión actual."),
         "subdued",
     );
     let tools = Row::new(Horizontal, 8);
     hint.set_hexpand(true);
     hint.set_wrap(true);
     tools.append(&hint);
-    let copy = Button::with_label("Abrir como copia");
-    let replace = Button::with_label("Restaurar");
+    let copy = Button::with_label(tr("Abrir como copia"));
+    let replace = Button::with_label(tr("Restaurar"));
     replace.add_css_class("suggested-action");
     tools.append(&copy);
     tools.append(&replace);
@@ -294,7 +294,7 @@ pub fn dialog(u: &Rc<Ui>) {
     replace.set_sensitive(false);
     copy.set_sensitive(false);
     if history.is_empty() {
-        body.set_text("Todavía no hay versiones anteriores. Usa «Guardar versión» en Info para crear una ahora.");
+        body.set_text(tr("Todavía no hay versiones anteriores. Usa «Guardar versión» en Info para crear una ahora."));
     }
     list.connect_row_selected(move |_, r| {
         let Some((_, path)) = r.and_then(|r| history.get(r.index() as usize)) else {
@@ -316,7 +316,7 @@ pub fn dialog(u: &Rc<Ui>) {
                 body.set_text(&excerpt(&rev.page));
             }
             Err(e) => {
-                title.set_text("Versión no disponible");
+                title.set_text(tr("Versión no disponible"));
                 info.set_text("");
                 body.set_text(&e.to_string());
             }
@@ -331,9 +331,9 @@ fn recover(file: &Path) -> io::Result<()> {
     if file.try_exists()? {
         let bytes = fs::read(file)?;
         if Library::parse(&bytes).is_ok() {
-            return Err(io::Error::other(
+            return Err(io::Error::other(tr(
                 "La biblioteca ya es válida. Vuelve a abrir Meridian.",
-            ));
+            )));
         }
         model::atomic(
             &file.with_file_name(format!("danada-{}.json", glib::real_time())),
@@ -353,7 +353,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     };
     let win = ApplicationWindow::builder()
         .application(app)
-        .title("Recuperar Meridian Notes")
+        .title(tr("Recuperar Meridian Notes"))
         .default_width(460)
         .build();
     let pane = Row::new(Vertical, 15);
@@ -361,7 +361,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     pane.set_margin_bottom(24);
     pane.set_margin_start(24);
     pane.set_margin_end(24);
-    pane.append(&label("Copia de recuperación disponible", "title-3"));
+    pane.append(&label(tr("Copia de recuperación disponible"), "title-3"));
     let msg = label(
         &format!(
             "No se pudo abrir la biblioteca. La copia local contiene {} páginas en {} espacios. Si existe un archivo dañado, Meridian lo conservará.",
@@ -373,7 +373,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     msg.set_wrap(true);
     msg.set_max_width_chars(50);
     pane.append(&msg);
-    let restore = Button::with_label("Recuperar biblioteca");
+    let restore = Button::with_label(tr("Recuperar biblioteca"));
     restore.add_css_class("suggested-action");
     pane.append(&restore);
     win.set_child(Some(&pane));
