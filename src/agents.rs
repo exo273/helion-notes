@@ -183,7 +183,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
     ]);
     let settings = Row::new(Vertical, 7);
     let url = Entry::builder()
-        .placeholder_text("URL base · https://…/v1")
+        .placeholder_text("URL · https://…/v1")
         .build();
     let model = Entry::builder()
         .placeholder_text(tr("Nombre del modelo"))
@@ -452,7 +452,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
             append(&view, tr("Tú"), &msg);
         }
         input.set_text("");
-        state.set_text(&format!("{} está respondiendo…", provider.name()));
+        state.set_text(&format!("{} · {}", provider.name(), tr("Respondiendo…")));
         let mut widgets: Vec<gtk::Widget> = vec![
             settings.clone().upcast(),
             mode.clone().upcast(),
@@ -474,7 +474,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
             let result = match task {
                 Job::Cli(proc) => match proc.communicate_utf8_future(Some(prompt)).await {
                     Ok((Some(text), _)) if proc.is_successful() && !text.trim().is_empty() => Ok(text.to_string()),
-                    Ok(_) => Err(format!("{} no respondió. Comprueba su sesión y su conexión.", provider.name())),
+                    Ok(_) => Err(format!("{} · {}", provider.name(), tr("No hubo respuesta. Comprueba la sesión y la conexión."))),
                     Err(e) => Err(e.to_string()),
                 },
                 Job::Api(session) => request.unwrap().chat(&session, prompt, scope.map(|id| (path, id))).await,
