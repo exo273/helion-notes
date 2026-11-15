@@ -44,7 +44,11 @@ edge [color="#9486be",penwidth=1.8,arrowsize=0.75];
         let mut prev = None;
         for name in line.split("->").map(str::trim) {
             if name.is_empty() || name.chars().count() > 70 {
-                return Err(format!("Revisa los nombres en la conexión {}", i + 1));
+                return Err(format!(
+                    "{} {}",
+                    tr("Revisa los nombres en la conexión"),
+                    i + 1
+                ));
             }
             let n = nodes.len();
             let id = *nodes.entry(name.to_string()).or_insert(n);
