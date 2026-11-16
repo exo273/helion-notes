@@ -108,3 +108,22 @@ fn complete_catalogs() {
         }
     }
 }
+
+#[test]
+fn readmes_link_all_languages() {
+    let file = |code: &str| match code {
+        "es" => "README.md".to_owned(),
+        _ => format!("README.{code}.md"),
+    };
+    for (code, name) in LANGUAGES {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(file(code));
+        let doc = std::fs::read_to_string(path).unwrap();
+        assert!(doc.contains(&format!("<strong>{name}</strong>")), "{code}");
+        for (other, label) in LANGUAGES {
+            if other != code {
+                let link = format!(r#"<a href="{}">{label}</a>"#, file(other));
+                assert!(doc.contains(&link), "{code} → {other}");
+            }
+        }
+    }
+}
