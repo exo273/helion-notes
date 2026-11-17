@@ -451,7 +451,11 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
                 .get(id)
                 .filter(|p| !p.trash && p.space == lib.active)
             {
-                tip.set_text(Some(&format!("Ctrl + clic para abrir «{}»", page.name())));
+                tip.set_text(Some(&format!(
+                    "{} «{}»",
+                    tr("Ctrl + clic para abrir"),
+                    page.name()
+                )));
             } else {
                 tip.set_text(Some(tr("Página no disponible")));
             }
