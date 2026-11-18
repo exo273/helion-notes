@@ -156,7 +156,7 @@ fn recovered(l: &Library, rev: Revision, copy: bool) -> io::Result<Library> {
     p.trash = false;
     if copy {
         p.local_id = glib::uuid_string_random().to_string();
-        p.title = format!("{} · Recuperada", p.name());
+        p.title = format!("{} · {}", p.name(), tr("Recuperada"));
         next.current = next.pages.len();
         next.pages.push(p);
     } else {
@@ -188,7 +188,9 @@ pub fn manual(u: &Rc<Ui>) {
     }
     match record(&u.lib.borrow(), &u.file, &u.current(), tr("Manual")) {
         Ok(()) => u.status.set_text(tr("Versión guardada")),
-        Err(e) => u.status.set_text(&format!("Error de versión · {e}")),
+        Err(e) => u
+            .status
+            .set_text(&format!("{} · {e}", tr("Error de versión"))),
     }
 }
 fn excerpt(p: &Page) -> String {
@@ -308,10 +310,12 @@ pub fn dialog(u: &Rc<Ui>) {
             Ok(rev) => {
                 title.set_text(rev.page.name());
                 info.set_text(&format!(
-                    "{}  ·  {} palabras  ·  {} bloques",
+                    "{}  ·  {} {}  ·  {} {}",
                     rev.reason,
                     rev.page.text.split_whitespace().count(),
-                    rev.page.blocks.len()
+                    tr("palabras"),
+                    rev.page.blocks.len(),
+                    tr("Bloques")
                 ));
                 body.set_text(&excerpt(&rev.page));
             }
@@ -364,9 +368,15 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     pane.append(&label(tr("Copia de recuperación disponible"), "title-3"));
     let msg = label(
         &format!(
-            "No se pudo abrir la biblioteca. La copia local contiene {} páginas en {} espacios. Si existe un archivo dañado, Meridian lo conservará.",
+            "{}\n{} · {} {} · {} {}",
+            tr(
+                "No se pudo abrir la biblioteca. Si existe un archivo dañado, Meridian lo conservará."
+            ),
+            tr("Copia"),
             backup.pages.len(),
-            backup.spaces.len()
+            tr("páginas"),
+            backup.spaces.len(),
+            tr("Espacios")
         ),
         "body",
     );
