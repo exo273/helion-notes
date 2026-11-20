@@ -575,5 +575,12 @@
   "Suma": "Sum",
   "Raíces": "Roots",
   "Integral": "Integral",
-  "Notas adicionales": "Additional notes"
+  "Notas adicionales": "Additional notes",
+  "Editar espacio": "Edit space",
+  "Icono": "Icon",
+  "Eliminar espacio": "Delete space",
+  "Ese nombre ya está en uso.": "That name is already in use.",
+  "Debe quedar al menos un espacio.": "You need at least one space.",
+  "El nombre remoto no cambia.": "The remote name stays the same.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "All local pages, including those in the trash, will be removed. A backup will be saved. Nextcloud will remain unchanged."
 }

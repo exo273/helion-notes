@@ -575,5 +575,12 @@
   "Suma": "Сума",
   "Raíces": "Корені",
   "Integral": "Інтеграл",
-  "Notas adicionales": "Додаткові нотатки"
+  "Notas adicionales": "Додаткові нотатки",
+  "Editar espacio": "Редагувати простір",
+  "Icono": "Піктограма",
+  "Eliminar espacio": "Видалити простір",
+  "Ese nombre ya está en uso.": "Ця назва вже використовується.",
+  "Debe quedar al menos un espacio.": "Має залишитися принаймні один простір.",
+  "El nombre remoto no cambia.": "Назва на сервері не зміниться.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Усі локальні сторінки, зокрема й у кошику, буде видалено. Буде збережено резервну копію. Дані в Nextcloud не зміняться."
 }

@@ -575,5 +575,12 @@
   "Suma": "Άθροισμα",
   "Raíces": "Ρίζες",
   "Integral": "Ολοκλήρωμα",
-  "Notas adicionales": "Πρόσθετες σημειώσεις"
+  "Notas adicionales": "Πρόσθετες σημειώσεις",
+  "Editar espacio": "Επεξεργασία χώρου",
+  "Icono": "Εικονίδιο",
+  "Eliminar espacio": "Διαγραφή χώρου",
+  "Ese nombre ya está en uso.": "Το όνομα χρησιμοποιείται ήδη.",
+  "Debe quedar al menos un espacio.": "Πρέπει να παραμείνει τουλάχιστον ένας χώρος.",
+  "El nombre remoto no cambia.": "Το όνομα στον διακομιστή δεν αλλάζει.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Θα διαγραφούν όλες οι τοπικές σελίδες, ακόμη και εκείνες στον κάδο. Θα αποθηκευτεί αντίγραφο ασφαλείας. Το Nextcloud δεν θα αλλάξει."
 }

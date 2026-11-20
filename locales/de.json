@@ -575,5 +575,12 @@
   "Suma": "Summe",
   "Raíces": "Wurzeln",
   "Integral": "Integral",
-  "Notas adicionales": "Zusätzliche Notizen"
+  "Notas adicionales": "Zusätzliche Notizen",
+  "Editar espacio": "Bereich bearbeiten",
+  "Icono": "Symbol",
+  "Eliminar espacio": "Bereich löschen",
+  "Ese nombre ya está en uso.": "Dieser Name ist bereits vergeben.",
+  "Debe quedar al menos un espacio.": "Mindestens ein Bereich muss erhalten bleiben.",
+  "El nombre remoto no cambia.": "Der Name auf dem Server bleibt gleich.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Alle lokalen Seiten einschließlich des Papierkorbs werden gelöscht. Eine Sicherung wird erstellt. Nextcloud bleibt unverändert."
 }

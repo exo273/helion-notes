@@ -575,5 +575,12 @@
   "Suma": "Součet",
   "Raíces": "Kořeny",
   "Integral": "Integrál",
-  "Notas adicionales": "Další poznámky"
+  "Notas adicionales": "Další poznámky",
+  "Editar espacio": "Upravit prostor",
+  "Icono": "Ikona",
+  "Eliminar espacio": "Odstranit prostor",
+  "Ese nombre ya está en uso.": "Tento název se již používá.",
+  "Debe quedar al menos un espacio.": "Musí zůstat alespoň jeden prostor.",
+  "El nombre remoto no cambia.": "Název na serveru se nezmění.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Všechny místní stránky včetně těch v koši budou odstraněny. Vytvoří se záloha. Data v Nextcloudu se nezmění."
 }

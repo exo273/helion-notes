@@ -575,5 +575,12 @@
   "Suma": "Somme",
   "Raíces": "Racines",
   "Integral": "Intégrale",
-  "Notas adicionales": "Notes supplémentaires"
+  "Notas adicionales": "Notes supplémentaires",
+  "Editar espacio": "Modifier l’espace",
+  "Icono": "Icône",
+  "Eliminar espacio": "Supprimer l’espace",
+  "Ese nombre ya está en uso.": "Ce nom est déjà utilisé.",
+  "Debe quedar al menos un espacio.": "Vous devez conserver au moins un espace.",
+  "El nombre remoto no cambia.": "Le nom distant reste inchangé.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Toutes les pages locales, y compris celles de la corbeille, seront supprimées. Une sauvegarde sera créée. Nextcloud restera inchangé."
 }

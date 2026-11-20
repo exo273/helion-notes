@@ -575,5 +575,12 @@
   "Suma": "Сумма",
   "Raíces": "Корни",
   "Integral": "Интеграл",
-  "Notas adicionales": "Дополнительные заметки"
+  "Notas adicionales": "Дополнительные заметки",
+  "Editar espacio": "Изменить пространство",
+  "Icono": "Значок",
+  "Eliminar espacio": "Удалить пространство",
+  "Ese nombre ya está en uso.": "Это название уже занято.",
+  "Debe quedar al menos un espacio.": "Должно остаться хотя бы одно пространство.",
+  "El nombre remoto no cambia.": "Название на сервере не изменится.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Все локальные страницы, включая страницы в корзине, будут удалены. Будет создана резервная копия. Данные в Nextcloud не изменятся."
 }

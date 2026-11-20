@@ -575,5 +575,12 @@
   "Suma": "Som",
   "Raíces": "Wortels",
   "Integral": "Integraal",
-  "Notas adicionales": "Extra notities"
+  "Notas adicionales": "Extra notities",
+  "Editar espacio": "Ruimte bewerken",
+  "Icono": "Pictogram",
+  "Eliminar espacio": "Ruimte verwijderen",
+  "Ese nombre ya está en uso.": "Deze naam is al in gebruik.",
+  "Debe quedar al menos un espacio.": "Er moet minstens één ruimte overblijven.",
+  "El nombre remoto no cambia.": "De naam op de server blijft gelijk.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Alle lokale pagina’s worden verwijderd, ook die in de prullenbak. Er wordt een reservekopie gemaakt. Nextcloud blijft ongewijzigd."
 }

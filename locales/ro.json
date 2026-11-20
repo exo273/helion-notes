@@ -575,5 +575,12 @@
   "Suma": "Sumă",
   "Raíces": "Rădăcini",
   "Integral": "Integrală",
-  "Notas adicionales": "Note suplimentare"
+  "Notas adicionales": "Note suplimentare",
+  "Editar espacio": "Editează spațiul",
+  "Icono": "Pictogramă",
+  "Eliminar espacio": "Șterge spațiul",
+  "Ese nombre ya está en uso.": "Acest nume este deja folosit.",
+  "Debe quedar al menos un espacio.": "Trebuie să rămână cel puțin un spațiu.",
+  "El nombre remoto no cambia.": "Numele de pe server nu se schimbă.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Toate paginile locale, inclusiv cele din coș, vor fi șterse. Se va salva o copie de siguranță. Nextcloud nu va fi modificat."
 }
