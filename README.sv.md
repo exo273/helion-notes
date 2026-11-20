@@ -4,7 +4,7 @@
   <p><strong>Språk</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>En dokument- och anteckningsredigerare för Linux</strong></p>
-  <p>0.17.1 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Installation</a> · <a href="#language">Språk och stavning</a> · <a href="#start">Kom igång</a> · <a href="#study">Studier</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chatt och agenter</a> · <a href="#shortcuts">Kortkommandon</a></p>
 </div>
 
@@ -112,6 +112,12 @@ Prova tabellen, galleriet och Kanban-vyn i det första exemplet. Redigera ett bl
 5. Återgå till biblioteket och öppna dina anteckningsböcker. Ansökan kommer ihåg ditt val av rutnät eller listvy.
 
 **Ctrl+N** → Ny sida · `/` → Sidan eller kortet · **Alt+↑** → Föräldrasidan · **Ctrl+H** → Anteckningsböcker
+
+**Redigera arbetsyta**
+
+Klicka på pennan bredvid en arbetsyta för att ändra namn eller ikon. Innan en arbetsyta tas bort sparar Meridian en lokal säkerhetskopia av biblioteket. Namnet på servern ändras inte.
+
+`antes-eliminar-espacio-*.json`
 
 ![Din första anteckningsbok](docs/cuadernos.png)
 

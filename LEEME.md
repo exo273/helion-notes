@@ -1,4 +1,4 @@
-# Meridian Notes 0.17.1
+# Meridian Notes 0.17.2
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5, Hunspell 1.7 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -9,6 +9,14 @@ Abre **Idioma y ortografía** con el botón **abc** de la barra superior. El esp
 El **Idioma de escritura** se aplica al momento de guardar la preferencia y es independiente de la interfaz. Activa **Revisar ortografía** y haz clic derecho sobre una palabra subrayada para corregirla, ignorarla temporalmente o añadirla al diccionario personal. El corrector revisa el cuerpo de la nota sin conexión, omite código, enlaces y direcciones de correo y no comprueba gramática.
 
 Instala Hunspell 1.7 (para compilar en Debian, `libhunspell-dev`) y los diccionarios que necesites. Meridian busca diccionarios del sistema y de ONLYOFFICE. También puedes colocar pares UTF-8 como `es_ES.aff` y `es_ES.dic` en `~/.local/share/meridian-notes/dictionaries/` y reiniciar. Las palabras personales se guardan por idioma en `~/.local/share/meridian-notes/words/` y las preferencias en `~/.config/meridian-notes/language.json`.
+
+## Editar espacios
+
+En el selector de espacios, pulsa el lápiz de cualquier fila para cambiar el nombre o el icono. El nombre del archivo de Nextcloud se conserva. Puedes consultarlo en el panel de sincronización y usar el nombre original al conectar otro equipo.
+
+Para eliminar el espacio, pulsa la papelera y confirma. Debe quedar al menos un espacio. La eliminación afecta a todas las páginas locales del espacio, incluso las de la papelera. Los archivos remotos, las fichas y las versiones anteriores se conservan por separado.
+
+Antes de eliminar, Meridian guarda la biblioteca completa en `antes-eliminar-espacio-*.json` junto a `documentos.json`. Para recuperar esa copia, cierra Meridian, respalda la carpeta de datos actual y copia el archivo de respaldo como `documentos.json`. Esto restaura todos los espacios a la fecha de la copia.
 
 ## Estudiar
 
