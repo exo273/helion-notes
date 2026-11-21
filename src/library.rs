@@ -144,7 +144,14 @@ impl Ui {
         } else {
             active.clone()
         };
-        self.space.set_label(&short);
+        let top = Row::new(Horizontal, 8);
+        top.append(&gtk::Image::from_icon_name(lib.space_icon(lib.active)));
+        let name = Label::new(Some(&short));
+        name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+        name.set_hexpand(true);
+        top.append(&name);
+        self.space.set_child(Some(&top));
+        self.space.set_always_show_arrow(true);
         self.space.set_tooltip_text(Some(active));
         for (chooser, moving) in [(&self.space, false), (&self.move_to, true)] {
             let pop = gtk::Popover::new();
@@ -154,13 +161,28 @@ impl Ui {
                     if i == lib.active {
                         "object-select-symbolic"
                     } else {
-                        "folder-symbolic"
+                        lib.space_icon(i)
                     },
                     s,
                 );
                 b.set_tooltip_text(Some(s));
                 b.set_sensitive(!moving || i != lib.active);
-                menu.append(&b);
+                let row = Row::new(Horizontal, 2);
+                b.set_hexpand(true);
+                row.append(&b);
+                if !moving {
+                    let edit = icon("document-edit-symbolic", tr("Editar espacio"));
+                    edit.set_tooltip_text(Some(&format!("{} · {s}", tr("Editar espacio"))));
+                    let popup = pop.downgrade();
+                    bind(&edit, self, move |u| {
+                        if let Some(pop) = popup.upgrade() {
+                            pop.popdown()
+                        }
+                        spaces::dialog(u, i);
+                    });
+                    row.append(&edit);
+                }
+                menu.append(&row);
                 let popup = pop.downgrade();
                 bind(&b, self, move |u| {
                     if let Some(pop) = popup.upgrade() {
@@ -481,6 +503,11 @@ pub fn wire(
                 .activates_default(true)
                 .build();
             col.append(&e);
+            let warning = label(tr("Ese nombre ya está en uso."), "error");
+            warning.set_visible(false);
+            col.append(&warning);
+            let msg = warning.clone();
+            e.connect_changed(move |_| msg.set_visible(false));
             let go = Button::with_label(if space {
                 tr("Crear espacio")
             } else {
@@ -499,14 +526,13 @@ pub fn wire(
                 }
                 if space {
                     let mut l = u.lib.borrow_mut();
-                    let idx = l
-                        .spaces
-                        .iter()
-                        .position(|s| s.eq_ignore_ascii_case(&name))
-                        .unwrap_or_else(|| {
-                            l.spaces.push(name);
-                            l.spaces.len() - 1
-                        });
+                    if l.name_taken(&name, None) {
+                        warning.set_visible(true);
+                        e.select_region(0, -1);
+                        e.grab_focus();
+                        return;
+                    }
+                    let idx = l.add_space(name);
                     drop(l);
                     u.switch(idx)
                 } else {
