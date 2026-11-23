@@ -105,4 +105,81 @@ impl Library {
         settings.icon = icon;
         Ok(())
     }
+    fn remove_space(&mut self, id: usize) -> Result<(), String> {
+        if self.spaces.len() <= 1 || id >= self.spaces.len() {
+            return Err(tr("Debe quedar al menos un espacio.").into());
+        }
+        self.init_settings();
+        self.spaces.remove(id);
+        self.settings.remove(id);
+        let shift = |i: usize| i - usize::from(i > id);
+        self.shared.retain(|&i| i != id);
+        for i in &mut self.shared {
+            *i = shift(*i)
+        }
+        self.active = shift(self.active).min(self.spaces.len() - 1);
+        let ids: HashMap<_, _> = self
+            .pages
+            .iter()
+            .enumerate()
+            .filter(|(_, p)| p.space != id)
+            .enumerate()
+            .map(|(new, (old, _))| (old, new))
+            .collect();
+        self.pages.retain(|p| p.space != id);
+        for p in &mut self.pages {
+            let image = p.image.take();
+            cloud::remap(p, &ids, shift(p.space));
+            p.image = image;
+        }
+        if self.pages.is_empty() {
+            self.pages.push(Page {
+                space: self.active,
+                ..Page::default()
+            });
+        }
+        self.current = ids
+            .get(&self.current)
+            .copied()
+            .or_else(|| self.pages.iter().position(|p| p.space == self.active))
+            .unwrap_or(0);
+        Ok(())
+    }
+}
+
+fn apply(u: &Rc<Ui>, id: usize, edit: Option<(&str, usize)>) -> Result<(), String> {
+    if u.cloud.busy() {
+        return Err(tr("Sincronizando…").into());
+    }
+    if !u.save() {
+        return Err(tr("Error al guardar").into());
+    }
+    let mut next = u.lib.borrow().clone();
+    if let Some((name, icon)) = edit {
+        let linked = next.binding(&u.file, id).exists();
+        next.edit_space(id, name, icon, linked)?;
+    } else {
+        let backup = u
+            .file
+            .with_file_name(format!("antes-eliminar-espacio-{}.json", glib::real_time()));
+        next.save(&backup).map_err(|e| e.to_string())?;
+        next.remove_space(id)?;
+    }
+    versions::identify(&mut next);
+    next.save(&u.file).map_err(|e| e.to_string())?;
+    if edit.is_none() {
+        u.tabs.clear(u);
+        u.versions.reset();
+    }
+    u.lib.replace(next);
+    u.spaces();
+    if edit.is_none() {
+        u.cloud.removed(u);
+        u.mode.set(0);
+        u.query.set_text("");
+        u.browse();
+    } else {
+        u.refresh()
+    }
+    Ok(())
 }
