@@ -183,3 +183,133 @@ fn apply(u: &Rc<Ui>, id: usize, edit: Option<(&str, usize)>) -> Result<(), Strin
     }
     Ok(())
 }
+
+pub fn dialog(u: &Rc<Ui>, id: usize) {
+    let Some(parent) = u.space.root().and_downcast::<ApplicationWindow>() else {
+        return;
+    };
+    if !u.save() {
+        u.status.set_visible(true);
+        return;
+    }
+    let lib = u.lib.borrow();
+    let original = lib.spaces[id].clone();
+    let count = lib.pages.iter().filter(|p| p.space == id).count();
+    let dlg = gtk::Window::builder()
+        .title(tr("Editar espacio"))
+        .transient_for(&parent)
+        .modal(true)
+        .resizable(false)
+        .build();
+    let col = Row::new(Vertical, 12);
+    col.add_css_class("connections");
+    dlg.set_child(Some(&col));
+    let entry = Entry::builder()
+        .text(&original)
+        .max_length(40.max(original.chars().count() as i32))
+        .activates_default(true)
+        .build();
+    col.append(&label(tr("Nombre"), "section"));
+    col.append(&entry);
+    col.append(&label(tr("Icono"), "section"));
+    let icons = Row::new(Horizontal, 5);
+    let mut group = None;
+    let chosen = Rc::new(Cell::new(0));
+    for (i, s) in ICONS.iter().enumerate() {
+        let b = gtk::ToggleButton::builder().icon_name(*s).build();
+        b.set_group(group.as_ref());
+        group.get_or_insert_with(|| b.clone());
+        let value = chosen.clone();
+        b.connect_toggled(move |b| {
+            if b.is_active() {
+                value.set(i)
+            }
+        });
+        b.set_active(*s == lib.space_icon(id));
+        icons.append(&b);
+    }
+    col.append(&icons);
+    if lib.binding(&u.file, id).exists() {
+        let info = label(
+            &format!(
+                "Nextcloud · Meridian-{}.json\n{}",
+                glib::Uri::escape_string(lib.remote(id), None, true),
+                tr("El nombre remoto no cambia.")
+            ),
+            "subdued",
+        );
+        info.set_wrap(true);
+        info.set_max_width_chars(36);
+        col.append(&info);
+    }
+    let error = label("", "error");
+    error.set_wrap(true);
+    error.set_max_width_chars(36);
+    error.set_visible(false);
+    col.append(&error);
+    let actions = Row::new(Horizontal, 8);
+    let delete = icon("user-trash-symbolic", tr("Eliminar espacio"));
+    delete.add_css_class("error");
+    delete.set_sensitive(lib.spaces.len() > 1);
+    if !delete.is_sensitive() {
+        let note = label(tr("Debe quedar al menos un espacio."), "subdued");
+        note.set_wrap(true);
+        note.set_max_width_chars(36);
+        col.append(&note);
+    }
+    let spacer = Row::new(Horizontal, 0);
+    spacer.set_hexpand(true);
+    let cancel = Button::with_label(tr("Cancelar"));
+    let save = Button::with_label(tr("Guardar cambios"));
+    save.add_css_class("suggested-action");
+    actions.append(&delete);
+    actions.append(&spacer);
+    actions.append(&cancel);
+    actions.append(&save);
+    col.append(&actions);
+    dlg.set_default_widget(Some(&save));
+    let win = dlg.downgrade();
+    cancel.connect_clicked(move |_| {
+        if let Some(w) = win.upgrade() {
+            w.close()
+        }
+    });
+    let win = dlg.downgrade();
+    let warning = error.clone();
+    bind(&save, u, move |u| {
+        match apply(u, id, Some((&entry.text(), chosen.get()))) {
+            Ok(()) => {
+                if let Some(w) = win.upgrade() {
+                    w.close()
+                }
+            }
+            Err(e) => {
+                warning.set_text(&e);
+                warning.set_visible(true);
+                entry.grab_focus();
+            }
+        }
+    });
+    let win = dlg.downgrade();
+    bind(&delete, u, move |u| {
+        let Some(w) = win.upgrade() else { return };
+        let alert=gtk::AlertDialog::builder()
+            .message(format!("{} · {}",tr("Eliminar espacio"),original))
+            .detail(format!("{} · {count}\n\n{}",tr("Documentos"),tr("Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.")))
+            .buttons([tr("Cancelar"),tr("Eliminar espacio")]).cancel_button(0).default_button(0).build();
+        let u = u.clone();
+        let error = error.clone();
+        glib::spawn_future_local(async move {
+            if matches!(alert.choose_future(Some(&w)).await, Ok(1)) && w.is_visible() {
+                match apply(&u, id, None) {
+                    Ok(()) => w.close(),
+                    Err(e) => {
+                        error.set_text(&e);
+                        error.set_visible(true);
+                    }
+                }
+            }
+        });
+    });
+    dlg.present();
+}
