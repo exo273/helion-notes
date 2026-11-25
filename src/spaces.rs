@@ -313,3 +313,84 @@ pub fn dialog(u: &Rc<Ui>, id: usize) {
     });
     dlg.present();
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    fn library() -> Library {
+        Library::parse(include_bytes!("../engines/samples.json")).unwrap()
+    }
+    #[test]
+    fn rename_and_icon_survive_reload() {
+        let mut l = library();
+        let name = l.spaces[0].clone();
+        l.add_space("Álbum".into());
+        assert!(l.edit_space(0, "  ", 2, true).is_err());
+        assert!(l.edit_space(0, " álbum ", 2, true).is_err());
+        l.edit_space(0, " Archivo ", 2, true).unwrap();
+        l.edit_space(0, "Final", 3, true).unwrap();
+        let copy = Library::parse(&serde_json::to_vec(&l).unwrap()).unwrap();
+        assert_eq!(copy.spaces[0], "Final");
+        assert_eq!(copy.remote(0), name);
+        assert_eq!(copy.space_icon(0), ICONS[3]);
+        assert!(copy.name_taken(&name, None));
+    }
+    #[test]
+    fn remove_remaps_links_permissions_and_bindings() {
+        let mut l = library();
+        let file = Path::new("documentos.json");
+        l.spaces = vec!["Uno".into(), "Dos".into(), "Tres".into()];
+        l.active = 2;
+        l.shared = vec![1, 2];
+        l.current = 3;
+        l.pages = vec![
+            Page {
+                space: 1,
+                trash: true,
+                ..Default::default()
+            },
+            Page {
+                space: 2,
+                text: "\u{fffc}".into(),
+                blocks: vec![(0, blocks::Block::Link(3, "Child".into()))],
+                image: Some("cover".into()),
+                ..Default::default()
+            },
+            Page {
+                space: 1,
+                ..Default::default()
+            },
+            Page {
+                space: 2,
+                parent: Some(1),
+                text: "a".into(),
+                styles: vec![("page:1".into(), 0, 1), ("page:2".into(), 0, 1)],
+                ..Default::default()
+            },
+        ];
+        l.remove_space(1).unwrap();
+        assert_eq!(l.active, 1);
+        assert_eq!(l.shared, [1]);
+        assert_eq!(l.current, 1);
+        assert_eq!(l.pages.len(), 2);
+        assert_eq!(l.pages[1].parent, Some(0));
+        assert_eq!(l.pages[1].styles, vec![("page:0".into(), 0, 1)]);
+        assert_eq!(l.pages[0].image, Some("cover".into()));
+        assert!(matches!(l.pages[0].blocks[0].1, blocks::Block::Link(1, _)));
+        assert_eq!(l.binding(file, 1), Path::new("nextcloud-2.json"));
+        l.add_space("Cuatro".into());
+        assert_eq!(l.binding(file, 2), Path::new("nextcloud-3.json"));
+        Library::parse(&serde_json::to_vec(&l).unwrap()).unwrap();
+    }
+    #[test]
+    fn last_space_and_empty_survivor() {
+        let mut l = library();
+        assert!(l.remove_space(0).is_err());
+        l.add_space("Otro".into());
+        l.remove_space(0).unwrap();
+        assert_eq!(l.spaces, ["Otro"]);
+        assert_eq!(l.current, 0);
+        assert!(l.pages[0].text.is_empty());
+        Library::parse(&serde_json::to_vec(&l).unwrap()).unwrap();
+    }
+}
