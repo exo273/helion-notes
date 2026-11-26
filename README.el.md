@@ -4,7 +4,7 @@
   <p><strong>Γλώσσα</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <strong>Ελληνικά</strong> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Επεξεργαστής εγγράφων και σημειωματαρίων για Linux</strong></p>
-  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.3 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Εγκατάσταση</a> · <a href="#language">Γλώσσα και ορθογραφία</a> · <a href="#start">Πρώτα βήματα</a> · <a href="#study">Μελέτη</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Συνομιλία και πράκτορες</a> · <a href="#shortcuts">Συντομεύσεις πληκτρολογίου</a></p>
 </div>
 
@@ -114,6 +114,8 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 **Ctrl+N** → Νέα σελίδα · `/` → Σελίδα ή κάρτα · **Alt+↑** → Σελίδα · **Ctrl+H** → Σημειωματάρια
 
 **Επεξεργασία χώρου**
+
+Αναζήτηση εικονιδίου… · Γραφείο · Νομική · Ζυγαριά · Ιατρική · Μηχανική · Τέχνες και μέσα · [Lucide](icons/LICENSE-Lucide)
 
 Πατήστε το μολύβι δίπλα σε έναν χώρο για να αλλάξετε το όνομα ή το εικονίδιό του. Πριν από τη διαγραφή, το Meridian αποθηκεύει τοπικό αντίγραφο ασφαλείας της βιβλιοθήκης. Το όνομα στον διακομιστή δεν αλλάζει.
 

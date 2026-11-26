@@ -4,7 +4,7 @@
   <p><strong>Język</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Edytor dokumentów i notatników dla systemu Linux</strong></p>
-  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.3 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Instalacja</a> · <a href="#language">Język i pisownia</a> · <a href="#start">Pierwsze kroki</a> · <a href="#study">Nauka</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Czat i agenci</a> · <a href="#shortcuts">Skróty klawiszowe</a></p>
 </div>
 
@@ -114,6 +114,8 @@ Spróbuj tabeli, galerii i widoków Kanban w pierwszym przykładzie. Edytuj blok
 **Ctrl+N** → Nowa strona · `/` → Strona lub karta · **Alt+↑** → Strona rodzica · **Ctrl+H** → Notatniki
 
 **Edytuj przestrzeń**
+
+Szukaj ikony… · Biuro · Prawo · Waga · Medycyna · Inżynieria · Sztuka i media · [Lucide](icons/LICENSE-Lucide)
 
 Kliknij ołówek obok przestrzeni, aby zmienić jej nazwę lub ikonę. Przed usunięciem przestrzeni Meridian tworzy lokalną kopię zapasową biblioteki. Nazwa na serwerze się nie zmieni.
 

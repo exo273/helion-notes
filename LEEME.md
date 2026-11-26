@@ -1,4 +1,4 @@
-# Meridian Notes 0.17.2
+# Meridian Notes 0.17.3
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5, Hunspell 1.7 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -11,6 +11,8 @@ El **Idioma de escritura** se aplica al momento de guardar la preferencia y es i
 Instala Hunspell 1.7 (para compilar en Debian, `libhunspell-dev`) y los diccionarios que necesites. Meridian busca diccionarios del sistema y de ONLYOFFICE. También puedes colocar pares UTF-8 como `es_ES.aff` y `es_ES.dic` en `~/.local/share/meridian-notes/dictionaries/` y reiniciar. Las palabras personales se guardan por idioma en `~/.local/share/meridian-notes/words/` y las preferencias en `~/.config/meridian-notes/language.json`.
 
 ## Editar espacios
+
+Los 64 iconos se agrupan en ocho categorías. Busca por nombre o categoría, por ejemplo «Derecho», «Balanza» u «Oficina».
 
 En el selector de espacios, pulsa el lápiz de cualquier fila para cambiar el nombre o el icono. El nombre del archivo de Nextcloud se conserva. Puedes consultarlo en el panel de sincronización y usar el nombre original al conectar otro equipo.
 
