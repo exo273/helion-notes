@@ -1206,6 +1206,7 @@ fn main() {
             },
         )
         .build();
+    app.connect_startup(|_| spaces::register_icons());
     app.connect_activate(build);
     app.run();
 }
