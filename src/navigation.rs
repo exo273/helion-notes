@@ -192,7 +192,7 @@ pub fn target(tag: &str) -> Option<usize> {
     tag.strip_prefix("page:")?.parse().ok()
 }
 
-fn fold(s: &str) -> String {
+pub(crate) fn fold(s: &str) -> String {
     s.to_lowercase()
         .replace('á', "a")
         .replace('é', "e")
