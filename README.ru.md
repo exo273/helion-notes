@@ -4,7 +4,7 @@
   <p><strong>Язык</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <strong>Русский</strong></p>
   <p><strong>Редактор документов и блокнотов для Linux</strong></p>
-  <p>0.17.3 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.4 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Установка</a> · <a href="#language">Язык и правописание</a> · <a href="#start">Первые шаги</a> · <a href="#study">Учёба</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат и агенты</a> · <a href="#shortcuts">Сочетания клавиш</a></p>
 </div>
 

@@ -1,4 +1,4 @@
-# Meridian Notes 0.17.3
+# Meridian Notes 0.17.4
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5, Hunspell 1.7 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
