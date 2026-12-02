@@ -338,6 +338,7 @@ impl Ui {
             .set_visible(!home && lib.visible_parent(lib.current).is_some());
         if !home {
             self.render_tree(&lib);
+            return;
         }
         let mut books = BTreeMap::<String, Vec<usize>>::new();
         let mut docs = vec![];
@@ -366,7 +367,7 @@ impl Ui {
             self.folder_list.append(&b);
             let name = folder.clone();
             bind(&b, self, move |u| u.book(&name));
-            if home && mode == 3 && ids.iter().any(|i| docs.contains(i)) {
+            if mode == 3 && ids.iter().any(|i| docs.contains(i)) {
                 let id = ids
                     .iter()
                     .find(|&&i| lib.pages[i].pinned_cover)
@@ -402,12 +403,9 @@ impl Ui {
                 },
                 p.name(),
             );
-            if !home && i == lib.current {
-                b.add_css_class("chosen")
-            }
             bind(&b, self, move |u| u.open(i));
             self.list.append(&b);
-            if home && mode != 3 {
+            if mode != 3 {
                 let detail = if mode == 4 {
                     format!(
                         "{} {}   ·   {} {}",
@@ -436,9 +434,7 @@ impl Ui {
                 self.grid.insert(&c, -1)
             }
         }
-        if home {
-            self.design.cards(&lib, &covers);
-        }
+        self.design.cards(&lib, &covers);
         self.blank.set_visible(self.grid.first_child().is_none());
         self.blank.set_text(if !q.is_empty() {
             tr("No hay resultados en este espacio.")
