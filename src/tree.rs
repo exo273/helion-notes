@@ -176,12 +176,8 @@ impl Ui {
             if offset < 0 || *end <= offset || *end > self.view.buffer().char_count() {
                 continue;
             }
-            let text = p
-                .text
-                .chars()
-                .skip(offset as usize)
-                .take((*end - offset) as usize)
-                .collect::<String>();
+            let buf = self.view.buffer();
+            let text = buf.slice(&buf.iter_at_offset(offset), &buf.iter_at_offset(*end), true);
             let b = item("go-next-symbolic", text.lines().next().unwrap_or(""));
             bind(&b, self, move |u| {
                 let buf = u.view.buffer();
