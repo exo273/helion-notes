@@ -499,10 +499,9 @@ async fn sync(
         if let Err(e) = dir
             .mount_enclosing_volume_future(gio::MountMountFlags::NONE, op.as_ref())
             .await
+            && !e.matches(gio::IOErrorEnum::AlreadyMounted)
         {
-            if !e.matches(gio::IOErrorEnum::AlreadyMounted) {
-                return Err(e.to_string());
-            }
+            return Err(e.to_string());
         }
     }
     let (data, mut base, msg) = exchange(&file, local, base, empty, fork).await?;
@@ -605,17 +604,15 @@ async fn sync(
         u.spaces();
         u.browse();
     }
-    if !fork {
-        if old.uri != uri || old.base != base || old.automatic != automatic {
-            write_binding(
-                &path,
-                &Binding {
-                    uri: uri.into(),
-                    base,
-                    automatic,
-                },
-            )?;
-        }
+    if !fork && (old.uri != uri || old.base != base || old.automatic != automatic) {
+        write_binding(
+            &path,
+            &Binding {
+                uri: uri.into(),
+                base,
+                automatic,
+            },
+        )?;
     }
     Ok(msg)
 }
@@ -786,6 +783,54 @@ pub fn dialog(u: &Rc<Ui>) {
     win.present();
 }
 
+#[cfg(debug_assertions)]
+pub fn test_watch(u: Rc<Ui>, win: ApplicationWindow) {
+    glib::spawn_future_local(async move {
+        let dir = u.file.parent().unwrap().join("simulated-nextcloud");
+        std::fs::create_dir_all(&dir).unwrap();
+        let uri = dir.to_str().unwrap();
+        let id = u.lib.borrow().active;
+        let file = dir.join(format!(
+            "Meridian-{}.json",
+            glib::Uri::escape_string(&u.lib.borrow().spaces[id], None, true)
+        ));
+        sync(&u, None, id, uri, false, true).await.unwrap();
+        assert!(file.exists());
+        u.open(0);
+        u.title.set_text("Cambio local");
+        assert!(u.save());
+        u.cloud
+            .polled
+            .borrow_mut()
+            .insert(id, glib::monotonic_time() - 1);
+        u.cloud.saved(id);
+        glib::timeout_future(Duration::from_secs(7)).await;
+        let mut remote = Library::load(&file).unwrap();
+        assert_eq!(remote.pages[0].title, "Cambio local");
+        remote.pages[0].title = "Cambio remoto".into();
+        remote.save(&file).unwrap();
+        u.cloud.polled.borrow_mut().remove(&id);
+        glib::timeout_future(Duration::from_secs(3)).await;
+        assert!(u.cloud.waiting.borrow().contains(&id));
+        assert_eq!(u.title.text().as_str(), "Cambio local");
+        u.browse();
+        glib::timeout_future(Duration::from_secs(3)).await;
+        assert!(
+            u.lib
+                .borrow()
+                .pages
+                .iter()
+                .any(|p| p.title == "Cambio remoto")
+        );
+        assert_eq!(
+            snapshot(&u.lib.borrow()).unwrap(),
+            std::fs::read(file).unwrap()
+        );
+        println!("SYNC_OK");
+        win.close();
+    });
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -918,52 +963,4 @@ mod tests {
         });
         std::fs::remove_file(path).unwrap()
     }
-}
-
-#[cfg(debug_assertions)]
-pub fn test_watch(u: Rc<Ui>, win: ApplicationWindow) {
-    glib::spawn_future_local(async move {
-        let dir = u.file.parent().unwrap().join("simulated-nextcloud");
-        std::fs::create_dir_all(&dir).unwrap();
-        let uri = dir.to_str().unwrap();
-        let id = u.lib.borrow().active;
-        let file = dir.join(format!(
-            "Meridian-{}.json",
-            glib::Uri::escape_string(&u.lib.borrow().spaces[id], None, true)
-        ));
-        sync(&u, None, id, uri, false, true).await.unwrap();
-        assert!(file.exists());
-        u.open(0);
-        u.title.set_text("Cambio local");
-        assert!(u.save());
-        u.cloud
-            .polled
-            .borrow_mut()
-            .insert(id, glib::monotonic_time() - 1);
-        u.cloud.saved(id);
-        glib::timeout_future(Duration::from_secs(7)).await;
-        let mut remote = Library::load(&file).unwrap();
-        assert_eq!(remote.pages[0].title, "Cambio local");
-        remote.pages[0].title = "Cambio remoto".into();
-        remote.save(&file).unwrap();
-        u.cloud.polled.borrow_mut().remove(&id);
-        glib::timeout_future(Duration::from_secs(3)).await;
-        assert!(u.cloud.waiting.borrow().contains(&id));
-        assert_eq!(u.title.text().as_str(), "Cambio local");
-        u.browse();
-        glib::timeout_future(Duration::from_secs(3)).await;
-        assert!(
-            u.lib
-                .borrow()
-                .pages
-                .iter()
-                .any(|p| p.title == "Cambio remoto")
-        );
-        assert_eq!(
-            snapshot(&u.lib.borrow()).unwrap(),
-            std::fs::read(file).unwrap()
-        );
-        println!("SYNC_OK");
-        win.close();
-    });
 }
