@@ -4,7 +4,7 @@
   <p><strong>Мова</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <strong>Українська</strong> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Редактор документів і записників для Linux</strong></p>
-  <p>0.17.4 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Встановлення</a> · <a href="#language">Мова й правопис</a> · <a href="#start">Перші кроки</a> · <a href="#study">Навчання</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат і агенти</a> · <a href="#shortcuts">Клавіатурні скорочення</a></p>
 </div>
 

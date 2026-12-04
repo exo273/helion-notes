@@ -4,7 +4,7 @@
   <p><strong>Limbă</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <strong>Română</strong> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Editor de documente și caiete pentru Linux</strong></p>
-  <p>0.17.4 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Instalare</a> · <a href="#language">Limbă și ortografie</a> · <a href="#start">Primii pași</a> · <a href="#study">Studiu</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat și agenți</a> · <a href="#shortcuts">Comenzi rapide</a></p>
 </div>
 

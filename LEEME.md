@@ -1,4 +1,6 @@
-# Meridian Notes 0.17.4
+# Meridian Notes 1.0.0-rc.1
+
+Esta es la primera candidata a la versión 1.0. Conserva el formato de biblioteca de 0.17.4. Para comprobar la versión instalada ejecuta `~/.local/bin/meridian-notes --version`.
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5, Hunspell 1.7 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/meridian-notes` a esta carpeta y vuelve a ejecutar el instalador.
 
