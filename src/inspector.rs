@@ -320,12 +320,12 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
         ];
         for r in 0..4 {
             let row = strip(&panel);
-            for j in r * 6..r * 6 + 6 {
+            for (j, &index) in order.iter().enumerate().skip(r * 6).take(6) {
                 let (key, c) = if bg {
                     let c = editor::MARKS[j];
                     (format!("bg{c}"), c)
                 } else {
-                    let (k, c) = editor::COLORS[order[j]];
+                    let (k, c) = editor::COLORS[index];
                     (k.to_string(), c)
                 };
                 let class = format!("chip{}{j}", if deco { "deco" } else { prefix });
