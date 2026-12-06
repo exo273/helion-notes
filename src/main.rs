@@ -327,7 +327,8 @@ fn build(app: &adw::Application) {
     }
     let mut lib = match loaded {
         Ok(_) if examples() && !file.exists() => {
-            serde_json::from_str(include_str!("../engines/samples.json")).expect(tr("Ejemplos"))
+            serde_json::from_str(include_str!("../engines/samples.json"))
+                .unwrap_or_else(|_| panic!("{}", tr("Ejemplos")))
         }
         Ok(l) => l,
         Err(e) => {
@@ -714,7 +715,8 @@ fn build(app: &adw::Application) {
             u.browse()
         })
     }
-    for (b, w) in [(&left, rail.clone().upcast::<gtk::Widget>())] {
+    {
+        let (b, w) = (&left, rail.clone().upcast::<gtk::Widget>());
         b.connect_clicked(move |_| w.set_visible(!w.is_visible()));
     }
     bind(&right, &u, |u| u.toggle_tools());
@@ -737,19 +739,19 @@ fn build(app: &adw::Application) {
     for field in [&u.title, &u.folder] {
         let weak = Rc::downgrade(&u);
         field.connect_changed(move |_| {
-            if let Some(u) = weak.upgrade() {
-                if !u.loading.get() {
-                    u.dirty.set(true)
-                }
+            if let Some(u) = weak.upgrade()
+                && !u.loading.get()
+            {
+                u.dirty.set(true)
             }
         });
     }
     let weak = Rc::downgrade(&u);
     u.view.buffer().connect_changed(move |_| {
-        if let Some(u) = weak.upgrade() {
-            if !u.loading.get() {
-                u.dirty.set(true)
-            }
+        if let Some(u) = weak.upgrade()
+            && !u.loading.get()
+        {
+            u.dirty.set(true)
         }
     });
     let weak = Rc::downgrade(&u);
@@ -981,11 +983,11 @@ fn build(app: &adw::Application) {
     }
     let weak = Rc::downgrade(&u);
     adw::StyleManager::default().connect_dark_notify(move |_| {
-        if let Some(u) = weak.upgrade() {
-            if u.paper.is_visible() {
-                u.sync();
-                u.refresh()
-            }
+        if let Some(u) = weak.upgrade()
+            && u.paper.is_visible()
+        {
+            u.sync();
+            u.refresh()
         }
     });
     let weak = Rc::downgrade(&u);
@@ -1182,16 +1184,23 @@ fn build(app: &adw::Application) {
                 .render_texture(&node, None)
                 .save_to_png(path)
                 .unwrap();
-            if let Some(other) = target.downcast_ref::<gtk::Window>() {
-                if other != win.upcast_ref::<gtk::Window>() {
-                    other.close()
-                }
+            if let Some(other) = target.downcast_ref::<gtk::Window>()
+                && other != win.upcast_ref::<gtk::Window>()
+            {
+                other.close()
             }
             win.close();
         });
     }
 }
 fn main() {
+    if std::env::args_os()
+        .nth(1)
+        .is_some_and(|arg| arg == "--version")
+    {
+        println!("Meridian Notes {}", env!("CARGO_PKG_VERSION"));
+        return;
+    }
     i18n::init();
     // Before GTK or application worker threads start, localize native dialogs too.
     unsafe { std::env::set_var("LANGUAGE", i18n::language()) };
