@@ -198,8 +198,7 @@ pub(crate) fn fold(s: &str) -> String {
         .replace('é', "e")
         .replace('í', "i")
         .replace('ó', "o")
-        .replace('ú', "u")
-        .replace('ü', "u")
+        .replace(['ú', 'ü'], "u")
 }
 struct ResultRow {
     id: usize,
