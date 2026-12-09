@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="meridian-notes.svg" width="88" alt="">
-  <h1>Meridian Notes</h1>
+  <img src="helion-notes.svg" width="88" alt="">
+  <h1>Helion Notes</h1>
   <p><strong>Lingua</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <strong>Italiano</strong> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Un editor di documenti e taccuini per Linux</strong></p>
-  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Installazione</a> · <a href="#language">Lingua e ortografia</a> · <a href="#start">Primi passi</a> · <a href="#study">Studio</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat e agenti</a> · <a href="#shortcuts">Scorciatoie da tastiera</a></p>
 </div>
 
@@ -37,16 +37,16 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 Con l'accesso al repository, eseguire questi comandi come utente regolare.
 
 ```bash
-git clone https://github.com/exo273/meridian-notes.git
-cd meridian-notes
+git clone https://github.com/exo273/helion-notes.git
+cd helion-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
 Aprire l'applicazione dal menu desktop. Il programma di installazione aggiunge le risorse di avvio, icona e editor al tuo profilo utente. I componenti web sono già costruiti.
 
-`~/.local/bin/meridian-notes`
+`~/.local/bin/helion-notes`
 
 <a name="package"></a>
 
@@ -54,14 +54,14 @@ Aprire l'applicazione dal menu desktop. Il programma di installazione aggiunge l
 
 Installare le librerie runtime elencate sopra. Estrarre l'archivio ed eseguire l'installatore all'interno della cartella dell'applicazione. Solo il pacchetto precostruito contiene l'eseguibile.
 
-CachyOS x86-64 · `cd MeridianNotes` → `./instalar.sh`
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
 Per eseguire l'aggiornamento da sorgente, chiudere l'applicazione, eseguire il backup dei dati ed eseguire i seguenti comandi.
 
 ```bash
 git pull --ff-only
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
@@ -81,7 +81,7 @@ L'ortografia offline checker skips codice, link e indirizzi e-mail. Controlla il
 
 Installare i dizionari di cui hai bisogno. È possibile utilizzare dizionari di sistema o quelli inclusi con ONLYOFFICE. Per ulteriori lingue, mettere entrambi i file del dizionario UTF-8 nella cartella qui sotto e riavviare.
 
-Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
 
 <a name="start"></a>
 
@@ -90,7 +90,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 Eseguire questo comando dopo l'installazione per esplorare una libreria di campionario separata.
 
 ```bash
-~/.local/bin/meridian-ejemplos
+~/.local/bin/helion-ejemplos
 ```
 
 Prova la tabella, la galleria e le viste Kanban nel primo esempio. Modificare un blocco nel secondo esempio per vedere la sua fonte. Avviare l'applicazione normalmente per tornare alle proprie note.
@@ -117,7 +117,7 @@ Prova la tabella, la galleria e le viste Kanban nel primo esempio. Modificare un
 
 Cerca icona… · Ufficio · Diritto · Bilancia · Medicina · Ingegneria · Arti e media · [Lucide](icons/LICENSE-Lucide)
 
-Fai clic sulla matita accanto a uno spazio per modificarne il nome o l’icona. Prima di eliminarlo, Meridian salva una copia locale della biblioteca. Il nome remoto non cambia.
+Fai clic sulla matita accanto a uno spazio per modificarne il nome o l’icona. Prima di eliminarlo, Helion salva una copia locale della biblioteca. Il nome remoto non cambia.
 
 `antes-eliminar-espacio-*.json`
 
@@ -226,7 +226,7 @@ I file PDF vengono generati localmente su pagine A4 bianche. I documenti con sot
 
 4. Controllo automatico di sincronizzazione per le modifiche all'avvio, dopo le modifiche e ogni minuto mentre l'applicazione è aperta. Torna alla libreria per applicare i download.
 
-`Meridian-<espacio>.json`
+`Helion-<espacio>.json`
 
 Ogni spazio ha un file contenente pagine, cestino, immagini incorporate e blocchi modificabili. Sono escluse coperture esterne, flashcard, storia locale, impostazioni desktop e autorizzazioni MCP.
 
@@ -258,7 +258,7 @@ Le chiavi inserite nella finestra vengono scartate quando la chiudi o cambia i f
 
 I due strumenti utilizzano input standard e output. Esse escludono pagine cancellate e restituiscono il testo senza dati di immagine.
 
-`meridian_search` · `meridian_read` · **Condividi questo spazio tramite MCP**
+`helion_search` · `helion_read` · **Condividi questo spazio tramite MCP**
 
 Verificare lo script prima di eseguirlo dopo l'installazione. Modifica la configurazione dei client rilevati. Riavviare i clienti dopo.
 
@@ -269,8 +269,8 @@ Per la configurazione manuale, sostituisci il percorso di esempio con il tuo per
 ```json
 {
   "mcpServers": {
-    "meridian": {
-      "command": "/home/usuario/.local/bin/meridian-notes",
+    "helion": {
+      "command": "/home/usuario/.local/bin/helion-notes",
       "args": ["--mcp"]
     }
   }
@@ -286,7 +286,7 @@ Per la configurazione manuale, sostituisci il percorso di esempio con il tuo per
 
 Tutti gli spazi condividono una biblioteca locale. Chiudi l'applicazione e copia l'intera cartella di dati in un altro dispositivo. Riavviare le immagini di copertura esterna separatamente perché sono richiamati dal percorso. L'applicazione non crittografa questi file. Conservare i backup in una posizione privata.
 
-`${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
 - **`documentos.json`** — Spazi, pagine, blocchi, immagini incorporate e anteprime.
 
@@ -300,7 +300,7 @@ Tutti gli spazi condividono una biblioteca locale. Chiudi l'applicazione e copia
 
 - **`words/`** — dizionari personali per ogni lingua di scrittura.
 
-- **`~/.config/meridian-notes/language.json`** — Interfaccia lingua e preferenze di ortografia.
+- **`~/.config/helion-notes/language.json`** — Interfaccia lingua e preferenze di ortografia.
 
 Salvare una versione nel pannello informazioni. Nella storia della versione, scegliere una data per aprire una copia o ripristinare i contenuti e il design precedenti. La pagina rimane nella sua posizione attuale.
 
@@ -333,7 +333,7 @@ Eseguire i controlli di formattazione, i test e l'applicazione campione dalla ra
 ```bash
 cargo fmt --check
 cargo test --locked
-MERIDIAN_EJEMPLOS=1 cargo run --locked
+HELION_EJEMPLOS=1 cargo run --locked
 ```
 
 Installare Node.js e npm solo se si desidera ricostruire i componenti web.

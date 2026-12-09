@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="meridian-notes.svg" width="88" alt="">
-  <h1>Meridian Notes</h1>
+  <img src="helion-notes.svg" width="88" alt="">
+  <h1>Helion Notes</h1>
   <p><strong>Jazyk</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <strong>Čeština</strong> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Editor dokumentů a poznámkových bloků pro Linux</strong></p>
-  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Instalace</a> · <a href="#language">Jazyk a pravopis</a> · <a href="#start">Začínáme</a> · <a href="#study">Studium</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat a agenti</a> · <a href="#shortcuts">Klávesové zkratky</a></p>
 </div>
 
@@ -37,16 +37,16 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 S přístupem do úložiště spusťte tyto příkazy jako běžný uživatel.
 
 ```bash
-git clone https://github.com/exo273/meridian-notes.git
-cd meridian-notes
+git clone https://github.com/exo273/helion-notes.git
+cd helion-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
 Otevřete aplikaci z nabídky na plochu. Instalátor přidá do Vašeho uživatelského profilu spouštěč, ikonu a editor. Webové komponenty jsou již postaveny.
 
-`~/.local/bin/meridian-notes`
+`~/.local/bin/helion-notes`
 
 <a name="package"></a>
 
@@ -54,14 +54,14 @@ Otevřete aplikaci z nabídky na plochu. Instalátor přidá do Vašeho uživate
 
 Nainstalujte knihovny runtime uvedené výše. Extrahovat archiv a spustit instalátor uvnitř složky aplikace. Pouze předkonstruovaný balíček obsahuje spustitelný.
 
-CachyOS x86-64 · `cd MeridianNotes` → `./instalar.sh`
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
 Chcete @-@ li upgradovat ze zdroje, zavřete aplikaci, zálohujte svá data a spusťte následující příkazy.
 
 ```bash
 git pull --ff-only
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
@@ -81,7 +81,7 @@ Offline kontrola pravopisu přeskočí kód, odkazy a e @-@ mailové adresy. Kon
 
 Nainstalujte slovníky, které potřebujete. Můžete použít systémové slovníky nebo ty, které jsou součástí ONLYOFFICE. Pro další jazyky zadejte oba soubory ve slovníku UTF-8 do níže uvedené složky a restartujte.
 
-Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
 
 <a name="start"></a>
 
@@ -90,7 +90,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 Spusťte tento příkaz po instalaci a prozkoumejte oddělenou knihovnu vzorků.
 
 ```bash
-~/.local/bin/meridian-ejemplos
+~/.local/bin/helion-ejemplos
 ```
 
 Zkuste stůl, galerii a Kanban názory v prvním příkladu. Upravit blok ve druhém příkladu vidět jeho zdroj. Spusťte aplikaci normálně vrátit do svých vlastních poznámek.
@@ -117,7 +117,7 @@ Zkuste stůl, galerii a Kanban názory v prvním příkladu. Upravit blok ve dru
 
 Hledat ikonu… · Kancelář · Právo · Váhy · Medicína · Inženýrství · Umění a média · [Lucide](icons/LICENSE-Lucide)
 
-Kliknutím na tužku vedle prostoru změníte jeho název nebo ikonu. Před odstraněním prostoru vytvoří Meridian místní zálohu knihovny. Název na serveru se nezmění.
+Kliknutím na tužku vedle prostoru změníte jeho název nebo ikonu. Před odstraněním prostoru vytvoří Helion místní zálohu knihovny. Název na serveru se nezmění.
 
 `antes-eliminar-espacio-*.json`
 
@@ -226,7 +226,7 @@ Soubory PDF jsou generovány lokálně na bílých stránkách A4. Dokumenty s p
 
 4. Automatické kontroly synchronizace pro změny při spuštění, po úpravách a každou minutu při otevření aplikace. Vraťte se do knihovny a aplikujte stahování.
 
-`Meridian-<espacio>.json`
+`Helion-<espacio>.json`
 
 Každý prostor má jeden soubor obsahující stránky, odpadky, vložené obrázky a upravitelné bloky. Externí kryty, paměťové karty, místní historie, nastavení plochy a MCP oprávnění jsou vyloučeny.
 
@@ -258,7 +258,7 @@ Klíče zadané v okně jsou vyřazeny, když je zavřete nebo změníte poskyto
 
 Oba nástroje používají standardní vstup a výstup. Vylučují smazány stránky a vrací text bez údajů o snímcích.
 
-`meridian_search` · `meridian_read` · **Sdílet tento prostor přes MCP**
+`helion_search` · `helion_read` · **Sdílet tento prostor přes MCP**
 
 Před spuštěním scriptu po instalaci. Upravuje konfiguraci detekovaných klientů. Obnovit ty klienty potom.
 
@@ -269,8 +269,8 @@ Pro ruční konfiguraci nahraďte ukázkovou cestu vaší absolutní spustitelno
 ```json
 {
   "mcpServers": {
-    "meridian": {
-      "command": "/home/usuario/.local/bin/meridian-notes",
+    "helion": {
+      "command": "/home/usuario/.local/bin/helion-notes",
       "args": ["--mcp"]
     }
   }
@@ -286,7 +286,7 @@ Pro ruční konfiguraci nahraďte ukázkovou cestu vaší absolutní spustitelno
 
 Všechny prostory sdílejí jednu místní knihovnu. Uzavřete aplikaci a zkopírujte celou složku dat do jiného zařízení. Zálohovat externí obrázky obálky odděleně, protože jsou odkazovány na cestu. Aplikace tyto soubory nezašifruje. Ukládejte své zálohy na soukromé místo.
 
-`${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
 - **`documentos.json`** — Prostory, stránky, bloky, vložené obrázky a náhledy.
 
@@ -300,7 +300,7 @@ Všechny prostory sdílejí jednu místní knihovnu. Uzavřete aplikaci a zkopí
 
 - **`words/`** — Osobní slovníky pro každý jazyk psaní.
 
-- **`~/.config/meridian-notes/language.json`** — Jazyk rozhraní a preference pravopisu.
+- **`~/.config/helion-notes/language.json`** — Jazyk rozhraní a preference pravopisu.
 
 Uložit verzi do informačního panelu. V historii verzí zvolte datum pro otevření kopie nebo obnovení předchozího obsahu a designu. Stránka zůstává ve své aktuální poloze.
 
@@ -333,7 +333,7 @@ Proveďte kontroly formátování, testy a ukázkové aplikace z kořene projekt
 ```bash
 cargo fmt --check
 cargo test --locked
-MERIDIAN_EJEMPLOS=1 cargo run --locked
+HELION_EJEMPLOS=1 cargo run --locked
 ```
 
 Pouze nainstalujte Node. js a npm, pokud chcete obnovit webové komponenty.

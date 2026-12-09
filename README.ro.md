@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="meridian-notes.svg" width="88" alt="">
-  <h1>Meridian Notes</h1>
+  <img src="helion-notes.svg" width="88" alt="">
+  <h1>Helion Notes</h1>
   <p><strong>Limbă</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <strong>Română</strong> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Editor de documente și caiete pentru Linux</strong></p>
-  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Instalare</a> · <a href="#language">Limbă și ortografie</a> · <a href="#start">Primii pași</a> · <a href="#study">Studiu</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat și agenți</a> · <a href="#shortcuts">Comenzi rapide</a></p>
 </div>
 
@@ -37,16 +37,16 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 Cu acces la depozit, executați aceste comenzi ca un utilizator regulat.
 
 ```bash
-git clone https://github.com/exo273/meridian-notes.git
-cd meridian-notes
+git clone https://github.com/exo273/helion-notes.git
+cd helion-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
 Deschideți aplicația din meniul desktop. Instalatorul adaugă la profilul utilizatorului resursele lansatorului, pictogramei și editorului. Componentele web sunt deja construite.
 
-`~/.local/bin/meridian-notes`
+`~/.local/bin/helion-notes`
 
 <a name="package"></a>
 
@@ -54,14 +54,14 @@ Deschideți aplicația din meniul desktop. Instalatorul adaugă la profilul util
 
 Instalați bibliotecile runtime enumerate mai sus. Extrageți arhiva și executați instalatorul în interiorul dosarului aplicației. Numai pachetul prebuilt conţine executabilul.
 
-CachyOS x86-64 · `cd MeridianNotes` → `./instalar.sh`
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
 Pentru a face upgrade din sursa, inchide aplicatia, back update-ul si executa urmatoarele comenzi.
 
 ```bash
 git pull --ff-only
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
@@ -81,7 +81,7 @@ Verificatorul de ortografie offline sare peste cod, link-uri și adrese de e-mai
 
 Instalează dicţionarele de care ai nevoie. Puteți utiliza dicționarele de sistem sau cele incluse cu DOAROFICE. Pentru limbi suplimentare, introduceţi ambele fişiere de dicţionar UTF-8 în dosarul de mai jos şi reporniţi.
 
-Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
 
 <a name="start"></a>
 
@@ -90,7 +90,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 Rulați această comandă după instalare pentru a explora o bibliotecă separată de eșantioane.
 
 ```bash
-~/.local/bin/meridian-ejemplos
+~/.local/bin/helion-ejemplos
 ```
 
 Încercați tabelul, galeria și Kanban vederi în primul exemplu. Editați un bloc în al doilea exemplu pentru a vedea sursa sa. Lansați aplicația în mod normal pentru a reveni la propriile note.
@@ -117,7 +117,7 @@ Rulați această comandă după instalare pentru a explora o bibliotecă separat
 
 Caută o pictogramă… · Birou · Drept · Balanță · Medicină · Inginerie · Arte și media · [Lucide](icons/LICENSE-Lucide)
 
-Apasă pe creionul de lângă un spațiu pentru a-i schimba numele sau pictograma. Înainte de a șterge un spațiu, Meridian salvează o copie locală a bibliotecii. Numele de pe server nu se schimbă.
+Apasă pe creionul de lângă un spațiu pentru a-i schimba numele sau pictograma. Înainte de a șterge un spațiu, Helion salvează o copie locală a bibliotecii. Numele de pe server nu se schimbă.
 
 `antes-eliminar-espacio-*.json`
 
@@ -226,7 +226,7 @@ Fişierele PDF sunt generate local pe pagini albe A4. Documentele cu subpagini i
 
 4. Sincronizarea automată a controalelor pentru modificări la pornire, după editare și în fiecare minut în timp ce aplicația este deschisă. Întoarce-te la bibliotecă pentru a aplica descărcările.
 
-`Meridian-<espacio>.json`
+`Helion-<espacio>.json`
 
 Fiecare spațiu are un fișier care conține pagini, gunoi, imagini încorporate și blocuri editabile. Sunt excluse capacele externe, flashcardurile, istoricul local, setările desktop și permisiunile MCP.
 
@@ -258,7 +258,7 @@ Cheile introduse în fereastră sunt aruncate atunci când închideți sau modif
 
 Cele două instrumente folosesc intrare standard și de ieșire. Ele exclud paginile șterse și returnează textul fără date de imagine.
 
-`meridian_search` · `meridian_read` · **Împărtășiți acest spațiu prin intermediul MCP**
+`helion_search` · `helion_read` · **Împărtășiți acest spațiu prin intermediul MCP**
 
 Revizuiți script-ul înainte de a-l rula după instalare. Modifica configuratia clientilor detectati. Reporneşte clienţii după aceea.
 
@@ -269,8 +269,8 @@ Pentru configurarea manuală, înlocuiți calea de exemplu cu calea dumneavoastr
 ```json
 {
   "mcpServers": {
-    "meridian": {
-      "command": "/home/usuario/.local/bin/meridian-notes",
+    "helion": {
+      "command": "/home/usuario/.local/bin/helion-notes",
       "args": ["--mcp"]
     }
   }
@@ -286,7 +286,7 @@ Pentru configurarea manuală, înlocuiți calea de exemplu cu calea dumneavoastr
 
 Toate spaţiile au o bibliotecă locală. Închideți aplicația și copiați întregul dosar de date pe un alt dispozitiv. Înapoi imagini de acoperire externă separat, deoarece acestea sunt menționate pe cale. Aplicația nu criptează aceste fișiere. Păstraţi-vă rezervările într-o locaţie privată.
 
-`${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
 - **`documentos.json`** — Spații, pagini, blocuri, imagini încorporate și previzualizări.
 
@@ -300,7 +300,7 @@ Toate spaţiile au o bibliotecă locală. Închideți aplicația și copiați î
 
 - **`words/`** — Dictionare personale pentru fiecare limbă scrisă.
 
-- **`~/.config/meridian-notes/language.json`** — Interfață limbă și preferințe de ortografie.
+- **`~/.config/helion-notes/language.json`** — Interfață limbă și preferințe de ortografie.
 
 Salvează o versiune în panoul de informații. În istoria versiunii, alegeți o dată pentru a deschide o copie sau pentru a restabili conținutul și designul anterior. Pagina rămâne în locația sa actuală.
 
@@ -333,7 +333,7 @@ Rulați verificările de formatare, testele și aplicația de eșantionare de la
 ```bash
 cargo fmt --check
 cargo test --locked
-MERIDIAN_EJEMPLOS=1 cargo run --locked
+HELION_EJEMPLOS=1 cargo run --locked
 ```
 
 Instalați Node.js și npm numai dacă doriți să reconstruiți componentele web.

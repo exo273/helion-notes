@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="meridian-notes.svg" width="88" alt="">
-  <h1>Meridian Notes</h1>
+  <img src="helion-notes.svg" width="88" alt="">
+  <h1>Helion Notes</h1>
   <p><strong>Γλώσσα</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <strong>Ελληνικά</strong> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Επεξεργαστής εγγράφων και σημειωματαρίων για Linux</strong></p>
-  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Εγκατάσταση</a> · <a href="#language">Γλώσσα και ορθογραφία</a> · <a href="#start">Πρώτα βήματα</a> · <a href="#study">Μελέτη</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Συνομιλία και πράκτορες</a> · <a href="#shortcuts">Συντομεύσεις πληκτρολογίου</a></p>
 </div>
 
@@ -37,16 +37,16 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 Με πρόσβαση αποθετηρίου, εκτελέστε αυτές τις εντολές ως κανονικός χρήστης.
 
 ```bash
-git clone https://github.com/exo273/meridian-notes.git
-cd meridian-notes
+git clone https://github.com/exo273/helion-notes.git
+cd helion-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
 Ανοίξτε την εφαρμογή από το μενού της επιφάνειας εργασίας. Ο εγκαταστάτης προσθέτει τον εκτοξευτή, το εικονίδιο και τους πόρους του επεξεργαστή στο προφίλ χρήστη σας. Τα συστατικά του ιστού είναι ήδη κατασκευασμένα.
 
-`~/.local/bin/meridian-notes`
+`~/.local/bin/helion-notes`
 
 <a name="package"></a>
 
@@ -54,14 +54,14 @@ cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
 
 Εγκαταστήστε τις βιβλιοθήκες runtime που αναφέρονται παραπάνω. Εξαγωγή της αρχειοθήκης και εκτελέστε τον εγκαταστάτη μέσα στο φάκελο εφαρμογής. Μόνο το προκατασκευασμένο πακέτο περιέχει το εκτελέσιμο.
 
-CachyOS x86-64 · `cd MeridianNotes` → `./instalar.sh`
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
 Για να αναβαθμίσετε από την πηγή, κλείστε την εφαρμογή, υποστηρίξτε τα δεδομένα σας και εκτελέστε τις ακόλουθες εντολές.
 
 ```bash
 git pull --ff-only
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
@@ -81,7 +81,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
 
 Εγκαταστήστε τα λεξικά που χρειάζεστε. Μπορείτε να χρησιμοποιήσετε λεξικά συστήματος ή αυτά που περιλαμβάνονται με ΜΟΝΟΠΡΟΣΦΟΡΑ. Για επιπλέον γλώσσες, βάλτε και τα δύο αρχεία UTF-8 λεξικών στο παρακάτω φάκελο και επανεκκινήστε.
 
-Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
 
 <a name="start"></a>
 
@@ -90,7 +90,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 Εκτελέστε αυτή την εντολή μετά την εγκατάσταση για να εξερευνήσετε μια ξεχωριστή βιβλιοθήκη δειγμάτων.
 
 ```bash
-~/.local/bin/meridian-ejemplos
+~/.local/bin/helion-ejemplos
 ```
 
 Δοκιμάστε το τραπέζι, γκαλερί και Kanban θέα στο πρώτο παράδειγμα. Επεξεργασία ενός μπλοκ στο δεύτερο παράδειγμα για να δείτε την πηγή του. Εκκινήστε την εφαρμογή κανονικά για να επιστρέψετε στις δικές σας σημειώσεις.
@@ -117,7 +117,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 
 Αναζήτηση εικονιδίου… · Γραφείο · Νομική · Ζυγαριά · Ιατρική · Μηχανική · Τέχνες και μέσα · [Lucide](icons/LICENSE-Lucide)
 
-Πατήστε το μολύβι δίπλα σε έναν χώρο για να αλλάξετε το όνομα ή το εικονίδιό του. Πριν από τη διαγραφή, το Meridian αποθηκεύει τοπικό αντίγραφο ασφαλείας της βιβλιοθήκης. Το όνομα στον διακομιστή δεν αλλάζει.
+Πατήστε το μολύβι δίπλα σε έναν χώρο για να αλλάξετε το όνομα ή το εικονίδιό του. Πριν από τη διαγραφή, το Helion αποθηκεύει τοπικό αντίγραφο ασφαλείας της βιβλιοθήκης. Το όνομα στον διακομιστή δεν αλλάζει.
 
 `antes-eliminar-espacio-*.json`
 
@@ -226,7 +226,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 
 4. Αυτόματος συγχρονισμός ελέγχων για αλλαγές κατά την εκκίνηση, μετά από επεξεργασίες και κάθε λεπτό ενώ η εφαρμογή είναι ανοιχτή. Επιστροφή στη βιβλιοθήκη για να εφαρμόσει downloads.
 
-`Meridian-<espacio>.json`
+`Helion-<espacio>.json`
 
 Κάθε χώρος έχει ένα αρχείο που περιέχει σελίδες, σκουπίδια, ενσωματωμένες εικόνες και επεξεργάσιμα μπλοκ. Εξαιρούνται τα εξωτερικά καλύμματα, οι κάρτες, το τοπικό ιστορικό, οι ρυθμίσεις επιφάνειας εργασίας και οι άδειες MCP.
 
@@ -258,7 +258,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 
 Τα δύο εργαλεία χρησιμοποιούν την τυπική είσοδο και έξοδο. Εξαιρούν τις διαγραμμένες σελίδες και το κείμενο επιστροφής χωρίς δεδομένα εικόνας.
 
-`meridian_search` · `meridian_read` · **Μοιραστείτε αυτόν τον χώρο μέσω MCP**
+`helion_search` · `helion_read` · **Μοιραστείτε αυτόν τον χώρο μέσω MCP**
 
 Επανεξέτασε το σενάριο πριν το εκτελέσετε μετά την εγκατάσταση. Τροποποιεί τη διαμόρφωση των ανιχνευθέντων πελατών. Ξαναξεκινήστε τους πελάτες μετά.
 
@@ -269,8 +269,8 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 ```json
 {
   "mcpServers": {
-    "meridian": {
-      "command": "/home/usuario/.local/bin/meridian-notes",
+    "helion": {
+      "command": "/home/usuario/.local/bin/helion-notes",
       "args": ["--mcp"]
     }
   }
@@ -286,7 +286,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 
 Όλοι οι χώροι μοιράζονται μια τοπική βιβλιοθήκη. Κλείσιμο της εφαρμογής και αντιγραφή ολόκληρου του φακέλου δεδομένων σε άλλη συσκευή. Δημιουργία αντιγράφων ασφαλείας εξωτερικών εικόνων κάλυψης ξεχωριστά, επειδή αναφέρονται από τη διαδρομή. Η εφαρμογή δεν κρυπτογραφεί αυτά τα αρχεία. Αποθηκεύστε τις ενισχύσεις σας σε ιδιωτική τοποθεσία.
 
-`${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
 - **`documentos.json`** — Χώροι, σελίδες, μπλοκ, ενσωματωμένες εικόνες και προεπισκοπήσεις.
 
@@ -300,7 +300,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 
 - **`words/`** — Προσωπικά λεξικά για κάθε γλώσσα γραφής.
 
-- **`~/.config/meridian-notes/language.json`** — Γλώσσα διεπαφής και προτιμήσεις ορθογραφίας.
+- **`~/.config/helion-notes/language.json`** — Γλώσσα διεπαφής και προτιμήσεις ορθογραφίας.
 
 Αποθήκευση μιας έκδοσης στον πίνακα πληροφοριών. Στην ιστορία της έκδοσης, επιλέξτε μια ημερομηνία για να ανοίξετε ένα αντίγραφο ή να αποκαταστήσετε το προηγούμενο περιεχόμενο και το σχεδιασμό. Η σελίδα παραμένει στην τρέχουσα θέση της.
 
@@ -333,7 +333,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 ```bash
 cargo fmt --check
 cargo test --locked
-MERIDIAN_EJEMPLOS=1 cargo run --locked
+HELION_EJEMPLOS=1 cargo run --locked
 ```
 
 Εγκαταστήστε μόνο κόμβος.js και npm αν θέλετε να ανακατασκευάσετε τα συστατικά web.

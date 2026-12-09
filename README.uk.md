@@ -1,10 +1,10 @@
 <div align="center">
-  <img src="meridian-notes.svg" width="88" alt="">
-  <h1>Meridian Notes</h1>
+  <img src="helion-notes.svg" width="88" alt="">
+  <h1>Helion Notes</h1>
   <p><strong>Мова</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <strong>Українська</strong> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Редактор документів і записників для Linux</strong></p>
-  <p>1.0.0-rc.1 · Rust · GTK 4 · libadwaita</p>
+  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Встановлення</a> · <a href="#language">Мова й правопис</a> · <a href="#start">Перші кроки</a> · <a href="#study">Навчання</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат і агенти</a> · <a href="#shortcuts">Клавіатурні скорочення</a></p>
 </div>
 
@@ -37,16 +37,16 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 За допомогою репозиторійного доступу запустіть ці команди як звичайний користувач.
 
 ```bash
-git clone https://github.com/exo273/meridian-notes.git
-cd meridian-notes
+git clone https://github.com/exo273/helion-notes.git
+cd helion-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
 Відкрийте програму з меню робочого столу. Інсталятор додає стартові, іконкові та редакторні ресурси для вашого профілю користувача. Вже побудовані веб-компоненти.
 
-`~/.local/bin/meridian-notes`
+`~/.local/bin/helion-notes`
 
 <a name="package"></a>
 
@@ -54,14 +54,14 @@ cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
 
 Встановіть бібліотеки runtime, перераховані вище. Витягуйте архів і запустіть інсталятор всередині папки програми. Тільки попередньо вбудований пакет містить виконуваний.
 
-CachyOS x86-64 · `cd MeridianNotes` → `./instalar.sh`
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
 Щоб оновити з джерела, закрийте програму, запустіть дані та запустіть наступні команди.
 
 ```bash
 git pull --ff-only
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
@@ -81,7 +81,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
 
 Встановити словники, які потрібно. Ви можете використовувати системні словники або ті, що включені до ONLYOFFICE. Для додаткових мов в папці натисніть як UTF-8, так і для перезавантаження.
 
-Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
 
 <a name="start"></a>
 
@@ -90,7 +90,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 Запустіть цю команду після установки, щоб вивчити окрему бібліотеку зразків.
 
 ```bash
-~/.local/bin/meridian-ejemplos
+~/.local/bin/helion-ejemplos
 ```
 
 Спробуйте таблицю, галерею та канбанові погляди у першому прикладі. Редагувати блок у другому прикладі, щоб побачити його джерело. Запустіть додаток, щоб повернути свої власні ноти.
@@ -117,7 +117,7 @@ Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/meridian-notes/dicti
 
 Пошук піктограми… · Офіс · Право · Терези · Медицина · Інженерія · Мистецтво й медіа · [Lucide](icons/LICENSE-Lucide)
 
-Натисніть олівець біля простору, щоб змінити його назву чи піктограму. Перед видаленням простору Meridian зберігає локальну резервну копію бібліотеки. Назва на сервері не зміниться.
+Натисніть олівець біля простору, щоб змінити його назву чи піктограму. Перед видаленням простору Helion зберігає локальну резервну копію бібліотеки. Назва на сервері не зміниться.
 
 `antes-eliminar-espacio-*.json`
 
@@ -226,7 +226,7 @@ PDF-файли створюються локально на сторінках A
 
 4. Автоматична перевірка синхронізації для змін на запуску, після редагування та кожного хвилини при відкритті програми. Повернутися до бібліотеки, щоб застосувати завантаження.
 
-`Meridian-<espacio>.json`
+`Helion-<espacio>.json`
 
 Кожен простір має один файл, що містить сторінки, сміття, вбудовані зображення та редаговані блоки. Виключені зовнішні чохли, флешки, локальна історія, налаштування робочого столу та дозволи МПК.
 
@@ -258,7 +258,7 @@ PDF-файли створюються локально на сторінках A
 
 Два інструменти використовують стандартний вхід і вихід. Виключіть видалені сторінки та повертаєте текст без даних зображень.
 
-`meridian_search` · `meridian_read` · **Поділитися цим простором через MCP**
+`helion_search` · `helion_read` · **Поділитися цим простором через MCP**
 
 Перегляд скрипта перед запуском його після установки. Модифікує конфігурацію виявлених клієнтів. Перезавантажити клієнтів після
 
@@ -269,8 +269,8 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 ```json
 {
   "mcpServers": {
-    "meridian": {
-      "command": "/home/usuario/.local/bin/meridian-notes",
+    "helion": {
+      "command": "/home/usuario/.local/bin/helion-notes",
       "args": ["--mcp"]
     }
   }
@@ -286,7 +286,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 
 Усі пробіли діляться однією локальною бібліотекою. Закрийте програму і скопіюйте всю папку даних на інший пристрій. Назад зовнішніми зображеннями кришки окремо, тому що вони додаються до доріжки. Додаток не зашифрує ці файли. Зберігайте свої резервні копії в приватному місці.
 
-`${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
 - **`documentos.json`** — Простір, сторінки, блоки, вбудовані зображення та попередні перегляди.
 
@@ -300,7 +300,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 
 - **`words/`** — Особисті словники для кожної письмової мови.
 
-- **`~/.config/meridian-notes/language.json`** — Інтерфейсна мова та налаштування писання.
+- **`~/.config/helion-notes/language.json`** — Інтерфейсна мова та налаштування писання.
 
 Збережіть версію в інформаційній панелі. В історії версії виберіть дату відкриття копії або відновлення попереднього змісту та дизайну. Сторінка залишається в поточному місці.
 
@@ -333,7 +333,7 @@ Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desk
 ```bash
 cargo fmt --check
 cargo test --locked
-MERIDIAN_EJEMPLOS=1 cargo run --locked
+HELION_EJEMPLOS=1 cargo run --locked
 ```
 
 Тільки встановіть Node.js і npm, якщо ви хочете перебудувати веб компоненти.
