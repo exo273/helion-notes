@@ -730,8 +730,8 @@ dependencies = [
 ]
 
 [[package]]
-name = "meridian-notes"
-version = "1.0.0-rc.1"
+name = "helion-notes"
+version = "1.0.0-rc.2"
 dependencies = [
  "futures-channel",
  "gtk4",
