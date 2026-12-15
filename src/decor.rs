@@ -131,7 +131,7 @@ mod imp {
     pub struct PaperText;
     #[glib::object_subclass]
     impl ObjectSubclass for PaperText {
-        const NAME: &'static str = "MeridianPaperText";
+        const NAME: &'static str = "HelionPaperText";
         type Type = super::PaperText;
         type ParentType = TextView;
     }
