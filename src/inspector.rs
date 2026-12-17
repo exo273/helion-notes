@@ -205,9 +205,9 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
             v
         });
     stack.set_visible_child_name(
-        if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_BLOCKS").is_some() {
+        if cfg!(debug_assertions) && std::env::var_os("HELION_BLOCKS").is_some() {
             tr("Insertar")
-        } else if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_STYLE").is_some() {
+        } else if cfg!(debug_assertions) && std::env::var_os("HELION_STYLE").is_some() {
             tr("Estilo")
         } else {
             tr("Formato")
@@ -305,7 +305,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
             }
         });
         toggle.set_active(
-            idx == 0 || bg && cfg!(debug_assertions) && std::env::var_os("MERIDIAN_MARK").is_some(),
+            idx == 0 || bg && cfg!(debug_assertions) && std::env::var_os("HELION_MARK").is_some(),
         );
         previous = Some(toggle);
         let prefix = if deco {
@@ -506,7 +506,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     let extra = Row::new(Vertical, 6);
     let arrow = gtk::Expander::builder()
         .label(tr("Más opciones"))
-        .expanded(cfg!(debug_assertions) && std::env::var_os("MERIDIAN_MORE").is_some())
+        .expanded(cfg!(debug_assertions) && std::env::var_os("HELION_MORE").is_some())
         .child(&extra)
         .build();
     fmt.append(&arrow);
