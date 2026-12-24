@@ -336,7 +336,7 @@ fn recover(file: &Path) -> io::Result<()> {
         let bytes = fs::read(file)?;
         if Library::parse(&bytes).is_ok() {
             return Err(io::Error::other(tr(
-                "La biblioteca ya es válida. Vuelve a abrir Meridian.",
+                "La biblioteca ya es válida. Vuelve a abrir Helion.",
             )));
         }
         model::atomic(
@@ -357,7 +357,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
     };
     let win = ApplicationWindow::builder()
         .application(app)
-        .title(tr("Recuperar Meridian Notes"))
+        .title(tr("Recuperar Helion Notes"))
         .default_width(460)
         .build();
     let pane = Row::new(Vertical, 15);
@@ -370,7 +370,7 @@ pub fn offer_recovery(app: &adw::Application, file: &Path, broken: bool) -> bool
         &format!(
             "{}\n{} · {} {} · {} {}",
             tr(
-                "No se pudo abrir la biblioteca. Si existe un archivo dañado, Meridian lo conservará."
+                "No se pudo abrir la biblioteca. Si existe un archivo dañado, Helion lo conservará."
             ),
             tr("Copia"),
             backup.pages.len(),
@@ -412,7 +412,7 @@ mod tests {
     use super::*;
     fn sample() -> (PathBuf, Library) {
         let file = std::env::temp_dir()
-            .join(format!("meridian-version-{}", glib::uuid_string_random()))
+            .join(format!("helion-version-{}", glib::uuid_string_random()))
             .join("documentos.json");
         let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
         l.current = 0;
