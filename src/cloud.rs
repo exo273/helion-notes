@@ -162,11 +162,7 @@ fn feedback(u: &Ui, btn: &Button) {
     }
 }
 
-fn hash(data: &[u8]) -> String {
-    glib::compute_checksum_for_data(glib::ChecksumType::Sha256, data)
-        .unwrap()
-        .to_string()
-}
+use helion_core::cloud::{Plan, folder, hash, plan};
 pub(crate) fn remap(p: &mut Page, ids: &HashMap<usize, usize>, space: usize) {
     p.parent = p.parent.and_then(|i| ids.get(&i).copied());
     p.space = space;
@@ -283,38 +279,6 @@ fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
     }
     out.current = start;
     Ok(out)
-}
-#[derive(Debug, PartialEq)]
-enum Plan {
-    Same,
-    Push,
-    Pull,
-    Conflict,
-}
-fn plan(base: &str, local: &str, remote: &str, empty: bool) -> Plan {
-    if local == remote {
-        Plan::Same
-    } else if local == base || empty {
-        Plan::Pull
-    } else if remote == base {
-        Plan::Push
-    } else {
-        Plan::Conflict
-    }
-}
-fn folder(s: &str) -> Res<gio::File> {
-    let s = s.trim();
-    if s.starts_with('/') {
-        return Ok(gio::File::for_path(s));
-    }
-    let addr = s
-        .strip_prefix("https://")
-        .or_else(|| s.strip_prefix("davs://"))
-        .ok_or(tr("Usa la URL HTTPS de WebDAV o selecciona una carpeta."))?;
-    if addr.starts_with('/') || addr.is_empty() || addr.contains(['?', '#', '@']) {
-        return Err(tr("Usa una URL WebDAV sin contraseña ni parámetros.").into());
-    }
-    Ok(gio::File::for_uri(&format!("davs://{addr}")))
 }
 enum Incoming {
     Pull(Vec<u8>),
@@ -510,16 +474,7 @@ async fn sync(
         )
         .into());
     }
-    if dir.has_uri_scheme("davs") {
-        let op = win.map(|w| gtk::MountOperation::new(Some(w)));
-        if let Err(e) = dir
-            .mount_enclosing_volume_future(gio::MountMountFlags::NONE, op.as_ref())
-            .await
-            && !e.matches(gio::IOErrorEnum::AlreadyMounted)
-        {
-            return Err(e.to_string());
-        }
-    }
+    helion_core::cloud::mount(&dir, win).await?;
     let (data, mut base, msg) = exchange(&file, local, base, empty, fork).await?;
     u.cloud.waiting.borrow_mut().remove(&id);
     if let Some(incoming) = data {
@@ -674,7 +629,14 @@ pub fn dialog(u: &Rc<Ui>) {
     let path = u.lib.borrow().binding(&u.file, id);
     let entry = Entry::builder()
         .placeholder_text("https://…/remote.php/dav/files/usuario/")
-        .text(read(&path).uri)
+        .text({
+            let uri = read(&path).uri;
+            if uri.is_empty() {
+                helion_core::cloud::preferred()
+            } else {
+                uri
+            }
+        })
         .build();
     row.append(&entry);
     let choose = Button::with_label(tr("Elegir carpeta sincronizada…"));
@@ -780,6 +742,9 @@ pub fn dialog(u: &Rc<Ui>) {
             state.set_text(tr("Sincronizando…"));
             glib::spawn_future_local(async move {
                 let res = sync(&u, Some(&w), id, &uri, fork, automatic).await;
+                if res.is_ok() {
+                    let _ = helion_core::cloud::prefer(&uri);
+                }
                 u.cloud.busy.set(false);
                 u.cloud
                     .polled
