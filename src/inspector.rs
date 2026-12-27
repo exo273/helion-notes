@@ -715,6 +715,21 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     info.append(&u.folder);
     group(&info, "Estadísticas");
     info.append(&u.stats);
+    group(&info, "Versiones");
+    bind(
+        &action(
+            &info,
+            "document-open-recent-symbolic",
+            "Historial de versiones",
+        ),
+        u,
+        versions::dialog,
+    );
+    bind(
+        &action(&info, "document-save-symbolic", "Guardar versión"),
+        u,
+        versions::manual,
+    );
     group(&info, "Acciones");
     bind(
         &action(&info, "edit-copy-symbolic", "Duplicar página"),

@@ -179,6 +179,7 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
         .iter()
         .map(|&i| {
             let mut p = l.pages[i].clone();
+            p.local_id.clear();
             remap(&mut p, &ids, 0);
             p
         })
@@ -241,6 +242,11 @@ fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
         if p.image.is_some() || invalid {
             return Err("Datos externos incompatibles".into());
         }
+        p.local_id = originals
+            .get(i)
+            .filter(|old| old.title == p.title || (!old.text.is_empty() && old.text == p.text))
+            .map(|old| old.local_id.clone())
+            .unwrap_or_default();
         remap(&mut p, &ids, target);
         if let Some(old) = originals.get(i).filter(|old| old.title == p.title) {
             p.image = old.image.clone();
@@ -282,13 +288,96 @@ fn folder(s: &str) -> Res<gio::File> {
     }
     Ok(gio::File::for_uri(&format!("davs://{addr}")))
 }
+enum Incoming {
+    Pull(Vec<u8>),
+    Conflict {
+        remote: Vec<u8>,
+        tag: Option<glib::GString>,
+    },
+}
+fn comparison(local: &Library, remote: &Library) -> String {
+    let summary = |a: &Library, b: &Library| {
+        let changed = a
+            .pages
+            .iter()
+            .enumerate()
+            .filter(|(i, p)| b.pages.get(*i) != Some(*p))
+            .map(|(_, p)| {
+                format!(
+                    "{}{}",
+                    if p.trash { "Papelera · " } else { "" },
+                    p.name().chars().take(37).collect::<String>()
+                )
+            })
+            .collect::<Vec<_>>();
+        let mut names = changed
+            .iter()
+            .take(4)
+            .cloned()
+            .collect::<Vec<_>>()
+            .join(" · ");
+        if changed.len() > 4 {
+            names += &format!(" y {} más", changed.len() - 4);
+        }
+        format!(
+            "{} páginas · {} diferentes\n{}",
+            a.pages.len(),
+            changed.len(),
+            names
+        )
+    };
+    format!(
+        "Este equipo · {}\n\nNextcloud · {}\n\nElige qué versión sincronizar para todo el espacio. La otra quedará en un espacio local independiente.",
+        summary(local, remote),
+        summary(remote, local)
+    )
+}
+async fn resolve(win: &gtk::Window, local: &Library, remote: &[u8]) -> Res<bool> {
+    let here = Library::parse(&snapshot(local)?).map_err(|e| e.to_string())?;
+    let there = Library::parse(remote).map_err(|_| "Archivo remoto no válido.")?;
+    if here.spaces != there.spaces {
+        return Err("El archivo corresponde a otro espacio.".into());
+    }
+    let dialog = gtk::AlertDialog::builder()
+        .message(format!("Cambios simultáneos en «{}»", here.spaces[0]))
+        .detail(comparison(&here, &there))
+        .buttons(["Cancelar", "Usar este equipo", "Usar Nextcloud"])
+        .cancel_button(0)
+        .default_button(0)
+        .modal(true)
+        .build();
+    match dialog.choose_future(Some(win)).await {
+        Ok(1) => Ok(true),
+        Ok(2) => Ok(false),
+        _ => Err("Conflicto pendiente. No se sustituyó ninguna versión.".into()),
+    }
+}
+fn conflict_copy(local: &Library, remote: &[u8], keep_local: bool) -> Res<Library> {
+    if keep_local {
+        return merge(local, remote, true);
+    }
+    let mut next = merge(local, remote, false)?;
+    let original = local.active;
+    let local_data = snapshot(local)?;
+    let originals = local.pages.iter().filter(|p| p.space == original);
+    next = merge(&next, &local_data, true)?;
+    for (p, old) in next
+        .pages
+        .iter_mut()
+        .filter(|p| p.space == next.active)
+        .zip(originals)
+    {
+        p.image = old.image.clone();
+    }
+    Ok(next)
+}
 async fn exchange(
     file: &gio::File,
     local: Vec<u8>,
     base: &str,
     empty: bool,
     fork: bool,
-) -> Res<(Option<Vec<u8>>, String, String)> {
+) -> Res<(Option<Incoming>, String, String)> {
     let a = hash(&local);
     let (data, tag) = match file.load_contents_future().await {
         Ok(v) => v,
@@ -323,14 +412,27 @@ async fn exchange(
     match choice {
         Plan::Same => Ok((None, a, "Todo al día".into())),
         Plan::Push => {
-            let tag = tag.as_deref().ok_or("El servidor no permite comprobar cambios. No se sobrescribió el archivo.")?;
+            let tag = tag.as_deref().ok_or(
+                "El servidor no permite comprobar cambios. No se sobrescribió el archivo.",
+            )?;
             file.replace_contents_future(local, Some(tag), false, gio::FileCreateFlags::PRIVATE)
                 .await
                 .map_err(|(_, e)| e.to_string())?;
             Ok((None, a, "Cambios subidos".into()))
         }
-        Plan::Pull => Ok((Some(data.to_vec()), b, "Cambios descargados".into())),
-        Plan::Conflict => Err("Las dos versiones difieren. Usa «Descargar copia» para revisarlas en espacios separados.".into()),
+        Plan::Pull => Ok((
+            Some(Incoming::Pull(data.to_vec())),
+            b,
+            "Cambios descargados".into(),
+        )),
+        Plan::Conflict => Ok((
+            Some(Incoming::Conflict {
+                remote: data.to_vec(),
+                tag,
+            }),
+            b,
+            "Conflicto resuelto · copia local conservada".into(),
+        )),
     }
 }
 async fn sync(
@@ -375,17 +477,55 @@ async fn sync(
             }
         }
     }
-    let (data, base, msg) = exchange(&file, local, base, empty, fork).await?;
+    let (data, mut base, msg) = exchange(&file, local, base, empty, fork).await?;
     u.cloud.waiting.borrow_mut().remove(&id);
-    if let Some(data) = data {
+    if let Some(incoming) = data {
+        if matches!(incoming, Incoming::Conflict { .. }) && win.is_none() {
+            return Err(
+                "Cambios simultáneos. Pulsa Sincronizar ahora para elegir una versión.".into(),
+            );
+        }
         if win.is_none() && (!u.home.is_visible() || !ready(u)) {
             u.cloud.waiting.borrow_mut().insert(id);
             return Ok("Descarga pendiente · vuelve a Documentos".into());
         }
-        let mut next = merge(&l, &data, fork)?;
+        let mut upload = None;
+        let mut next = match incoming {
+            Incoming::Pull(data) => merge(&l, &data, fork)?,
+            Incoming::Conflict { remote, tag } => {
+                let win = win.ok_or("Conflicto pendiente")?;
+                let keep = resolve(win, &l, &remote).await?;
+                let next = conflict_copy(&l, &remote, keep)?;
+                if keep {
+                    let etag = tag.ok_or(
+                        "El servidor no permite comprobar cambios. No se sobrescribió el archivo.",
+                    )?;
+                    upload = Some((etag, remote, snapshot(&l)?));
+                } else {
+                    let (latest, _) = file
+                        .load_contents_future()
+                        .await
+                        .map_err(|e| e.to_string())?;
+                    if hash(&latest) != base {
+                        return Err(
+                            "Nextcloud cambió mientras elegías. Vuelve a sincronizar.".into()
+                        );
+                    }
+                }
+                next
+            }
+        };
         l.active = original;
         if !fork {
             next.active = original;
+            if let Some(index) = next
+                .pages
+                .iter()
+                .position(|p| p.local_id == l.pages[l.current].local_id)
+                .or_else(|| next.pages.iter().position(|p| p.space == original))
+            {
+                next.current = index;
+            }
         }
         if win.is_some_and(|w| !w.is_visible())
             || u.dirty.get()
@@ -398,6 +538,34 @@ async fn sync(
                 .with_file_name(format!("antes-nextcloud-{}.json", glib::real_time())),
         )
         .map_err(|e| e.to_string())?;
+        if let Some((tag, remote, local)) = upload {
+            model::atomic(
+                &u.file
+                    .with_file_name(format!("remota-nextcloud-{}.json", glib::real_time())),
+                &remote,
+            )
+            .map_err(|e| e.to_string())?;
+            base = hash(&local);
+            file.replace_contents_future(local, Some(&tag), false, gio::FileCreateFlags::PRIVATE)
+                .await
+                .map_err(|(_, e)| e.to_string())?;
+        } else if !fork {
+            let from = l.pages.iter().filter(|p| p.space == id);
+            let to = next.pages.iter().filter(|p| p.space == id);
+            for (p, q) in from.zip(to) {
+                if p.modified != q.modified
+                    || p.title != q.title
+                    || p.text != q.text
+                    || p.blocks != q.blocks
+                    || p.styles != q.styles
+                {
+                    versions::record(&l, &u.file, p, "Antes de Nextcloud")
+                        .map_err(|e| e.to_string())?;
+                }
+            }
+        }
+        versions::identify(&mut next);
+        u.versions.reset();
         next.save(&u.file).map_err(|e| e.to_string())?;
         u.tabs.clear(u);
         u.lib.replace(next);
@@ -635,6 +803,26 @@ mod tests {
         assert!(!old.automatic);
     }
     #[test]
+    fn conflict_keeps_both_branches() {
+        let mut lib = sample();
+        versions::identify(&mut lib);
+        let mut other = lib.clone();
+        other.pages[0].title = "Desde el servidor".into();
+        let data = snapshot(&other).unwrap();
+        assert!(!String::from_utf8_lossy(&data).contains("local_id"));
+        for keep_local in [true, false] {
+            let mut result = conflict_copy(&lib, &data, keep_local).unwrap();
+            versions::identify(&mut result);
+            let n = lib.pages.len();
+            assert_eq!(result.pages.len(), n * 2);
+            assert_eq!(result.pages[0].title == lib.pages[0].title, keep_local);
+            assert_eq!(result.pages[n].title == lib.pages[0].title, !keep_local);
+            assert_eq!(result.pages[n + 1].parent, Some(n));
+            assert_ne!(result.pages[n].local_id, result.pages[0].local_id);
+            assert!(Library::parse(&serde_json::to_vec(&result).unwrap()).is_ok());
+        }
+    }
+    #[test]
     fn versions() {
         assert_eq!(plan("a", "a", "b", false), Plan::Pull);
         assert_eq!(plan("a", "b", "a", false), Plan::Push);
@@ -667,8 +855,14 @@ mod tests {
             let (remote, _, _) = exchange(&file, original, &base, false, false)
                 .await
                 .unwrap();
-            assert_eq!(remote.unwrap(), data);
-            assert!(exchange(&file, vec![0], &base, false, false).await.is_err());
+            assert!(matches!(remote,Some(Incoming::Pull(d)) if d==data));
+            assert!(matches!(
+                exchange(&file, vec![0], &base, false, false)
+                    .await
+                    .unwrap()
+                    .0,
+                Some(Incoming::Conflict { .. })
+            ));
             assert_eq!(hash(&std::fs::read(&path).unwrap()), next);
         });
         std::fs::remove_file(path).unwrap()

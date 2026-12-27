@@ -126,3 +126,5 @@ button.gallery-tile.active-theme {border-color:@accent_color;background:alpha(@a
 .mini-description {font-size:.81rem;font-weight:400;opacity:.8;margin-bottom:3px;}
 .style-fold > title {padding:8px 3px;font-weight:600;}
 .style-fold > title:hover {color:@accent_color;}
+.version-date {padding:12px 10px;font-weight:600;}
+.version-body {padding:18px;background:@view_bg_color;color:@view_fg_color;border-radius:12px;}

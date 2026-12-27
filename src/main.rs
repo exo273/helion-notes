@@ -21,6 +21,7 @@ mod quick;
 mod studio;
 mod table;
 mod tree;
+mod versions;
 use gtk::{
     ApplicationWindow, Box as Row, Button, Entry, Label, Orientation::*, ScrolledWindow, TextView,
     gdk, gio, glib, prelude::*,
@@ -73,6 +74,7 @@ fn svg(data: &'static [u8]) -> gdk::Texture {
     gdk::Texture::from_bytes(&glib::Bytes::from_static(data)).unwrap()
 }
 struct Ui {
+    versions: versions::State,
     tabs: navigation::Tabs,
     cloud: cloud::State,
     panels: gtk::Stack,
@@ -184,7 +186,12 @@ impl Ui {
         self.persist()
     }
     fn persist(&self) -> bool {
-        match self.lib.borrow().save(&self.file) {
+        let outcome = {
+            let mut lib = self.lib.borrow_mut();
+            versions::identify(&mut lib);
+            self.versions.persist(&lib, &self.file)
+        };
+        match outcome {
             Ok(()) => {
                 self.cloud.saved(self.lib.borrow().active);
                 self.dirty.set(false);
@@ -283,7 +290,11 @@ fn build(app: &adw::Application) {
         glib::user_data_dir()
     }
     .join("liria/documentos.json");
-    let lib = match Library::load(&file) {
+    let loaded = Library::load(&file);
+    if versions::offer_recovery(app, &file, loaded.is_err()) {
+        return;
+    }
+    let mut lib = match loaded {
         Ok(_) if examples() && !file.exists() => {
             serde_json::from_str(include_str!("../engines/samples.json")).expect("Ejemplos")
         }
@@ -301,6 +312,7 @@ fn build(app: &adw::Application) {
             return;
         }
     };
+    versions::identify(&mut lib);
     design::appearance(lib.appearance);
     let css = gtk::CssProvider::new();
     css.load_from_string(include_str!("style.css"));
@@ -506,6 +518,7 @@ fn build(app: &adw::Application) {
         .build();
     let folder = Entry::builder().placeholder_text("Sin cuaderno").build();
     let u = Rc::new(Ui {
+        versions: Default::default(),
         tabs,
         cloud: Default::default(),
         panels: gtk::Stack::builder().vhomogeneous(false).build(),

@@ -1,4 +1,4 @@
-# Niva Docs 0.14.0
+# Niva Docs 0.15.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -30,7 +30,7 @@ Si hay subpáginas, Niva añade un índice clickeable, marcadores anidados para 
 
 ## Datos
 
-Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia, cierra la aplicación y copia el archivo y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. No hay sincronización ni cifrado propio. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Niva Docs 0.6 o posterior para abrir los bloques nuevos.
+Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia externa, cierra la aplicación y copia la carpeta de datos completa y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. La sincronización con Nextcloud es opcional. Los archivos locales no se cifran en la aplicación. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Niva Docs 0.6 o posterior para abrir los bloques nuevos.
 
 ## Espacios y cuadernos
 
@@ -103,6 +103,14 @@ Sitúa el cursor en un párrafo o selecciona varios. En **Formato → Decoracion
 
 Cada párrafo de texto admite una decoración independiente. Las filas con tablas, imágenes u otros bloques incrustados se omiten. Las decoraciones se guardan con el documento y se exportan a HTML.
 
+## Historial y recuperación
+
+En **Info → Guardar versión** puedes crear un punto de restauración antes de editar. Niva guarda el estado anterior al primer cambio de una página y agrupa los cambios posteriores en intervalos de un minuto mientras la editas. Conserva las últimas 30 versiones por página, incluidas las manuales, en la carpeta local `versiones/`. El historial comienza con esta versión de Niva y permanece en el equipo.
+
+Abre **Info → Historial de versiones** y selecciona una fecha para ver un extracto de texto. **Abrir como copia** crea otra página. **Restaurar** guarda primero el estado actual y recupera el título, contenido, bloques y diseño. Conserva el cuaderno y la página superior actuales. Los enlaces dependen de que sus destinos sigan disponibles. Las imágenes externas de portada siguen dependiendo del archivo original.
+
+Cada guardado de la biblioteca actualiza también `recuperacion.json`. Si el archivo principal falta o está dañado, al abrir Niva puedes recuperar la última copia válida. Se conserva el archivo dañado con el prefijo `danada-`. Ambas copias viven en el mismo directorio. Mantén también copias externas para cubrir una avería del disco.
+
 ## Nextcloud
 
 Selecciona un espacio y abre Nextcloud en la barra izquierda. Pega la URL HTTPS de WebDAV que aparece en la configuración de Archivos de Nextcloud, o selecciona una carpeta que el cliente de escritorio ya sincronice. GNOME gestiona el inicio de sesión de WebDAV mediante GVfs. Usa una contraseña de aplicación cuando el servidor lo requiera. La URL debe apuntar a una carpeta existente y no debe incluir credenciales.
@@ -113,7 +121,7 @@ La opción **Sincronización automática** está marcada al configurar un espaci
 
 Con Niva abierto, la app comprueba cada espacio conectado al arrancar, unos segundos después de editar y cada minuto. Las descargas esperan a que vuelvas a la biblioteca para no interrumpir la escritura. Coloca el puntero sobre Nextcloud para consultar el estado. Si cierras Niva antes de la subida, los cambios guardados se revisarán al abrir de nuevo. Si WebDAV solicita autenticación, vuelve a pulsar **Sincronizar ahora**.
 
-Si ambos lados cambiaron, usa **Descargar copia** para revisar la versión remota en otro espacio. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
+Si ambos lados cambiaron, la sincronización automática deja el conflicto pendiente. Pulsa **Sincronizar ahora** para comparar los títulos de las páginas que difieren. **Usar este equipo** o **Usar Nextcloud** selecciona la versión de todo el espacio y conserva la otra en un espacio local independiente. **Cancelar** deja ambos lados intactos. También puedes usar **Descargar copia** para examinar el contenido antes de decidir. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
 
 ## Chat y agentes
 
