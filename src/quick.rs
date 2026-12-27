@@ -72,7 +72,7 @@ pub fn run(u: &Rc<Ui>, k: &str) {
         _ => u.format(k),
     }
 }
-fn commands(u: &Rc<Ui>) {
+pub fn commands(u: &Rc<Ui>) {
     let b = u.view.buffer();
     let at = b.iter_at_offset(b.cursor_position());
     let r = u.view.iter_location(&at);
@@ -129,6 +129,37 @@ fn commands(u: &Rc<Ui>) {
     let empty = label("Sin resultados", "subdued");
     empty.set_visible(false);
     list.append(&empty);
+    let nav = gtk::EventControllerKey::new();
+    nav.set_propagation_phase(gtk::PropagationPhase::Capture);
+    let buttons = options.clone();
+    let viewport = pane.clone();
+    let rows = list.clone();
+    nav.connect_key_pressed(move |_, key, _, _| {
+        if !matches!(key, gdk::Key::Up | gdk::Key::Down) {
+            return glib::Propagation::Proceed;
+        }
+        let visible = buttons
+            .iter()
+            .map(|(_, b)| b)
+            .filter(|b| b.property::<bool>("visible"))
+            .collect::<Vec<_>>();
+        if let Some(i) = visible.iter().position(|b| b.has_css_class("chosen")) {
+            let next = if key == gdk::Key::Down {
+                (i + 1) % visible.len()
+            } else {
+                (i + visible.len() - 1) % visible.len()
+            };
+            visible[i].remove_css_class("chosen");
+            visible[next].add_css_class("chosen");
+            if let Some(rect) = visible[next].compute_bounds(&rows) {
+                viewport
+                    .vadjustment()
+                    .clamp_page(rect.y() as f64, (rect.y() + rect.height()) as f64);
+            }
+        }
+        glib::Propagation::Stop
+    });
+    input.add_controller(nav);
     let opts = options.clone();
     input.connect_changed(move |e| {
         let q = clean(&e.text());
@@ -152,7 +183,7 @@ fn commands(u: &Rc<Ui>) {
         pane.vadjustment().set_value(0.);
     });
     input.connect_activate(move |_| {
-        if let Some((_, b)) = options.iter().find(|(_, b)| b.property::<bool>("visible")) {
+        if let Some((_, b)) = options.iter().find(|(_, b)| b.has_css_class("chosen")) {
             b.emit_clicked()
         }
     });

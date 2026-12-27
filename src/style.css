@@ -103,3 +103,7 @@ popover .chosen {background:alpha(@accent_color,.2);}
 .inspector button.selected-deco {background:alpha(@accent_color,.2);box-shadow:inset 0 0 0 1px alpha(@accent_color,.65);}
 .inspector button.paint-mode {padding:4px 2px; font-size:.92rem;}
 .inspector button.swatch.current-deco {box-shadow: 0 0 0 2px @window_bg_color, 0 0 0 4px @accent_color;}
+.block-area {margin-left:-26px;}
+.block-grip > button {min-width:22px;min-height:22px;padding:0;border-radius:6px;color:alpha(currentColor,.68);}
+.block-grip > button:hover {background:alpha(@accent_color,.13);color:@accent_color;}
+.block-drop {background:@accent_color;border-radius:2px;}

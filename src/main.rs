@@ -8,6 +8,7 @@ mod design;
 mod diagram;
 mod editor;
 mod export;
+mod gutter;
 mod inspector;
 mod library;
 mod lists;
@@ -436,7 +437,11 @@ fn build(app: &adw::Application) {
     let wrap = gtk::Overlay::new();
     wrap.set_child(Some(&view));
     wrap.set_vexpand(true);
-    page.append(&wrap);
+    let area = gtk::Overlay::new();
+    area.add_css_class("block-area");
+    wrap.set_margin_start(26);
+    area.set_child(Some(&wrap));
+    page.append(&area);
     let clamp = adw::Clamp::builder()
         .maximum_size(848)
         .tightening_threshold(650)
@@ -630,6 +635,7 @@ fn build(app: &adw::Application) {
         u.browse();
     });
     quick::wire(&u, &wrap);
+    gutter::wire(&u, &area);
     blocks::wire(&u);
     lists::wire(&u);
     bind(&undo, &u, |u| u.travel(false));
