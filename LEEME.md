@@ -1,0 +1,108 @@
+# Niva Docs 0.8.0
+
+Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
+
+## Prueba rápida
+
+Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/niva-ejemplos` después de instalar. Los ejemplos se guardan aparte en `$XDG_DATA_HOME/niva-docs/ejemplos/liria/documentos.json`. En Estudio de color, abre la tarjeta y cambia la colección entre tabla, galería y Kanban. En Taller de diagramas pulsa Editar en cada bloque. En Tirada de otoño prueba las celdas y el editor de código.
+
+## Escribir
+
+Crea una página con Ctrl+N. Pulsa Intro en el título para escribir. Selecciona texto y usa el panel derecho, o pulsa Ctrl+B, Ctrl+I y Ctrl+U. Pulsa una casilla para marcarla. Para agrupar páginas escribe el mismo nombre de cuaderno en Info. Las vistas de la izquierda abren la biblioteca del espacio activo. Para restaurar, abre la página en la papelera y pulsa la flecha de restauración.
+
+Ctrl+L y Ctrl+R alternan los paneles. Ctrl+F busca en títulos, carpetas y contenido. El guardado es automático y Ctrl+S lo fuerza. Deshacer y rehacer se aplican a la edición de texto y bloques de la página abierta. La exportación HTML conserva el texto con formato básico y no incorpora la portada.
+
+## Datos
+
+Por compatibilidad con Liria, la biblioteca se guarda en `$XDG_DATA_HOME/liria/documentos.json`, normalmente `~/.local/share/liria/documentos.json`. Para hacer una copia, cierra la aplicación y copia el archivo y tus imágenes de portada. Las portadas personalizadas se referencian por su ruta local. No hay sincronización ni cifrado propio. Las imágenes insertadas y las vistas previas se incluyen en el JSON. Usa Niva Docs 0.6 o posterior para abrir los bloques nuevos.
+
+## Espacios y cuadernos
+
+Usa Nuevo espacio y el selector superior para separar bibliotecas. Los espacios son filtros dentro del mismo archivo local. Tu biblioteca anterior se integra en Mi espacio. Las carpetas se muestran como cuadernos. Un cuaderno existe mientras tenga páginas activas. Las páginas de la papelera se pueden restaurar.
+
+Desde Info puedes mover una página de espacio o asignarle un cuaderno. En Estilo elige una ilustración o una imagen local y pulsa Usar como portada del cuaderno. Esto vincula la miniatura del cuaderno a esa página. Sin una portada fijada, la galería elige la última página creada con portada. Ctrl+H vuelve a la biblioteca. El selector de cuadrícula o lista conserva tu preferencia.
+
+## Índice, páginas y tarjetas
+
+En Formato o Insertar elige Página o Tarjeta. Se abre la nueva página para escribir. Usa Alt+↑ o la flecha superior para volver. El enlace aparece en la posición del cursor. Quitar el enlace conserva la página en el índice. Las subpáginas sin enlace aparecen sobre el cuerpo. Duplicar conserva las referencias a las subpáginas originales. Las tarjetas muestran la portada si está activada. En Info puedes cambiar la presentación de una subpágina o hacerla independiente. El índice de la izquierda incluye la jerarquía y los encabezados del documento actual.
+
+Mover una página de espacio o cuaderno mueve sus descendientes y la separa de su página superior. Al enviar una página a la papelera, sus subpáginas siguen accesibles en la biblioteca. Restaurarla recupera sus enlaces. La búsqueda incluye las subpáginas. Duplicar y exportar HTML afectan solo al contenido de la página activa.
+
+## Apariencia
+
+El selector superior cambia toda la aplicación entre Sistema, Claro y Oscuro. En Estilo puedes personalizar el papel, borde, texto y fondo exterior de la página actual. Escribe un nombre y pulsa el icono de guardar para reutilizar los cuatro colores como tema. Guardar con el mismo nombre actualiza esa paleta. El tema Sistema de la página sigue el modo de la aplicación. Los demás mantienen su paleta.
+
+## Listas, tablas y diagramas
+
+Para empezar una lista escribe `-`, `1.` o `[]` seguido de un espacio. Intro continúa la lista y en una línea vacía sale del nivel actual. Tab y Mayús+Tab ajustan la sangría. Ctrl+Intro alterna la tarea. También puedes seleccionar varias líneas y elegir Viñetas, Números o Tareas en Insertar.
+
+En Insertar elige Tabla. Pulsa una celda para editarla. Intro baja una fila y crea una al llegar al final. Los botones añaden filas y columnas después de la seleccionada. El menú de tres puntos mueve, elimina y ordena por columna conservando el encabezado. El botón de copiar usa texto con tabulaciones. Para traer celdas de Calc, cópialas y elige Pegar tabla TSV. Admite hasta 200 filas y 24 columnas de texto simple, sin fórmulas ni saltos dentro de una celda.
+
+Los diagramas simples requieren Graphviz instalado en /usr/bin/dot. Usa Insertar → Diagrama → Editar. Elige una plantilla o escribe una conexión por línea. Usa LR para orientar de izquierda a derecha y TB de arriba abajo. Repite un nombre para conectar ramas. Una pregunta crea un rombo.
+
+```
+TB
+Borrador -> ¿Listo?
+¿Listo? -> Publicar
+¿Listo? -> Corregir -> Borrador
+```
+
+Puedes guardar el diagrama como SVG. La exportación HTML incluye tablas y diagramas. Para deshacer un cambio de bloque usa la flecha superior o Ctrl+Z en el cuerpo del documento. El historial se reinicia al cambiar de página. 
+
+## Color y resaltado
+
+Selecciona texto o sitúa el cursor en una palabra. En Formato elige Texto o Resaltado y pulsa un color. Personalizado abre el selector del sistema para cualquiera de los dos. Automático quita la tinta personalizada y deja que la aplicación adapte el contraste al resaltado. Sin resaltado elimina solo el fondo. Si eliges ambos colores, se respetan aunque tengan poco contraste.
+
+Despliega Más opciones para ver los estilos de párrafo, la alineación, la sangría, la fuente de página y Limpiar formato. Página y Tarjeta están en Insertar.
+
+## Herramientas de edición
+
+Escribe `/` en una línea vacía o pulsa Ctrl+Espacio. Busca una acción y pulsa Intro. Esc cierra el menú. Selecciona texto para abrir la barra flotante y aplicar formato o resaltado translúcido. Usa Alt+Mayús+↑ o ↓ para mover párrafos y las flechas del bloque para reordenarlo. Formato → Más opciones permite convertir un párrafo en página o tarjeta.
+
+En las tablas, haz clic en una celda para cambiar la alineación, negrita y formato numérico. Ctrl+V pega datos tabulados desde esa celda. Las colecciones tienen tres vistas sobre los mismos registros. El tablero usa Pendiente, En curso y Listo. Cambia el estado con el selector o arrastra el asa hacia otra columna.
+
+## Archivos y motores locales
+
+En Insertar → Imagen o archivo fuente puedes importar PNG, JPEG, .mmd, .mermaid, .tex y .excalidraw de hasta 32 MiB. Las fotos se guardan como PNG ajustado a 1600 × 1200. Conserva el original para mantener su resolución. El botón de guardar de cada bloque exporta su fuente o la imagen PNG.
+
+Mermaid, MathJax y Excalidraw se ejecutan localmente en una ventana WebKitGTK. Guarda el bloque para actualizar la fuente editable y la vista previa. La exportación HTML incluye la vista previa estática. TeX admite expresiones matemáticas de MathJax. Los documentos LaTeX completos, los recursos web y la edición colaborativa quedan fuera de esta versión.
+
+Los recursos ya vienen compilados en `engines/assets`. Para reconstruirlos entra en `engines`, ejecuta `npm ci` y luego `bash prepare.sh`. Las licencias están en `engines/licenses`.
+
+## Nextcloud
+
+Selecciona un espacio y abre Nextcloud en la barra izquierda. Pega la URL HTTPS de WebDAV que aparece en la configuración de Archivos de Nextcloud, o selecciona una carpeta que el cliente de escritorio ya sincronice. GNOME gestiona el inicio de sesión de WebDAV mediante GVfs. Usa una contraseña de aplicación cuando el servidor lo requiera. La URL debe apuntar a una carpeta existente y no debe incluir credenciales.
+
+Pulsa **Sincronizar ahora** en cada equipo. Niva guarda un JSON por espacio. Incluye la papelera, las subpáginas, las imágenes insertadas y los bloques editables. Las rutas de portadas externas, permisos MCP y preferencias de escritorio quedan fuera. El archivo contiene texto legible. Usa una carpeta privada. Para descargar en otro equipo, crea un espacio vacío del mismo nombre y elige la misma carpeta.
+
+La sincronización es manual. Si ambos lados cambiaron, usa **Descargar copia** para revisar la versión remota en otro espacio. Niva no fusiona ediciones concurrentes. Antes de importar, guarda una copia local de la biblioteca en el directorio de datos con el prefijo `antes-nextcloud-`. Si usas el cliente de escritorio, espera a que termine de sincronizar entre equipos.
+
+## Chat y agentes
+
+Elige **Chat y agentes**. Codex usa `codex exec` en modo efímero, de solo lectura y con la búsqueda web y la consola desactivadas. Requiere Codex CLI reciente con sesión iniciada. El mensaje, hasta 16 000 caracteres del historial reciente y el contexto elegido se envían al proveedor. La página se adjunta como texto únicamente cuando se elige esa opción. Cierra el chat para descartar el historial en Niva. El uso del servicio está sujeto a los límites y condiciones de tu cuenta.
+
+Con Claude Desktop, **Copiar y abrir** pone el mensaje en el portapapeles. Pégalo en la aplicación instalada y lee la respuesta allí. Niva no inicia sesión por ti ni accede a los tokens de Claude.
+
+Para registrar el servidor local después de una instalación nueva, ejecuta `./conectar-agentes.py` y reinicia los clientes. El registro se conserva al actualizar. Para otros clientes MCP usa el ejecutable instalado en `~/.local/bin/niva-docs` con la opción `--mcp` mediante stdio. Expande la ruta absoluta si el cliente no interpreta la tilde.
+
+Activa **Compartir este espacio por MCP** solo en los espacios que quieras exponer a los agentes conectados. Los clientes externos pueden consultar todos los espacios habilitados. En Codex y las llamadas de herramientas gestionadas directamente por Niva, el modo de consulta limita las herramientas de Niva al espacio activo. Los agentes externos conservan sus propios permisos. Las herramientas `niva_search` y `niva_read` son de solo lectura y excluyen la papelera. Desmarcar la casilla revoca futuras consultas, sin borrar información ya recibida por los clientes. La biblioteca de ejemplos y la personal se gestionan por separado.
+
+## Proveedores de chat en 0.8
+
+En **Chat y agentes**, abre el selector superior. Cambiar de proveedor borra la conversación de la ventana. El historial reciente se incluye al continuar, incluso si cambias de modo de contexto. Pulsa el icono de limpiar para empezar desde cero.
+
+- **Kiro Crew** usa el comando instalado `kirocrew chat -m -`. Requiere una sesión configurada. Conserva las herramientas y permisos del agente, sin activar la aprobación automática. Los permisos MCP se aplican a las herramientas de Niva y no restringen otras capacidades del agente.
+- **Antigravity y Cursor** abren sus aplicaciones de escritorio con el mensaje copiado. Pega con Ctrl+V y revisa antes de enviar. Los clientes pueden solicitar autorización para activar MCP. El registro de Kiro usa `~/.kiro/settings/mcp.json`, el de Cursor usa `~/.cursor/mcp.json` y el de Antigravity usa `~/.gemini/config/mcp_config.json`.
+- **Hermes Agent** requiere su servidor de API en ejecución. La dirección inicial es `http://127.0.0.1:8642/v1` y el modelo es `hermes-agent`. Si el servidor pide autenticación, introduce la clave en el campo protegido. Para usar Niva como servidor MCP nativo de Hermes en el mismo equipo, añade la entrada siguiente dentro de `mcp_servers` de `~/.hermes/config.yaml` adaptando la ruta a tu usuario.
+
+```yaml
+mcp_servers:
+  niva:
+    command: "/home/usuario/.local/bin/niva-docs"
+    args: ["--mcp"]
+```
+
+- **DeepSeek** usa `https://api.deepseek.com/chat/completions`. Escribe una clave de API o define `DEEPSEEK_API_KEY` en el entorno de Niva. El modelo inicial es `deepseek-flash`. Las llamadas pueden generar cargos.
+- **Personalizado** acepta servidores compatibles con Chat Completions. Introduce la URL base como `http://127.0.0.1:11434/v1`, un nombre de modelo disponible en ese servidor y la clave si corresponde. También puedes pegar la URL completa terminada en `/chat/completions`. Para servidores remotos utiliza HTTPS. El botón de guardar conserva solo la dirección y el modelo, fuera de la biblioteca.
+
+En los proveedores HTTP, el modo de consulta del espacio requiere que el servidor admita llamadas de herramientas o disponga de una conexión MCP propia. Niva puede enviar al proveedor los resultados de búsqueda y el texto de las páginas consultadas. La conexión HTTP admite hasta cinco rondas por mensaje. Usa Solo conversación o Adjuntar texto si tu modelo no implementa herramientas. Las claves escritas en la ventana se descartan al cerrar o cambiar de proveedor. Evita poner credenciales en las URL.
