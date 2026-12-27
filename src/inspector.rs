@@ -735,9 +735,14 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
         |u| u.star.emit_clicked(),
     );
     bind(
+        &action(&info, "x-office-document-symbolic", "Exportar PDF"),
+        u,
+        |u| export::choose(u, true),
+    );
+    bind(
         &action(&info, "document-save-as-symbolic", "Exportar HTML"),
         u,
-        |u| u.actions[2].emit_clicked(),
+        |u| export::choose(u, false),
     );
     style
 }

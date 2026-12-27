@@ -7,6 +7,7 @@ mod decor;
 mod design;
 mod diagram;
 mod editor;
+mod export;
 mod inspector;
 mod library;
 mod lists;
@@ -324,7 +325,19 @@ fn build(app: &adw::Application) {
     let trash = icon("user-trash-symbolic", "Mover a la papelera");
     let undo = icon("edit-undo-symbolic", "Deshacer texto");
     let redo = icon("edit-redo-symbolic", "Rehacer texto");
-    let export = icon("document-save-as-symbolic", "Exportar a HTML");
+    let export = gtk::MenuButton::builder()
+        .icon_name("document-save-as-symbolic")
+        .tooltip_text("Exportar página")
+        .css_classes(["flat"])
+        .build();
+    let pop = gtk::Popover::new();
+    let menu = Row::new(Vertical, 3);
+    let pdf = item("x-office-document-symbolic", "Exportar a PDF");
+    let html = item("text-html-symbolic", "Exportar a HTML");
+    menu.append(&pdf);
+    menu.append(&html);
+    pop.set_child(Some(&menu));
+    export.set_popover(Some(&pop));
     bar.pack_end(&export);
     let status = label("", "subdued");
     let crumb = label("", "crumb");
@@ -500,7 +513,6 @@ fn build(app: &adw::Application) {
         actions: vec![
             undo.clone(),
             redo.clone(),
-            export.clone(),
             right.clone(),
             star.clone(),
             trash.clone(),
@@ -589,32 +601,19 @@ fn build(app: &adw::Application) {
             }
         });
     });
-    let parent = win.downgrade();
-    bind(&export, &u, move |u| {
-        if !u.save() {
-            return;
-        }
-        let Some(w) = parent.upgrade() else { return };
-        let p = u.current();
-        let dialog = gtk::FileDialog::builder()
-            .title("Exportar texto con formato")
-            .initial_name(format!("{}.html", p.name().replace('/', "-")))
-            .build();
-        let u = u.clone();
-        dialog.save(Some(&w), gio::Cancellable::NONE, move |result| {
-            let Some(path) = result.ok().and_then(|f| f.path()) else {
-                return;
-            };
-            if path == u.file || path.extension().and_then(|s| s.to_str()) != Some("html") {
-                u.status.set_text("Usa la extensión .html");
-                return;
+    u.paper
+        .bind_property("visible", &export, "visible")
+        .sync_create()
+        .build();
+    for (button, is_pdf) in [(pdf, true), (html, false)] {
+        let popup = pop.downgrade();
+        bind(&button, &u, move |u| {
+            if let Some(pop) = popup.upgrade() {
+                pop.popdown()
             }
-            match std::fs::write(path, p.html()) {
-                Ok(()) => u.status.set_text("Página exportada"),
-                Err(_) => u.status.set_text("Error al exportar"),
-            }
-        });
-    });
+            export::choose(u, is_pdf)
+        })
+    }
     bind(&create, &u, |u| u.create());
     bind(&u.star, &u, |u| {
         u.change(|p| p.favorite = !p.favorite);
@@ -728,6 +727,7 @@ fn build(app: &adw::Application) {
         ("italic", "<Control>i"),
         ("underline", "<Control>u"),
         ("save", "<Control>s"),
+        ("pdf", "<Control>p"),
     ] {
         let a = gio::SimpleAction::new(name, None);
         let weak = Rc::downgrade(&u);
@@ -745,6 +745,7 @@ fn build(app: &adw::Application) {
                         l.set_visible(true);
                         u.query.grab_focus();
                     }
+                    "pdf" => export::choose(&u, true),
                     "save" => {
                         u.save();
                     }
@@ -1009,6 +1010,13 @@ fn build(app: &adw::Application) {
     });
     win.present();
     #[cfg(debug_assertions)]
+    if std::env::var_os("NIVA_PREVIEW").is_some()
+        && let Ok(path) = std::env::var("NIVA_PDF")
+    {
+        export::demo(win, u.current(), path);
+        return;
+    }
+    #[cfg(debug_assertions)]
     if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_TEST_SYNC").is_some() {
         cloud::test_watch(u, win);
         return;
@@ -1044,6 +1052,10 @@ fn build(app: &adw::Application) {
         && let Ok(path) = std::env::var("NIVA_PREVIEW")
     {
         match std::env::var("NIVA_DIALOG").as_deref() {
+            Ok("export") => {
+                let button = export.clone();
+                glib::timeout_add_local_once(Duration::from_millis(380), move || button.popup());
+            }
             Ok("spaces") => {
                 let s = u.space.clone();
                 glib::timeout_add_local_once(Duration::from_millis(380), move || s.popup());
@@ -1054,6 +1066,7 @@ fn build(app: &adw::Application) {
         }
         glib::timeout_add_local_once(Duration::from_millis(900), move || {
             let target = match std::env::var("NIVA_DIALOG").as_deref() {
+                Ok("export") => export.popover().unwrap().child().unwrap(),
                 Ok("spaces") => u.space.popover().unwrap().child().unwrap(),
                 Ok("chat" | "cloud") => gtk::Window::list_toplevels()
                     .into_iter()
