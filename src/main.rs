@@ -921,20 +921,21 @@ fn build(app: &adw::Application) {
     if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_DECOR").is_some() {
         u.load();
         u.title.set_text("Diario de estudio");
-        fn find(w: &gtk::Widget) -> Option<Button> {
-            if w.widget_name() == "deco-focus" {
+        fn find(w: &gtk::Widget, name: &str) -> Option<Button> {
+            if w.widget_name() == name {
                 return w.clone().downcast().ok();
             }
             let mut child = w.first_child();
             while let Some(x) = child {
-                if let Some(b) = find(&x) {
+                if let Some(b) = find(&x, name) {
                     return Some(b);
                 }
                 child = x.next_sibling()
             }
             None
         }
-        let focus = find(u.inspector.upcast_ref()).unwrap();
+        let button = |name: &str| find(u.inspector.upcast_ref(), name).unwrap();
+        let focus = button("deco-focus");
         let b = u.view.buffer();
         b.set_text("Luz de tarde\nLa luz entra por el oeste. Probar la paleta cálida antes de mover la mesa.\n\nNotas de impresión\nReservar dos copias en papel mate para comparar los tonos de sombra.\n\nSiguiente prueba\nFotografiar la portada con luz natural y revisar el contraste de los títulos.\n\nEntrega · Viernes a las 16 h");
         for n in [0, 3, 6] {
@@ -964,7 +965,35 @@ fn build(app: &adw::Application) {
         assert!(u.save());
         assert_eq!(u.current().styles, saved.styles);
         u.load();
+        b.select_range(&b.start_iter(), &b.end_iter());
+        u.format("deco:color:#123456");
+        assert!(u.save());
+        let test = u.current();
+        assert_eq!(
+            test.styles
+                .iter()
+                .filter(|s| s.0.ends_with("#123456"))
+                .count(),
+            4
+        );
+        u.format("deco:color:default");
+        assert!(u.save());
+        assert_eq!(saved.styles, u.current().styles);
         b.place_cursor(&b.iter_at_line(4).unwrap());
+        button("deco-fill").emit_clicked();
+        let swatch = button("decoration-color-15");
+        assert_eq!(
+            swatch
+                .ancestor(gtk::Stack::static_type())
+                .and_downcast::<gtk::Stack>()
+                .unwrap()
+                .visible_child_name()
+                .as_deref(),
+            Some("Decoración")
+        );
+        swatch.emit_clicked();
+        assert!(u.save());
+        assert_eq!(decor::selected(&b).as_deref(), Some("deco:fill:#21b8ce"));
         if std::env::var_os("NIVA_LIGHT").is_some() {
             appearance.set_selected(1);
             u.sync();

@@ -234,7 +234,8 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     ] {
         tools(&fmt, u, keys);
     }
-    decor::panel(u, &fmt);
+    let decoration = gtk::ToggleButton::new();
+    decor::panel(u, &fmt, &decoration);
     group(&fmt, "Color");
     let switch = strip(&fmt);
     let palettes = gtk::Stack::new();
@@ -243,12 +244,18 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
     let mut css = String::new();
     let translucent = gtk::CheckButton::with_label("Resaltado translúcido · 40 %");
     translucent.set_active(true);
-    for (bg, name) in [(false, "Texto"), (true, "Resaltado")] {
-        let toggle = gtk::ToggleButton::builder()
-            .label(name)
-            .focus_on_click(false)
-            .css_classes(["paint-mode"])
-            .build();
+    let mut deco_swatches = Vec::new();
+    for name in ["Texto", "Resaltado", "Decoración"] {
+        let bg = name == "Resaltado";
+        let deco = name == "Decoración";
+        let toggle = if deco {
+            decoration.clone()
+        } else {
+            gtk::ToggleButton::new()
+        };
+        toggle.set_label(name);
+        toggle.set_focus_on_click(false);
+        toggle.add_css_class("paint-mode");
         toggle.set_group(previous.as_ref());
         switch.append(&toggle);
         let panel = Row::new(Vertical, 7);
@@ -259,9 +266,18 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                 st.set_visible_child_name(name)
             }
         });
-        toggle.set_active(!bg || cfg!(debug_assertions) && std::env::var_os("NIVA_MARK").is_some());
+        toggle.set_active(
+            name == "Texto"
+                || bg && cfg!(debug_assertions) && std::env::var_os("NIVA_MARK").is_some(),
+        );
         previous = Some(toggle);
-        let prefix = if bg { "bg" } else { "fg" };
+        let prefix = if deco {
+            "deco:color:"
+        } else if bg {
+            "bg"
+        } else {
+            "fg"
+        };
         let order = [
             4, 3, 2, 5, 1, 0, 6, 11, 16, 8, 12, 23, 19, 15, 18, 10, 20, 14, 21, 9, 22, 13, 7, 17,
         ];
@@ -275,7 +291,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                     let (k, c) = editor::COLORS[order[j]];
                     (k.to_string(), c)
                 };
-                let class = format!("chip{prefix}{j}");
+                let class = format!("chip{}{j}", if deco { "deco" } else { prefix });
                 let b = Button::builder()
                     .halign(gtk::Align::Center)
                     .focus_on_click(false)
@@ -283,10 +299,16 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                     .css_classes(["swatch", &class])
                     .build();
                 css += &format!(".inspector button.{class}{{background:{c};}}");
+                if deco {
+                    b.set_widget_name(&format!("decoration-color-{j}"));
+                    deco_swatches.push((b.downgrade(), c));
+                }
                 row.append(&b);
                 let alpha = translucent.downgrade();
                 bind(&b, u, move |u| {
-                    if bg && alpha.upgrade().is_some_and(|a| a.is_active()) {
+                    if deco {
+                        u.format(&format!("deco:color:{c}"))
+                    } else if bg && alpha.upgrade().is_some_and(|a| a.is_active()) {
                         u.format(&format!("hl{c}"))
                     } else {
                         u.format(&key)
@@ -314,10 +336,10 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                 .selection_bounds()
                 .map(|s| s.0)
                 .unwrap_or_else(|| b.iter_at_offset(b.cursor_position()));
-            let current = at
-                .tags()
-                .iter()
-                .find_map(|tag| {
+            let current = if deco {
+                decor::selected(&b).and_then(|s| gdk::RGBA::parse(decor::parse(&s)?.1).ok())
+            } else {
+                at.tags().iter().find_map(|tag| {
                     let key = tag.name()?;
                     let (mark, c) = editor::paint(&key)?;
                     if mark == bg {
@@ -326,13 +348,14 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                         None
                     }
                 })
-                .unwrap_or_else(|| {
-                    gdk::RGBA::parse(if bg { "#ffe097" } else { "#8755db" }).unwrap()
-                });
+            }
+            .unwrap_or_else(|| gdk::RGBA::parse(if bg { "#ffe097" } else { "#8755db" }).unwrap());
             let weak = Rc::downgrade(u);
             let page = u.lib.borrow().current;
             gtk::ColorDialog::builder()
-                .title(if bg {
+                .title(if deco {
+                    "Color de la decoración"
+                } else if bg {
                     "Color del resaltado"
                 } else {
                     "Color del texto"
@@ -366,8 +389,66 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                 "Restablecer solo este color",
             ),
             u,
-            move |u| u.format(if bg { "reset-mark" } else { "reset-ink" }),
+            move |u| {
+                u.format(if deco {
+                    "deco:color:default"
+                } else if bg {
+                    "reset-mark"
+                } else {
+                    "reset-ink"
+                })
+            },
         );
+    }
+    let deco_mode = decoration.downgrade();
+    let text_mode = switch
+        .first_child()
+        .and_downcast::<gtk::ToggleButton>()
+        .unwrap()
+        .downgrade();
+    let refresh = Rc::new(move |b: &gtk::TextBuffer| {
+        let Some(mode) = deco_mode.upgrade() else {
+            return;
+        };
+        let style = decor::selected(b);
+        let color = style.as_deref().and_then(decor::parse).map(|(_, c)| c);
+        mode.set_sensitive(color.is_some());
+        if color.is_none()
+            && mode.is_active()
+            && let Some(text) = text_mode.upgrade()
+        {
+            text.set_active(true)
+        }
+        for (weak, c) in &deco_swatches {
+            if let Some(btn) = weak.upgrade() {
+                if color.is_some_and(|value| value.eq_ignore_ascii_case(c)) {
+                    btn.add_css_class("current-deco")
+                } else {
+                    btn.remove_css_class("current-deco")
+                }
+            }
+        }
+    });
+    let buffer = u.view.buffer();
+    refresh(&buffer);
+    let update = refresh.clone();
+    buffer.connect_cursor_position_notify(move |b| update(b));
+    let scheduled = Rc::new(Cell::new(false));
+    for signal in ["apply-tag", "remove-tag", "changed"] {
+        let update = refresh.clone();
+        let scheduled = scheduled.clone();
+        buffer.connect_local(signal, true, move |args| {
+            if !scheduled.replace(true) {
+                let b = args[0].get::<gtk::TextBuffer>().unwrap();
+                let update = update.clone();
+                let scheduled = scheduled.clone();
+                glib::idle_add_local_once(move || {
+                    scheduled.set(false);
+                    update(&b)
+                });
+            }
+            None
+        });
     }
     provider.load_from_string(&css);
     gtk::style_context_add_provider_for_display(

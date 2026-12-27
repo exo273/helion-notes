@@ -1,4 +1,4 @@
-# Niva Docs 0.9.0
+# Niva Docs 0.9.1
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -71,7 +71,7 @@ Los recursos ya vienen compilados en `engines/assets`. Para reconstruirlos entra
 
 ## Decoraciones de párrafo
 
-Sitúa el cursor en un párrafo o selecciona varios. En **Formato → Decoraciones** pulsa Enfoque para una barra lateral, Bloque para un fondo translúcido, Marco para un contorno o Línea para un trazo inferior. El símbolo de color junto al nombre abre el selector y aplica ese estilo con el color elegido. El borrador de la sección elimina la decoración sin quitar la tinta ni el resaltado. También puedes buscar los estilos con Ctrl+Espacio.
+Sitúa el cursor en un párrafo o selecciona varios. En **Formato → Decoraciones** pulsa Enfoque para una barra lateral, Bloque para un fondo translúcido, Marco para un contorno o Línea para un trazo inferior. Al elegir un estilo se activa **Color → Decoración**. Usa la paleta o Personalizado. Automático recupera el color original de cada estilo. Puedes recolorear una selección con varias decoraciones sin modificar los párrafos sin decorar. El borrador de la sección elimina la decoración sin quitar la tinta ni el resaltado. También puedes buscar los estilos con Ctrl+Espacio.
 
 Cada párrafo de texto admite una decoración independiente. Las filas con tablas, imágenes u otros bloques incrustados se omiten. Las decoraciones se guardan con el documento y se exportan a HTML.
 
