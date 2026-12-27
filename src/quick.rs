@@ -304,7 +304,7 @@ pub fn wire(u: &Rc<Ui>, wrap: &gtk::Overlay) {
         let Some(u) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
-        if !u.view.has_focus() {
+        if !u.view.is_focus() {
             return glib::Propagation::Proceed;
         }
         let b = u.view.buffer();

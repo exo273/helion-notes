@@ -62,10 +62,19 @@ pub fn contrast(c: &str) -> &'static str {
         "#ffffff"
     }
 }
-fn ensure(b: &TextBuffer, key: &str) -> bool {
+pub fn ensure(b: &TextBuffer, key: &str) -> bool {
     let table = b.tag_table();
     if table.lookup(key).is_some() {
         return true;
+    }
+    if crate::navigation::target(key).is_some() {
+        return table.add(
+            &TextTag::builder()
+                .name(key)
+                .underline(pango::Underline::Single)
+                .foreground("#7586ed")
+                .build(),
+        );
     }
     if crate::decor::ensure(b, key) {
         return true;

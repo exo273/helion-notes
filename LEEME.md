@@ -1,4 +1,4 @@
-# Niva Docs 0.12.0
+# Niva Docs 0.13.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -11,6 +11,14 @@ Ejecuta `./ejemplos.sh` desde esta carpeta o `~/.local/bin/niva-ejemplos` despu�
 Crea una página con Ctrl+N. Pulsa Intro en el título para escribir. Selecciona texto y usa el panel derecho, o pulsa Ctrl+B, Ctrl+I y Ctrl+U. Pulsa una casilla para marcarla. Para agrupar páginas escribe el mismo nombre de cuaderno en Info. Las vistas de la izquierda abren la biblioteca del espacio activo. Para restaurar, abre la página en la papelera y pulsa la flecha de restauración.
 
 Ctrl+L y Ctrl+R alternan los paneles. Ctrl+F busca en títulos, carpetas y contenido. El guardado es automático y Ctrl+S lo fuerza. Deshacer y rehacer se aplican a la edición de texto y bloques de la página abierta. La exportación HTML conserva el texto con formato básico y no incorpora la portada.
+
+## Pestañas, buscador y enlaces
+
+Cada página se abre en una pestaña del espacio activo. Ctrl+Tab y Ctrl+Mayús+Tab recorren las pestañas. Ctrl+W cierra la actual sin eliminar la página. Al cambiar de pestaña se conserva la posición del cursor y el historial de deshacer. Las pestañas duran una sesión y se cierran si Nextcloud reemplaza la biblioteca.
+
+Pulsa Ctrl+K para buscar en títulos, cuadernos y texto del espacio, incluidas las subpáginas. Elige con las flechas y pulsa Intro. Esc cancela.
+
+Escribe `[[` en el cuerpo de la nota para enlazar otra página del espacio. Selecciona el destino y pulsa Intro. Ctrl+clic abre el enlace. El texto se puede editar y conserva su destino aunque cambie el título de la página. El panel izquierdo del destino muestra los enlaces entrantes. El PDF incluye el texto de estos enlaces y conserva su índice propio de subpáginas.
 
 ## Exportar a PDF
 

@@ -145,6 +145,16 @@ fn remap(p: &mut Page, ids: &HashMap<usize, usize>, space: usize) {
     p.parent = p.parent.and_then(|i| ids.get(&i).copied());
     p.space = space;
     p.image = None;
+    p.styles.retain_mut(|(tag, _, _)| {
+        let Some(id) = navigation::target(tag) else {
+            return true;
+        };
+        let Some(next) = ids.get(&id) else {
+            return false;
+        };
+        *tag = format!("page:{next}");
+        true
+    });
     for (_, b) in &mut p.blocks {
         if let Block::Link(i, title) = b {
             if let Some(j) = ids.get(i) {
@@ -389,6 +399,7 @@ async fn sync(
         )
         .map_err(|e| e.to_string())?;
         next.save(&u.file).map_err(|e| e.to_string())?;
+        u.tabs.clear(u);
         u.lib.replace(next);
         if win.is_some() {
             u.mode.set(0);
@@ -576,6 +587,7 @@ mod tests {
         l.pages[0].image = Some("/tmp/external.jpg".into());
         l.spaces.push("Otro".into());
         l.shared.push(0);
+        l.pages[0].styles.push(("page:1".into(), 0, 1));
         l.pages.push(Page {
             space: 1,
             title: "Privada".into(),
@@ -589,6 +601,12 @@ mod tests {
         let copy = merge(&l, &data, false).unwrap();
         assert_eq!(copy.pages[0].title, "Privada");
         assert_eq!(copy.pages[2].parent, Some(1));
+        assert!(
+            copy.pages[1]
+                .styles
+                .iter()
+                .any(|(tag, _, _)| tag == "page:2")
+        );
         assert!(copy.pages[1].image.is_some());
         assert!(matches!(copy.pages[1].blocks[0].1, Block::Link(2, _)));
         assert_eq!(data, snapshot(&copy).unwrap());

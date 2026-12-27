@@ -121,6 +121,10 @@ impl Ui {
         self.refresh();
     }
     pub fn open(self: &Rc<Self>, i: usize) {
+        if self.paper.is_visible() && self.lib.borrow().current == i {
+            self.view.grab_focus();
+            return;
+        }
         if self.save() {
             self.lib.borrow_mut().current = i;
             self.load();
@@ -275,6 +279,7 @@ impl Ui {
         }
     }
     pub fn refresh(self: &Rc<Self>) {
+        self.refresh_tabs();
         reset(&self.list);
         reset(&self.folder_list);
         while let Some(w) = self.grid.first_child() {

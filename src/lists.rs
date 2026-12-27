@@ -289,7 +289,7 @@ pub fn wire(u: &Rc<Ui>) {
         let Some(u) = weak.upgrade() else {
             return glib::Propagation::Proceed;
         };
-        if u.view.has_focus() && (markdown(&u, k, m) || handle(&u.view.buffer(), k, m)) {
+        if u.view.is_focus() && (markdown(&u, k, m) || handle(&u.view.buffer(), k, m)) {
             glib::Propagation::Stop
         } else {
             glib::Propagation::Proceed

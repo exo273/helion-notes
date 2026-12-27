@@ -195,6 +195,7 @@ impl Ui {
             });
             self.outline.append(&b)
         }
+        self.backlinks(lib);
         let linked = |i: usize| {
             p.blocks
                 .iter()

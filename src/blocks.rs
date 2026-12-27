@@ -294,7 +294,7 @@ pub fn wire(u: &Rc<Ui>) {
     keys.set_propagation_phase(gtk::PropagationPhase::Capture);
     keys.connect_key_pressed(move |_, k, _, m| {
         if let Some(u) = weak.upgrade()
-            && u.view.has_focus()
+            && u.view.is_focus()
             && m.contains(gdk::ModifierType::CONTROL_MASK)
             && matches!(k, gdk::Key::z | gdk::Key::Z | gdk::Key::y)
         {

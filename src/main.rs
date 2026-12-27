@@ -14,6 +14,7 @@ mod library;
 mod lists;
 mod mcp;
 mod model;
+mod navigation;
 mod providers;
 mod quick;
 mod studio;
@@ -71,6 +72,7 @@ fn svg(data: &'static [u8]) -> gdk::Texture {
     gdk::Texture::from_bytes(&glib::Bytes::from_static(data)).unwrap()
 }
 struct Ui {
+    tabs: navigation::Tabs,
     cloud: cloud::State,
     panels: gtk::Stack,
     active_table: RefCell<std::rc::Weak<table::Table>>,
@@ -199,6 +201,7 @@ impl Ui {
     }
     fn load(self: &Rc<Self>) {
         self.leave_table();
+        let position = self.tabs.enter(self);
         self.loading.set(true);
         let p = self.current();
         self.editing(true);
@@ -208,7 +211,10 @@ impl Ui {
         let b = self.view.buffer();
         b.set_enable_undo(false);
         self.restore_body(&p);
-        self.history.replace(Default::default());
+        if let Some((offset, history)) = position {
+            self.history.replace(history);
+            b.place_cursor(&b.iter_at_offset(offset.min(b.char_count())));
+        }
         self.paper.vadjustment().set_value(0.);
         self.loading.set(false);
         self.dirty.set(false);
@@ -353,7 +359,12 @@ fn build(app: &adw::Application) {
     }
     bar.pack_end(&status);
     let row = Row::new(Horizontal, 0);
-    win.set_child(Some(&row));
+    let shell = Row::new(Vertical, 0);
+    let tabs = navigation::Tabs::new();
+    shell.append(&tabs.bar);
+    row.set_vexpand(true);
+    shell.append(&row);
+    win.set_child(Some(&shell));
     let rail = Row::new(Vertical, 9);
     rail.set_hexpand(false);
     rail.set_width_request(214);
@@ -494,6 +505,7 @@ fn build(app: &adw::Application) {
         .build();
     let folder = Entry::builder().placeholder_text("Sin cuaderno").build();
     let u = Rc::new(Ui {
+        tabs,
         cloud: Default::default(),
         panels: gtk::Stack::builder().vhomogeneous(false).build(),
         active_table: Default::default(),
@@ -634,6 +646,7 @@ fn build(app: &adw::Application) {
         u.query.set_text("");
         u.browse();
     });
+    navigation::wire(&u, &bar);
     quick::wire(&u, &wrap);
     gutter::wire(&u, &area);
     blocks::wire(&u);
@@ -688,7 +701,7 @@ fn build(app: &adw::Application) {
     let weak = Rc::downgrade(&u);
     u.view.buffer().connect_cursor_position_notify(move |_| {
         let Some(u) = weak.upgrade() else { return };
-        if u.loading.get() || !u.view.has_focus() {
+        if u.loading.get() || !u.view.is_focus() {
             return;
         }
         u.view.clone().add_tick_callback(move |_, _| {
@@ -729,6 +742,10 @@ fn build(app: &adw::Application) {
         ("left", "<Control>l"),
         ("right", "<Control>r"),
         ("search", "<Control>f"),
+        ("palette", "<Control>k"),
+        ("close-tab", "<Control>w"),
+        ("next-tab", "<Control>Tab"),
+        ("prev-tab", "<Control><Shift>Tab"),
         ("bold", "<Control>b"),
         ("italic", "<Control>i"),
         ("underline", "<Control>u"),
@@ -747,6 +764,10 @@ fn build(app: &adw::Application) {
                     "right" => u.toggle_tools(),
                     "up" => u.ascend(),
                     "home" => u.browse(),
+                    "palette" => navigation::palette(&u, None),
+                    "close-tab" => u.close_current(),
+                    "next-tab" => u.cycle_tab(1),
+                    "prev-tab" => u.cycle_tab(-1),
                     "search" => {
                         l.set_visible(true);
                         u.query.grab_focus();
