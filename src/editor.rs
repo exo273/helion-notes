@@ -67,6 +67,9 @@ fn ensure(b: &TextBuffer, key: &str) -> bool {
     if table.lookup(key).is_some() {
         return true;
     }
+    if crate::decor::ensure(b, key) {
+        return true;
+    }
     let Some((bg, c)) = paint(key) else {
         return false;
     };
@@ -193,6 +196,9 @@ pub fn line(b: &TextBuffer) -> (TextIter, TextIter) {
     (a, z)
 }
 pub fn format(b: &TextBuffer, key: &str) {
+    if key.starts_with("deco:") {
+        return crate::decor::apply(b, key);
+    }
     let block = ["h1", "h2", "h3", "strong", "caption", "quote", "body"];
 
     let (mut a, mut z) = line(b);

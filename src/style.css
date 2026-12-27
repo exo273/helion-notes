@@ -99,3 +99,5 @@ popover .chosen {background:alpha(@accent_color,.2);}
 .connections .brand {font-size:1.3rem;}
 .transcript {background:@view_bg_color;border:1px solid alpha(currentColor,.12);border-radius:12px;}
 .spaces-menu button {padding:8px 10px;}
+.inspector button.decoration, .inspector button.deco-color {padding:4px 5px; min-height:26px; min-width:23px; font-weight:500;}
+.inspector button.selected-deco {background:alpha(@accent_color,.2);box-shadow:inset 0 0 0 1px alpha(@accent_color,.65);}
