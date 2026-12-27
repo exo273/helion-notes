@@ -1202,6 +1202,7 @@ fn main() {
         return;
     }
     legacy::connect();
+    helion_core::localize(i18n::tr);
     i18n::init();
     // Before GTK or application worker threads start, localize native dialogs too.
     unsafe { std::env::set_var("LANGUAGE", i18n::language()) };
