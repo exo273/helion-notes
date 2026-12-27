@@ -5,6 +5,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+fn is_default<T: Default + PartialEq>(x: &T) -> bool {
+    *x == T::default()
+}
 #[derive(Default, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Page {
@@ -12,6 +15,14 @@ pub struct Page {
     pub parent: Option<usize>,
     pub card: bool,
     pub colors: [Option<String>; 4],
+    #[serde(skip_serializing_if = "is_default")]
+    pub crop: crate::cover::Crop,
+    #[serde(skip_serializing_if = "is_default")]
+    pub font_size: u8,
+    #[serde(skip_serializing_if = "is_default")]
+    pub leading: u8,
+    #[serde(skip_serializing_if = "is_default")]
+    pub backdrop: u8,
     pub pinned_cover: bool,
     pub space: usize,
     pub theme: usize,

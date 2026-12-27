@@ -13,7 +13,7 @@ article{orphans:2;widows:2}
 figure,article>div,tr,img{break-inside:avoid;page-break-inside:avoid}
 figure{margin:3mm 0;text-align:center}
 img{max-width:100%;max-height:210mm;object-fit:contain}
-.cover{width:100%;height:34mm;display:block;object-fit:cover;border-radius:9px;margin-bottom:6mm}
+.cover{height:34mm;overflow:hidden;border-radius:9px;margin-bottom:6mm}.cover img{width:100%;height:100%;display:block;object-fit:cover}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:3mm;background:#f3f3f7;font-size:9.5pt;border-radius:6px}
 table{table-layout:fixed;width:100%;font-size:10pt;margin:3mm 0}
 td,th{padding:1.7mm;overflow-wrap:anywhere;vertical-align:top}
@@ -22,7 +22,8 @@ fn html(p: &Page) -> String {
     let cover = if p.cover {
         let png = library::art(p).save_to_png_bytes();
         format!(
-            "<img class='cover' alt='' src='data:image/png;base64,{}'>",
+            "<div class='cover'><img style='{}' alt='' src='data:image/png;base64,{}'></div>",
+            p.crop.print_style(),
             glib::base64_encode(&png)
         )
     } else {
@@ -244,6 +245,7 @@ pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
 pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
     glib::spawn_future_local(async move {
         let lib = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
+        page.crop = cover::Crop::example();
         for i in [3, 2] {
             let p = &lib.pages[i];
             page.text.push_str(&format!("\n\n{}\n", p.name()));
@@ -333,7 +335,7 @@ mod tests {
         };
         let s = html(&p);
         assert!(s.contains("Título &lt;prueba&gt;") && s.contains("border-left:4px solid #a783f7"));
-        assert!(!s.contains("<img class='cover'"));
+        assert!(!s.contains("<div class='cover'"));
         assert!(!p.html().contains("print-color-adjust"));
     }
 }

@@ -3,6 +3,7 @@ mod blocks;
 mod cloud;
 mod code;
 mod collection;
+mod cover;
 mod decor;
 mod design;
 mod diagram;
@@ -102,7 +103,7 @@ struct Ui {
     folder: Entry,
     list: Row,
     query: gtk::SearchEntry,
-    cover: gtk::Picture,
+    cover: cover::Cover,
     crumb: Label,
     status: Label,
     star: Button,
@@ -160,6 +161,7 @@ impl Ui {
                 .set_text(&format!("{}   /   {}", parent, p.name()));
         }
         self.cover.set_visible(p.cover);
+        cover::sync(self, &p);
         self.decorate(&p);
     }
     fn save(&self) -> bool {
@@ -205,7 +207,7 @@ impl Ui {
         self.loading.set(true);
         let p = self.current();
         self.editing(true);
-        self.cover.set_paintable(Some(&library::art(&p)));
+        self.cover.load(&p);
         self.title.set_text(&p.title);
         self.folder.set_text(&p.folder);
         let b = self.view.buffer();
@@ -423,8 +425,7 @@ fn build(app: &adw::Application) {
         .build();
     let page = Row::new(Vertical, 14);
     page.add_css_class("paper");
-    let cover = gtk::Picture::for_paintable(&svg(include_bytes!("../portada.svg")));
-    cover.set_content_fit(gtk::ContentFit::Cover);
+    let cover = cover::Cover::new(&Page::default());
     cover.set_height_request(132);
     cover.set_overflow(gtk::Overflow::Hidden);
     cover.add_css_class("cover");
@@ -577,7 +578,8 @@ fn build(app: &adw::Application) {
     cloud::watch(&u, &cloud);
     library::wire(&u, &back, &newbook, &addspace, &tile, &lines);
     let style = inspector::build(&u, &tools);
-    let banner = item("image-x-generic-symbolic", "Ver portada");
+    cover::wire(&u);
+    let banner = item("image-x-generic-symbolic", "Mostrar u ocultar portada");
     banner.add_css_class("insert");
     style.append(&banner);
     bind(&banner, &u, |u| {
@@ -606,12 +608,13 @@ fn build(app: &adw::Application) {
             let Some(path) = result.ok().and_then(|f| f.path()) else {
                 return;
             };
-            if let Ok(image) = gdk::Texture::from_filename(&path) {
-                u.cover.set_paintable(Some(&image));
+            if gdk::Texture::from_filename(&path).is_ok() {
                 u.change(|p| {
                     p.cover = true;
-                    p.image = Some(path)
+                    p.image = Some(path);
+                    p.crop = Default::default();
                 });
+                u.cover.load(&u.current());
                 u.sync();
             } else {
                 u.status.set_text("Imagen no válida")

@@ -1,4 +1,4 @@
-# Niva Docs 0.13.0
+# Niva Docs 0.14.0
 
 Editor local para Linux con Rust, GTK 4.12+, libadwaita 1.5+, GtkSourceView 5 y WebKitGTK 6. La compilación incluida se preparó para CachyOS x86-64. Ejecuta `./instalar.sh` como usuario normal. Para compilar desde el código fuente con Rust estable y las cabeceras de GTK y libadwaita, ejecuta `cargo build --release --locked`, copia `target/release/niva-docs` a esta carpeta y vuelve a ejecutar el instalador.
 
@@ -47,6 +47,10 @@ Mover una página de espacio o cuaderno mueve sus descendientes y la separa de s
 ## Apariencia
 
 El selector superior cambia toda la aplicación entre Sistema, Claro y Oscuro. En Estilo puedes personalizar el papel, borde, texto y fondo exterior de la página actual. Escribe un nombre y pulsa el icono de guardar para reutilizar los cuatro colores como tema. Guardar con el mismo nombre actualiza esa paleta. El tema Sistema de la página sigue el modo de la aplicación. Los demás mantienen su paleta.
+
+En **Estilo → Galería de temas** puedes buscar entre doce temas y tus paletas guardadas. Las miniaturas muestran el título y un fragmento de la nota. Pulsa una miniatura para aplicar sus colores o Esc para salir. En **Tipografía y fondo** elige la fuente, el tamaño del texto, el interlineado y un fondo plano, degradado o de puntos. Estos ajustes se conservan por página y se heredan al crear subpáginas. Las paletas guardadas reutilizan los cuatro colores de forma independiente.
+
+Arrastra la portada en el editor para cambiar el encuadre. Si apenas sobra imagen, el primer arrastre amplía al 125 %. En **Estilo → Portada** el zoom admite del 100 al 250 %. La flecha junto al zoom restablece el centro y el tamaño original. La biblioteca, las tarjetas y el PDF adaptan el encuadre a cada marco. No se modifica la imagen original. El PDF conserva su fondo blanco y tipografía de impresión.
 
 ## Listas, tablas y diagramas
 

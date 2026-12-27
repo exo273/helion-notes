@@ -9,6 +9,13 @@ impl Ui {
     }
     pub fn decorate(&self, p: &Page) {
         self.design.apply(p);
+        let (inside, below) = match p.leading {
+            1 => (1, 2),
+            2 => (9, 12),
+            _ => (4, 5),
+        };
+        self.view.set_pixels_inside_wrap(inside);
+        self.view.set_pixels_below_lines(below);
         let choices = FONTS;
         let idx = p.font;
         {
@@ -642,7 +649,8 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
             u.sync()
         },
     );
-    group(&style, "Portada");
+    group(&style, "Portada · arrastra para encuadrar");
+    cover::controls(u, &style);
     for j in 0..2 {
         let r = strip(&style);
         for i in j * 2..j * 2 + 2 {
@@ -662,10 +670,11 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
             bind(&b, u, move |u| {
                 u.change(|p| {
                     p.landscape = i;
+                    p.crop = Default::default();
                     p.image = None;
                     p.cover = true
                 });
-                u.cover.set_paintable(Some(&library::art(&u.current())));
+                u.cover.load(&u.current());
                 u.sync()
             });
         }
