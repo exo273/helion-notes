@@ -1,6 +1,6 @@
 use super::*;
 use serde_json::{Value, json};
-use std::io::{BufRead, Write};
+
 pub fn content(p: &Page) -> String {
     let mut text = String::new();
     let mut blocks = p.blocks.iter().peekable();
@@ -58,65 +58,23 @@ pub fn definitions() -> Value {
  {"name":"helion_read","description":"Lee hasta 16000 caracteres de una página compartida. offset cuenta caracteres.","inputSchema":{"type":"object","properties":{"id":{"type":"integer","minimum":0},"offset":{"type":"integer","minimum":0}},"required":["id"]},"annotations":{"readOnlyHint":true}}]})
 }
 fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Value> {
-    let id = req.get("id")?;
-    let params = &req["params"];
-    let result = match req["method"].as_str()? {
-        "initialize" => {
-            let v = params["protocolVersion"]
-                .as_str()
-                .filter(|v| {
-                    matches!(
-                        *v,
-                        "2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25"
-                    )
-                })
-                .unwrap_or("2025-06-18");
-            json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"helion-notes","version":env!("CARGO_PKG_VERSION")}})
-        }
-        "ping" => json!({}),
-        "tools/list" => definitions(),
-        "tools/call" => {
-            let res = Library::load(path)
-                .map_err(|_| "Biblioteca no disponible".to_string())
-                .and_then(|l| {
-                    call(
-                        &l,
-                        params["name"].as_str().unwrap_or(""),
-                        &params["arguments"],
-                        scope,
-                    )
-                });
-            let err = res.is_err();
-            let text = res.map(|x| x.to_string()).unwrap_or_else(|e| e);
-            json!({"content":[{"type":"text","text":text}],"isError":err})
-        }
-        _ => {
-            return Some(
-                json!({"jsonrpc":"2.0","id":id,"error":{"code":-32601,"message":"Method not found"}}),
-            );
-        }
-    };
-    Some(json!({"jsonrpc":"2.0","id":id,"result":result}))
+    helion_core::mcp::reply(
+        req,
+        "helion-notes",
+        env!("CARGO_PKG_VERSION"),
+        definitions(),
+        |name, args| {
+            let l = Library::load(path).map_err(|_| "Biblioteca no disponible".to_owned())?;
+            call(&l, name, args, scope)
+        },
+    )
 }
 pub fn serve() {
     let path = library_path(glib::user_data_dir(), examples());
     let scope = std::env::args()
         .nth(2)
         .map(|s| s.parse().unwrap_or(usize::MAX));
-    let mut out = std::io::stdout().lock();
-    for line in std::io::stdin().lock().lines().map_while(Result::ok) {
-        let response = match serde_json::from_str(&line) {
-            Ok(v) => reply(&v, &path, scope),
-            Err(_) => Some(
-                json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
-            ),
-        };
-        if let Some(v) = response
-            && writeln!(out, "{v}").and_then(|_| out.flush()).is_err()
-        {
-            break;
-        }
-    }
+    helion_core::mcp::serve(|v| reply(v, &path, scope));
 }
 #[test]
 fn permissions() {

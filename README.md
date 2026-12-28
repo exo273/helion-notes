@@ -148,6 +148,12 @@ Los siguientes intervalos se ajustan según el repaso anterior. Las fichas funci
 
 El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión. Si hay subpáginas, incluye índice interactivo, marcadores anidados y navegación para volver al índice o subir un nivel. Para exportar solo una rama, abre su página principal antes de pulsar **Ctrl+P**.
 
+## Helion Core
+
+La biblioteca privada [Helion Core](https://github.com/exo273/helion-core) comparte el transporte MCP, la configuración de agentes y funciones de sincronización con Docs y Slides. Se necesita acceso al repositorio de Core para compilar. Con Git autenticado puedes usar `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo build --locked`.
+
+En Chat y agentes, la estrella guarda el proveedor para nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
+
 ## Nextcloud
 
 Cada espacio se configura por separado. Puedes utilizar una carpeta gestionada por el cliente de escritorio o una carpeta WebDAV existente en Nextcloud.
