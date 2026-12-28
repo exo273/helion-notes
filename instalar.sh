@@ -6,6 +6,7 @@ bin="$HOME/.local/bin/meridian-notes"
 id=io.github.exo273.MeridianNotes
 mkdir -p "$base/meridian-notes/engines"
 cp -R engines/assets engines/licenses "$base/meridian-notes/engines/"
+install -Dm644 icons/LICENSE-Lucide "$base/meridian-notes/licenses/Lucide"
 install -Dm755 ejemplos.sh "$HOME/.local/bin/meridian-ejemplos"
 tmp=$(mktemp "$bin.XXXXXX")
 install -m755 meridian-notes "$tmp"

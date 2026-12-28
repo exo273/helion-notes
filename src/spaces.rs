@@ -4,15 +4,89 @@ use std::{
     path::Path,
 };
 
-const ICONS: [&str; 7] = [
-    "folder-symbolic",
-    "user-home-symbolic",
-    "starred-symbolic",
-    "bookmark-new-symbolic",
-    "applications-science-symbolic",
-    "folder-music-symbolic",
-    "folder-pictures-symbolic",
+// Indices are saved in the library. Append new groups without reordering existing entries.
+const CATEGORIES: [&str; 8] = [
+    "General",
+    "Oficina y empresa",
+    "Derecho y sociedad",
+    "Salud",
+    "Tecnología",
+    "Ingeniería",
+    "Ciencias",
+    "Artes y medios",
 ];
+const ICONS: [(&str, &str); 64] = [
+    ("folder-symbolic", "Carpeta"),
+    ("user-home-symbolic", "Casa"),
+    ("starred-symbolic", "Favoritos"),
+    ("bookmark-new-symbolic", "Marcador"),
+    ("applications-science-symbolic", "Química"),
+    ("folder-music-symbolic", "Música"),
+    ("folder-pictures-symbolic", "Fotografía"),
+    ("meridian-book-open-symbolic", "Lectura"),
+    ("meridian-building-2-symbolic", "Oficina"),
+    ("meridian-briefcase-business-symbolic", "Trabajo"),
+    ("meridian-users-symbolic", "Recursos humanos"),
+    ("meridian-presentation-symbolic", "Presentaciones"),
+    ("meridian-chart-no-axes-combined-symbolic", "Economía"),
+    ("meridian-calculator-symbolic", "Contabilidad"),
+    ("meridian-megaphone-symbolic", "Marketing"),
+    ("meridian-handshake-symbolic", "Negocios"),
+    ("meridian-scale-symbolic", "Derecho · Balanza"),
+    ("meridian-gavel-symbolic", "Justicia"),
+    ("meridian-landmark-symbolic", "Administración pública"),
+    ("meridian-scroll-text-symbolic", "Historia"),
+    ("meridian-vote-symbolic", "Ciencias políticas"),
+    ("meridian-globe-symbolic", "Relaciones internacionales"),
+    ("meridian-languages-symbolic", "Idiomas"),
+    ("meridian-graduation-cap-symbolic", "Educación"),
+    ("meridian-stethoscope-symbolic", "Medicina"),
+    ("meridian-heart-pulse-symbolic", "Cardiología"),
+    ("meridian-pill-symbolic", "Farmacia"),
+    ("meridian-brain-symbolic", "Psicología"),
+    ("meridian-syringe-symbolic", "Enfermería"),
+    ("meridian-tooth-symbolic", "Odontología"),
+    ("meridian-paw-print-symbolic", "Veterinaria"),
+    ("meridian-dumbbell-symbolic", "Deporte"),
+    ("meridian-code-xml-symbolic", "Programación"),
+    ("meridian-cpu-symbolic", "Informática"),
+    ("meridian-database-symbolic", "Bases de datos"),
+    ("meridian-network-symbolic", "Redes"),
+    ("meridian-shield-check-symbolic", "Ciberseguridad"),
+    ("meridian-bot-symbolic", "Robótica"),
+    ("meridian-binary-symbolic", "Computación"),
+    ("meridian-gamepad-2-symbolic", "Videojuegos"),
+    ("meridian-drafting-compass-symbolic", "Arquitectura"),
+    ("meridian-hard-hat-symbolic", "Ingeniería civil"),
+    ("meridian-cog-symbolic", "Mecánica"),
+    ("meridian-zap-symbolic", "Electricidad"),
+    ("meridian-hammer-symbolic", "Construcción"),
+    ("meridian-truck-symbolic", "Logística"),
+    ("meridian-factory-symbolic", "Industria"),
+    ("meridian-plane-symbolic", "Aviación"),
+    ("meridian-atom-symbolic", "Física"),
+    ("meridian-microscope-symbolic", "Microbiología"),
+    ("meridian-dna-symbolic", "Genética"),
+    ("meridian-sigma-symbolic", "Matemáticas"),
+    ("meridian-telescope-symbolic", "Astronomía"),
+    ("meridian-leaf-symbolic", "Ecología"),
+    ("meridian-sprout-symbolic", "Agronomía"),
+    ("meridian-mountain-symbolic", "Geología"),
+    ("meridian-palette-symbolic", "Bellas artes"),
+    ("meridian-pen-tool-symbolic", "Diseño gráfico"),
+    ("meridian-camera-symbolic", "Cámara"),
+    ("meridian-clapperboard-symbolic", "Cine"),
+    ("meridian-theater-symbolic", "Teatro"),
+    ("meridian-headphones-symbolic", "Sonido"),
+    ("meridian-newspaper-symbolic", "Periodismo"),
+    ("meridian-pencil-ruler-symbolic", "Diseño industrial"),
+];
+
+pub fn register_icons() {
+    gio::resources_register_include!("spaces.gresource").expect("space icons");
+    let display = gdk::Display::default().unwrap();
+    gtk::IconTheme::for_display(&display).add_resource_path("/meridian/spaces");
+}
 
 #[derive(Clone, serde::Serialize, serde::Deserialize)]
 pub struct Settings {
@@ -61,6 +135,7 @@ impl Library {
             .and_then(|s| ICONS.get(s.icon))
             .copied()
             .unwrap_or(ICONS[0])
+            .0
     }
     pub fn name_taken(&self, name: &str, skip: Option<usize>) -> bool {
         let name = name.trim().to_lowercase();
@@ -211,24 +286,84 @@ pub fn dialog(u: &Rc<Ui>, id: usize) {
         .build();
     col.append(&label(tr("Nombre"), "section"));
     col.append(&entry);
-    col.append(&label(tr("Icono"), "section"));
-    let icons = Row::new(Horizontal, 5);
-    let mut group = None;
     let chosen = Rc::new(Cell::new(0));
-    for (i, s) in ICONS.iter().enumerate() {
-        let b = gtk::ToggleButton::builder().icon_name(*s).build();
-        b.set_group(group.as_ref());
-        group.get_or_insert_with(|| b.clone());
-        let value = chosen.clone();
-        b.connect_toggled(move |b| {
-            if b.is_active() {
-                value.set(i)
-            }
-        });
-        b.set_active(*s == lib.space_icon(id));
-        icons.append(&b);
+    let search = gtk::SearchEntry::builder()
+        .placeholder_text(tr("Buscar icono…"))
+        .build();
+    col.append(&search);
+    let gallery = Row::new(Vertical, 12);
+    let mut groups = Vec::new();
+    let mut group = None;
+    let current = lib.space_icon(id);
+    let selection = label("", "subdued");
+    let preview = gtk::Image::from_icon_name(current);
+    let header = Row::new(Horizontal, 8);
+    header.append(&preview);
+    header.append(&selection);
+    col.append(&header);
+    for (index, category) in CATEGORIES.iter().enumerate() {
+        let section = Row::new(Vertical, 5);
+        section.append(&label(tr(category), "section"));
+        let row = Row::new(Horizontal, 4);
+        let mut buttons = Vec::new();
+        for offset in 0..8 {
+            let i = index * 8 + offset;
+            let (name, key) = ICONS[i];
+            let hint = tr(key);
+            let img = gtk::Image::from_icon_name(name);
+            img.set_pixel_size(20);
+            let b = gtk::ToggleButton::builder()
+                .child(&img)
+                .tooltip_text(hint)
+                .css_classes(["space-choice"])
+                .build();
+            b.set_group(group.as_ref());
+            group.get_or_insert_with(|| b.clone());
+            let value = chosen.clone();
+            let text = selection.clone();
+            let icon = preview.clone();
+            b.connect_toggled(move |b| {
+                if b.is_active() {
+                    value.set(i);
+                    icon.set_icon_name(Some(name));
+                    text.set_text(hint);
+                }
+            });
+            b.set_active(name == current);
+            row.append(&b);
+            buttons.push((
+                b,
+                navigation::fold(&format!("{} {hint} {key}", tr(category))),
+            ));
+        }
+        section.append(&row);
+        gallery.append(&section);
+        groups.push((section, buttons));
     }
-    col.append(&icons);
+    let empty = label(tr("Sin resultados"), "subdued");
+    empty.set_visible(false);
+    gallery.append(&empty);
+    let pane = scroll(&gallery);
+    pane.set_height_request(265);
+    pane.set_width_request(382);
+    col.append(&pane);
+    let adj = pane.vadjustment();
+    search.connect_search_changed(move |e| {
+        let query = navigation::fold(e.text().trim());
+        let mut any = false;
+        for (section, buttons) in &groups {
+            let mut matching = false;
+            for (button, terms) in buttons {
+                let show = query.split_whitespace().all(|word| terms.contains(word));
+                button.set_visible(show);
+                matching |= show;
+            }
+            section.set_visible(matching);
+            any |= matching;
+        }
+        empty.set_visible(!any);
+        adj.set_value(0.);
+    });
     if lib.binding(&u.file, id).exists() {
         let info = label(
             &format!(
@@ -317,6 +452,38 @@ pub fn dialog(u: &Rc<Ui>, id: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn icon_catalog_is_complete() {
+        let bytes = glib::Bytes::from_static(include_bytes!(concat!(
+            env!("OUT_DIR"),
+            "/spaces.gresource"
+        )));
+        let resource = gio::Resource::from_data(&bytes).unwrap();
+        let mut names = HashSet::new();
+        assert_eq!(CATEGORIES.len() * 8, ICONS.len());
+        let mut lib = library();
+        for (i, (name, title)) in ICONS.iter().copied().enumerate() {
+            assert!(names.insert(name));
+            assert!(!title.is_empty());
+            lib.edit_space(0, "Test", i, false).unwrap();
+            let loaded = Library::parse(&serde_json::to_vec(&lib).unwrap()).unwrap();
+            assert_eq!(loaded.space_icon(0), name);
+            if i >= 7 {
+                let data = resource
+                    .lookup_data(
+                        &format!("/meridian/spaces/{name}.svg"),
+                        gio::ResourceLookupFlags::NONE,
+                    )
+                    .unwrap();
+                let image = gtk::gdk_pixbuf::Pixbuf::from_read(std::io::Cursor::new(
+                    data.as_ref().to_vec(),
+                ))
+                .unwrap();
+                assert_eq!((image.width(), image.height()), (24, 24));
+            }
+        }
+    }
+
     fn library() -> Library {
         Library::parse(include_bytes!("../engines/samples.json")).unwrap()
     }
@@ -332,7 +499,7 @@ mod tests {
         let copy = Library::parse(&serde_json::to_vec(&l).unwrap()).unwrap();
         assert_eq!(copy.spaces[0], "Final");
         assert_eq!(copy.remote(0), name);
-        assert_eq!(copy.space_icon(0), ICONS[3]);
+        assert_eq!(copy.space_icon(0), ICONS[3].0);
         assert!(copy.name_taken(&name, None));
     }
     #[test]

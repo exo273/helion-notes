@@ -5,7 +5,7 @@
   <strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
   Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
-  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.3 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 </div>
 
@@ -19,7 +19,7 @@ Meridian Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organ
 
 ### Desde el código fuente
 
-Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6, Hunspell 1.7 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
+Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C, `glib-compile-resources` y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6, Hunspell 1.7 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
 
 En CachyOS o Arch Linux, si aún no tienes estas dependencias, puedes instalarlas con Pacman. Si ya gestionas Rust con rustup, omite el paquete `rust`.
 
@@ -73,7 +73,9 @@ Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Ta
 
 **Editar espacio**
 
-Pulsa el lápiz junto al nombre de un espacio para cambiar su nombre o icono. Al eliminarlo, Meridian guarda primero una copia local de la biblioteca. El nombre remoto no cambia.
+Buscar icono… · Oficina · Derecho · Balanza · Medicina · Ingeniería · Artes y medios · [Lucide](icons/LICENSE-Lucide)
+
+Hay 64 iconos distribuidos en ocho categorías. Puedes buscar por nombre o categoría. Pulsa el lápiz junto al nombre de un espacio para cambiar su nombre o icono. Al eliminarlo, Meridian guarda primero una copia local de la biblioteca. El nombre remoto no cambia.
 
 `antes-eliminar-espacio-*.json`
 

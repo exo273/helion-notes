@@ -128,3 +128,5 @@ button.gallery-tile.active-theme {border-color:@accent_color;background:alpha(@a
 .style-fold > title:hover {color:@accent_color;}
 .version-date {padding:12px 10px;font-weight:600;}
 .version-body {padding:18px;background:@view_bg_color;color:@view_fg_color;border-radius:12px;}
+button.space-choice {min-height:38px;min-width:40px;padding:0;border-radius:9px;}
+button.space-choice:checked {background-color:@accent_bg_color;color:@accent_fg_color;}
