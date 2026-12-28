@@ -4,7 +4,7 @@
   <p><strong>Lingua</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <strong>Italiano</strong> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Un editor di documenti e taccuini per Linux</strong></p>
-  <p>0.17.1 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Installazione</a> · <a href="#language">Lingua e ortografia</a> · <a href="#start">Primi passi</a> · <a href="#study">Studio</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat e agenti</a> · <a href="#shortcuts">Scorciatoie da tastiera</a></p>
 </div>
 
@@ -112,6 +112,12 @@ Prova la tabella, la galleria e le viste Kanban nel primo esempio. Modificare un
 5. Tornate alla biblioteca e aprite i vostri taccuini. L'applicazione ricorda la scelta della griglia o la visualizzazione della lista.
 
 **Ctrl+N** → Nuova pagina · `/` → Pagina o carta · **Alt+↑** → Pagina principale · **Ctrl+H** → Quaderni
+
+**Modifica spazio**
+
+Fai clic sulla matita accanto a uno spazio per modificarne il nome o l’icona. Prima di eliminarlo, Meridian salva una copia locale della biblioteca. Il nome remoto non cambia.
+
+`antes-eliminar-espacio-*.json`
 
 ![Il tuo primo taccuino](docs/cuadernos.png)
 

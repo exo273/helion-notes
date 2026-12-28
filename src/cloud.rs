@@ -33,6 +33,18 @@ pub struct State {
     waiting: RefCell<std::collections::HashSet<usize>>,
 }
 impl State {
+    pub fn busy(&self) -> bool {
+        self.busy.get()
+    }
+    pub fn removed(&self, u: &Ui) {
+        self.edits.borrow_mut().clear();
+        self.polled.borrow_mut().clear();
+        self.waiting.borrow_mut().clear();
+        self.reports.borrow_mut().clear();
+        if let Some(button) = self.button.upgrade() {
+            feedback(u, &button)
+        }
+    }
     pub fn saved(&self, id: usize) {
         self.edits.borrow_mut().insert(id, glib::monotonic_time());
     }
@@ -87,7 +99,7 @@ pub fn watch(u: &Rc<Ui>, button: &Button) {
                 continue;
             }
             u.cloud.polled.borrow_mut().insert(id, now);
-            let binding = read(&u.file.with_file_name(format!("nextcloud-{id}.json")));
+            let binding = read(&u.lib.borrow().binding(&u.file, id));
             if !binding.automatic || binding.uri.is_empty() || binding.base.is_empty() {
                 continue;
             }
@@ -141,7 +153,7 @@ fn hash(data: &[u8]) -> String {
         .unwrap()
         .to_string()
 }
-fn remap(p: &mut Page, ids: &HashMap<usize, usize>, space: usize) {
+pub(crate) fn remap(p: &mut Page, ids: &HashMap<usize, usize>, space: usize) {
     p.parent = p.parent.and_then(|i| ids.get(&i).copied());
     p.space = space;
     p.image = None;
@@ -185,10 +197,12 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
         })
         .collect();
     let copy = Library {
+        settings: vec![],
+        next_binding: 0,
         active: 0,
         current: 0,
         pages,
-        spaces: vec![l.spaces[l.active].clone()],
+        spaces: vec![l.remote(l.active).to_owned()],
         shared: vec![],
         palettes: vec![],
         appearance: 0,
@@ -198,7 +212,7 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
 }
 fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
     let remote = Library::parse(data).map_err(|_| tr("Archivo de Meridian inválido o vacío"))?;
-    if remote.spaces != [local.spaces[local.active].clone()] {
+    if remote.spaces != [local.remote(local.active).to_owned()] {
         return Err(tr("El archivo corresponde a otro espacio.").into());
     }
     let mut out = local.clone();
@@ -212,7 +226,7 @@ fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
                 .unwrap()
         );
         out.active = out.spaces.len();
-        out.spaces.push(name);
+        out.add_space(name);
     }
     let target = out.active;
     let mut index = HashMap::new();
@@ -468,10 +482,10 @@ async fn sync(
     let local = snapshot(&l)?;
     let name = format!(
         "Meridian-{}.json",
-        glib::Uri::escape_string(&l.spaces[id], None, true)
+        glib::Uri::escape_string(l.remote(id), None, true)
     );
     let file = dir.child(name);
-    let path = u.file.with_file_name(format!("nextcloud-{id}.json"));
+    let path = u.lib.borrow().binding(&u.file, id);
     let old = read(&path);
     let base = if old.uri == uri { &old.base } else { "" };
     if empty && !base.is_empty() && !fork {
@@ -626,6 +640,13 @@ pub fn dialog(u: &Rc<Ui>) {
     win.set_child(Some(&row));
     let id = u.lib.borrow().active;
     row.append(&label(&u.lib.borrow().spaces[id], "brand"));
+    row.append(&label(
+        &format!(
+            "Meridian-{}.json",
+            glib::Uri::escape_string(u.lib.borrow().remote(id), None, true)
+        ),
+        "subdued",
+    ));
     let info = label(
         tr(
             "Este espacio incluye la papelera. Elige una carpeta sincronizada o pega la dirección WebDAV de Nextcloud.",
@@ -635,7 +656,7 @@ pub fn dialog(u: &Rc<Ui>) {
     info.set_wrap(true);
     info.set_max_width_chars(50);
     row.append(&info);
-    let path = u.file.with_file_name(format!("nextcloud-{id}.json"));
+    let path = u.lib.borrow().binding(&u.file, id);
     let entry = Entry::builder()
         .placeholder_text("https://…/remote.php/dav/files/usuario/")
         .text(read(&path).uri)
@@ -870,6 +891,13 @@ mod tests {
             let (_, base, _) = exchange(&file, original.clone(), "", false, false)
                 .await
                 .unwrap();
+            let remote_name = l.spaces[0].clone();
+            l.edit_space(0, "Renombrado", 2, true).unwrap();
+            assert_eq!(snapshot(&l).unwrap(), original);
+            assert_eq!(l.remote(0), remote_name);
+            let imported = merge(&l, &original, false).unwrap();
+            assert_eq!(imported.spaces[0], "Renombrado");
+            assert_eq!(imported.space_icon(0), l.space_icon(0));
             l.pages[0].title = "Nuevo".into();
             let data = snapshot(&l).unwrap();
             let (_, next, _) = exchange(&file, data.clone(), &base, false, false)

@@ -4,7 +4,7 @@
   <p><strong>Jazyk</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <strong>Čeština</strong> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Editor dokumentů a poznámkových bloků pro Linux</strong></p>
-  <p>0.17.1 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Instalace</a> · <a href="#language">Jazyk a pravopis</a> · <a href="#start">Začínáme</a> · <a href="#study">Studium</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat a agenti</a> · <a href="#shortcuts">Klávesové zkratky</a></p>
 </div>
 
@@ -112,6 +112,12 @@ Zkuste stůl, galerii a Kanban názory v prvním příkladu. Upravit blok ve dru
 5. Vraťte se do knihovny a otevřete si zápisníky. Aplikace si pamatuje váš výběr mřížky nebo seznamu.
 
 **Ctrl+N** → Nová stránka · `/` → Strana nebo karta · **Alt+↑** → Strana rodičovství · **Ctrl+H** → Zápisníky
+
+**Upravit prostor**
+
+Kliknutím na tužku vedle prostoru změníte jeho název nebo ikonu. Před odstraněním prostoru vytvoří Meridian místní zálohu knihovny. Název na serveru se nezmění.
+
+`antes-eliminar-espacio-*.json`
 
 ![První poznámkový blok](docs/cuadernos.png)
 

@@ -106,6 +106,10 @@ Las buenas ideas suelen empezar con una sola línea.";
 }
 #[derive(Clone, Serialize, Deserialize)]
 pub struct Library {
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub settings: Vec<crate::spaces::Settings>,
+    #[serde(default, skip_serializing_if = "is_zero")]
+    pub next_binding: usize,
     #[serde(default)]
     pub shared: Vec<usize>,
     #[serde(default)]
@@ -121,6 +125,9 @@ pub struct Library {
     pub pages: Vec<Page>,
     pub current: usize,
 }
+fn is_zero(n: &usize) -> bool {
+    *n == 0
+}
 fn spaces() -> Vec<String> {
     vec![tr("Mi espacio").into()]
 }
@@ -134,6 +141,8 @@ impl Library {
                     pages: vec![Page::welcome()],
                     current: 0,
                     spaces: spaces(),
+                    settings: vec![],
+                    next_binding: 0,
                     active: 0,
                     compact: false,
                     appearance: 0,
@@ -146,7 +155,8 @@ impl Library {
     }
     pub fn parse(bytes: &[u8]) -> io::Result<Self> {
         let lib: Self = serde_json::from_slice(bytes)?;
-        if lib.active >= lib.spaces.len()
+        if !lib.valid_bindings()
+            || lib.active >= lib.spaces.len()
             || lib.pages.iter().any(|p| p.space >= lib.spaces.len())
             || lib.current >= lib.pages.len()
         {

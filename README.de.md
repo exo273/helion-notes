@@ -4,7 +4,7 @@
   <p><strong>Sprache</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <strong>Deutsch</strong> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Ein Editor für Dokumente und Notizbücher unter Linux</strong></p>
-  <p>0.17.1 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.2 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Installation</a> · <a href="#language">Sprache und Rechtschreibung</a> · <a href="#start">Erste Schritte</a> · <a href="#study">Lernen</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat und Agenten</a> · <a href="#shortcuts">Tastenkürzel</a></p>
 </div>
 
@@ -112,6 +112,12 @@ Probieren Sie den Tisch, die Galerie und die Kanban Ansichten im ersten Beispiel
 5. Kehren Sie zur Bibliothek zurück und öffnen Sie Ihre Notizbücher. Die Anwendung erinnert sich an Ihre Auswahl der Raster- oder Listenansicht.
 
 **Ctrl+N** → Neue Seite · `/` → Seite oder Karte · **Alt+↑** → Mutterseite · **Ctrl+H** → Notizbücher
+
+**Bereich bearbeiten**
+
+Klicken Sie auf den Stift neben einem Bereich, um dessen Namen oder Symbol zu ändern. Vor dem Löschen erstellt Meridian eine lokale Sicherung der Bibliothek. Der Name auf dem Server bleibt gleich.
+
+`antes-eliminar-espacio-*.json`
 
 ![Dein erstes Notizbuch](docs/cuadernos.png)
 

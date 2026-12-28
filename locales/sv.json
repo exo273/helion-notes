@@ -575,5 +575,12 @@
   "Suma": "Summa",
   "Raíces": "Rötter",
   "Integral": "Integral",
-  "Notas adicionales": "Ytterligare anteckningar"
+  "Notas adicionales": "Ytterligare anteckningar",
+  "Editar espacio": "Redigera arbetsyta",
+  "Icono": "Ikon",
+  "Eliminar espacio": "Ta bort arbetsyta",
+  "Ese nombre ya está en uso.": "Namnet används redan.",
+  "Debe quedar al menos un espacio.": "Minst en arbetsyta måste finnas kvar.",
+  "El nombre remoto no cambia.": "Namnet på servern ändras inte.",
+  "Se eliminarán las páginas locales, incluida la papelera. Se guardará una copia de seguridad. Nextcloud no se modificará.": "Alla lokala sidor tas bort, även de i papperskorgen. En säkerhetskopia sparas. Nextcloud ändras inte."
 }

@@ -1,4 +1,5 @@
 mod i18n;
+mod spaces;
 mod spell;
 use crate::i18n::tr;
 mod agents;
