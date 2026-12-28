@@ -49,6 +49,8 @@ fn provider() -> gtk::CssProvider {
 }
 pub struct Design {
     page: gtk::CssProvider,
+    page_css: RefCell<String>,
+    links_css: RefCell<String>,
     links: gtk::CssProvider,
     custom: Row,
     preview: Row,
@@ -59,6 +61,8 @@ impl Design {
         Self {
             zoom: Default::default(),
             page: provider(),
+            page_css: Default::default(),
+            links_css: Default::default(),
             links: provider(),
             preview: Row::new(Vertical, 0),
             custom: Row::new(Vertical, 4),
@@ -110,7 +114,10 @@ impl Design {
         };
         self.preview
             .append(&miniature("theme-preview", name, p.name()));
-        self.page.load_from_string(&css)
+        if *self.page_css.borrow() != css {
+            self.page.load_from_string(&css);
+            self.page_css.replace(css);
+        }
     }
     pub fn cards(&self, l: &Library, ids: &[usize]) {
         let mut s = String::new();
@@ -120,7 +127,10 @@ impl Design {
                 "button#child{i}{{background:{bg};border:1px solid {edge};color:{ink};}} button#child{i} label{{color:{ink};}} button#child{i}:hover{{border-color:@accent_color;box-shadow:0 2px 6px rgba(0,0,0,.16);}}"
             );
         }
-        self.links.load_from_string(&s);
+        if *self.links_css.borrow() != s {
+            self.links.load_from_string(&s);
+            self.links_css.replace(s);
+        }
     }
     fn saved(&self, u: &Rc<Ui>) {
         while let Some(w) = self.custom.first_child() {

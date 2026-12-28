@@ -4,7 +4,7 @@
   <p><strong>Langue</strong><br>
   <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <strong>Français</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Un éditeur de documents et de carnets pour Linux</strong></p>
-  <p>0.17.3 · Rust · GTK 4 · libadwaita</p>
+  <p>0.17.4 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#install">Installation</a> · <a href="#language">Langue et orthographe</a> · <a href="#start">Premiers pas</a> · <a href="#study">Étude</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Discussion et agents</a> · <a href="#shortcuts">Raccourcis clavier</a></p>
 </div>
 

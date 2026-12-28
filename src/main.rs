@@ -1092,6 +1092,12 @@ fn build(app: &adw::Application) {
         }
     });
     win.present();
+    #[cfg(test)]
+    if std::env::var_os("MERIDIAN_PERF").is_some() {
+        assert!(u.file.starts_with(std::env::temp_dir()));
+        measure_large(&u);
+        return;
+    }
     #[cfg(debug_assertions)]
     if std::env::var_os("MERIDIAN_PREVIEW").is_some()
         && let Ok(path) = std::env::var("MERIDIAN_PDF")
@@ -1209,4 +1215,89 @@ fn main() {
     app.connect_startup(|_| spaces::register_icons());
     app.connect_activate(build);
     app.run();
+}
+
+#[test]
+#[ignore = "requires isolated XDG_DATA_HOME and MERIDIAN_PERF"]
+fn perf_large() {
+    assert!(glib::user_data_dir().starts_with(std::env::temp_dir()));
+    assert!(std::env::var_os("MERIDIAN_PERF").is_some());
+    assert!(!glib::user_data_dir().join("meridian-notes").exists());
+    adw::init().unwrap();
+    let app = adw::Application::builder()
+        .application_id("io.github.exo273.NotesBench")
+        .flags(gio::ApplicationFlags::NON_UNIQUE)
+        .build();
+    app.register(gio::Cancellable::NONE).unwrap();
+    build(&app);
+}
+#[cfg(test)]
+fn measure_large(u: &Rc<Ui>) {
+    {
+        let mut l = u.lib.borrow_mut();
+        l.pages = (0..300)
+            .map(|i| Page {
+                title: format!("Nota {i}"),
+                text: "Contenido de prueba.\n".repeat(if i == 0 { 2000 } else { 100 }),
+                ..Page::default()
+            })
+            .collect();
+        l.current = 0;
+    }
+    u.load();
+    let mut save = vec![];
+    let mut refresh = vec![];
+    for _ in 0..15 {
+        u.view.buffer().insert_at_cursor("x");
+        let start = std::time::Instant::now();
+        assert!(u.save());
+        save.push(start.elapsed());
+        let start = std::time::Instant::now();
+        u.refresh();
+        refresh.push(start.elapsed());
+    }
+    save.sort();
+    refresh.sort();
+    eprintln!("save {:?} refresh {:?}", save[7], refresh[7]);
+
+    assert!(u.list.first_child().is_none());
+    assert!(u.grid.first_child().is_none());
+    let saved = Library::load(&u.file).unwrap();
+    assert_eq!(saved.pages[0].text, u.lib.borrow().pages[0].text);
+    let times = Rc::new(RefCell::new(Vec::new()));
+    let frames = times.clone();
+    let ui = u.clone();
+    u.paper.add_tick_callback(move |_, _| {
+        let mut frames = frames.borrow_mut();
+        frames.push(std::time::Instant::now());
+        let n = frames.len();
+        if n > 90 {
+            return glib::ControlFlow::Break;
+        }
+        let adj = ui.paper.vadjustment();
+        adj.set_value((adj.upper() - adj.page_size()) * n as f64 / 90.);
+        glib::ControlFlow::Continue
+    });
+    let context = glib::MainContext::default();
+    let start = std::time::Instant::now();
+    while times.borrow().len() < 91 {
+        context.iteration(false);
+        assert!(start.elapsed().as_secs() < 20);
+    }
+    let mut intervals = times.borrow()[10..]
+        .windows(2)
+        .map(|w| w[1] - w[0])
+        .collect::<Vec<_>>();
+    intervals.sort();
+    eprintln!(
+        "GTK frame median {:?} p95 {:?} max {:?}",
+        intervals[40], intervals[75], intervals[79]
+    );
+    assert!(u.paper.vadjustment().value() > 0.);
+    u.browse();
+    assert!(u.list.first_child().is_some());
+    assert!(u.grid.child_at_index(299).is_some());
+    u.open(1);
+    assert_eq!(u.lib.borrow().current, 1);
+    assert!(u.list.first_child().is_none());
 }
