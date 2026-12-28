@@ -1,5 +1,6 @@
 mod agents;
 mod blocks;
+mod cards;
 mod cloud;
 mod code;
 mod collection;
@@ -19,6 +20,7 @@ mod navigation;
 mod providers;
 mod quick;
 mod studio;
+mod study;
 mod table;
 mod tree;
 mod versions;
@@ -417,6 +419,8 @@ fn build(app: &adw::Application) {
     rail.append(&addspace);
     let cloud = item("folder-remote-symbolic", "Nextcloud");
     rail.append(&cloud);
+    let study_button = item("accessories-dictionary-symbolic", "Estudiar");
+    rail.append(&study_button);
     let chat = item("user-available-symbolic", "Chat y agentes");
     rail.append(&chat);
     let library = Row::new(Vertical, 4);
@@ -586,6 +590,7 @@ fn build(app: &adw::Application) {
             }
         }
     });
+    bind(&study_button, &u, cards::dialog);
     bind(&chat, &u, agents::dialog);
     bind(&cloud, &u, cloud::dialog);
     cloud::watch(&u, &cloud);
