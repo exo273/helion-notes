@@ -1,5 +1,4 @@
 /target/
-/niva-docs
 node_modules/
 __pycache__/
 *.pyc

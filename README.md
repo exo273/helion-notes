@@ -3,7 +3,7 @@
   <h1>Meridian Notes</h1>
   <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
   Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
-  <p>0.16.0 · Rust · GTK 4 · libadwaita</p>
+  <p>0.16.1 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#instalación">Instalación</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 </div>
 
@@ -13,7 +13,7 @@ Meridian Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organ
 
 ## Instalación
 
-**¿Ya usabas Niva Docs?** Meridian Notes abre la misma biblioteca y conserva el historial, las fichas y los ajustes. Cierra la versión anterior antes de instalar. Los archivos de Nextcloud conservan el prefijo `Niva-` y las herramientas MCP mantienen sus nombres para que los clientes existentes sigan funcionando. Reinicia tus agentes después de actualizar.
+**Actualización desde una instalación anterior.** Si tu biblioteca está en otra ubicación, cierra la aplicación y haz una copia antes de actualizar. En una instalación vacía, copia `documentos.json`, `recuperacion.json`, `versiones/` y `fichas.json` si existen a `${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/`. No sobrescribas una biblioteca existente. Comprueba tus notas antes de reconectar Nextcloud. El nombre remoto es `Meridian-<espacio>.json`. Actualiza los clientes MCP con la configuración de esta página y reinícialos.
 
 ### Desde el código fuente
 
@@ -160,7 +160,7 @@ Las claves introducidas en la ventana se descartan al cerrarla o cambiar de prov
 
 ### Servidor MCP de solo lectura
 
-Meridian expone `niva_search` y `niva_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
+Meridian expone `meridian_search` y `meridian_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
 
 - Para registrar Meridian en los clientes compatibles instalados, revisa y ejecuta [`./conectar-agentes.py`](conectar-agentes.py) con Python 3 después de instalar. El script modifica las configuraciones detectadas de Codex, Claude Desktop, Cursor, Antigravity y Kiro. Reinicia los clientes.
 - Para configurar otro cliente manualmente, usa una ruta absoluta y adapta este ejemplo al formato de su configuración.
@@ -180,7 +180,7 @@ Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura
 
 ## Datos y recuperación
 
-Los espacios comparten un archivo local. El directorio conserva el nombre `liria` por compatibilidad con versiones anteriores. Si no has definido `XDG_DATA_HOME`, encontrarás los datos en `~/.local/share/liria/`.
+Los espacios comparten un archivo local. Si no has definido `XDG_DATA_HOME`, encontrarás los datos en `~/.local/share/meridian-notes/`.
 
 | Archivo o carpeta | Contenido |
 | --- | --- |
@@ -193,7 +193,7 @@ Los espacios comparten un archivo local. El directorio conserva el nombre `liria
 En **Info → Guardar versión** puedes crear un punto de restauración. En **Historial de versiones**, elige una fecha para abrirla como copia o restaurar el contenido y diseño anteriores. La restauración conserva la ubicación actual de la página.
 
 > [!TIP]
-> Para hacer una copia de seguridad, cierra Meridian y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/liria/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Meridian guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
+> Para hacer una copia de seguridad, cierra Meridian y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/meridian-notes/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Meridian guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
 
 ## Atajos
 

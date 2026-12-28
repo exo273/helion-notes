@@ -14,7 +14,7 @@ if not program.is_file():
 codex = shutil.which("codex") or "/usr/lib/chatgpt/resources/codex"
 if Path(codex).is_file():
     registered = json.loads(subprocess.check_output([codex, "mcp", "list", "--json"]))
-    if not any(item["name"] in ("niva","meridian") for item in registered):
+    if not any(item["name"] == "meridian" for item in registered):
         subprocess.run([codex, "mcp", "add", "meridian", "--", str(program), "--mcp"], check=True)
     else:
         print("Codex ya tiene una entrada para Meridian. Se conserva.")
@@ -26,7 +26,7 @@ def register(name,config,extra=None):
     before = config.read_bytes() if config.exists() else None
     obj = json.loads(before) if before and before.strip() else {}
     servers = obj.setdefault("mcpServers", {})
-    if "niva" in servers or "meridian" in servers:
+    if "meridian" in servers:
         print(f"{name} ya tiene una entrada para Meridian. Se conserva.")
         return
     servers["meridian"] = {"command": str(program), "args": ["--mcp"], **(extra or {})}

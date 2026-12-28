@@ -453,7 +453,7 @@ async fn sync(
     let empty = !l.pages.iter().any(|p| p.space == id);
     let local = snapshot(&l)?;
     let name = format!(
-        "Niva-{}.json",
+        "Meridian-{}.json",
         glib::Uri::escape_string(&l.spaces[id], None, true)
     );
     let file = dir.child(name);
@@ -839,7 +839,8 @@ mod tests {
     }
     #[test]
     fn folder_roundtrip() {
-        let path = std::env::temp_dir().join(format!("niva-{}.json", glib::uuid_string_random()));
+        let path =
+            std::env::temp_dir().join(format!("meridian-{}.json", glib::uuid_string_random()));
         let file = gio::File::for_path(&path);
         glib::MainContext::new().block_on(async {
             let mut l = sample();
@@ -877,7 +878,7 @@ pub fn test_watch(u: Rc<Ui>, win: ApplicationWindow) {
         let uri = dir.to_str().unwrap();
         let id = u.lib.borrow().active;
         let file = dir.join(format!(
-            "Niva-{}.json",
+            "Meridian-{}.json",
             glib::Uri::escape_string(&u.lib.borrow().spaces[id], None, true)
         ));
         sync(&u, None, id, uri, false, true).await.unwrap();

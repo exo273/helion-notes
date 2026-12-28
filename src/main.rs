@@ -277,24 +277,39 @@ fn bind(btn: &Button, ui: &Rc<Ui>, f: impl Fn(&Rc<Ui>) + 'static) {
     });
 }
 fn examples() -> bool {
-    std::env::var("MERIDIAN_EJEMPLOS")
-        .or_else(|_| std::env::var("NIVA_EJEMPLOS"))
-        .as_deref()
-        == Ok("1")
+    std::env::var("MERIDIAN_EJEMPLOS").as_deref() == Ok("1")
+}
+fn library_path(root: PathBuf, demo: bool) -> PathBuf {
+    let data = root.join("meridian-notes");
+    if demo {
+        data.join("ejemplos/documentos.json")
+    } else {
+        data.join("documentos.json")
+    }
+}
+#[test]
+fn independent_libraries() {
+    let root = PathBuf::from("/data");
+    assert_eq!(
+        library_path(root.clone(), false),
+        root.join("meridian-notes/documentos.json")
+    );
+    assert_eq!(
+        library_path(root.clone(), true),
+        root.join("meridian-notes/ejemplos/documentos.json")
+    );
 }
 fn build(app: &adw::Application) {
     if let Some(w) = app.active_window() {
         w.present();
         return;
     }
-    let file = if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
-        std::env::temp_dir().join(format!("niva-preview-{}", std::process::id()))
-    } else if examples() {
-        glib::user_data_dir().join("niva-docs/ejemplos")
+    let root = if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
+        std::env::temp_dir().join(format!("meridian-preview-{}", std::process::id()))
     } else {
         glib::user_data_dir()
-    }
-    .join("liria/documentos.json");
+    };
+    let file = library_path(root, examples());
     let loaded = Library::load(&file);
     if versions::offer_recovery(app, &file, loaded.is_err()) {
         return;

@@ -126,16 +126,7 @@ impl Library {
         Self::parse(&bytes)
     }
     pub fn parse(bytes: &[u8]) -> io::Result<Self> {
-        let mut lib: Self = serde_json::from_slice(bytes)?;
-        if let Some(p) = lib.pages.first_mut()
-            && matches!(
-                p.title.as_str(),
-                "Bienvenido a Lira" | "Bienvenido a Liria" | "Bienvenido a Niva Docs"
-            )
-            && p.text.starts_with("Este es tu espacio para escribir")
-        {
-            p.title = "Bienvenido a Meridian Notes".into();
-        }
+        let lib: Self = serde_json::from_slice(bytes)?;
         if lib.active >= lib.spaces.len()
             || lib.pages.iter().any(|p| p.space >= lib.spaces.len())
             || lib.current >= lib.pages.len()
@@ -204,19 +195,10 @@ pub fn atomic(file: &Path, bytes: &[u8]) -> io::Result<()> {
 mod tests {
     use super::*;
     #[test]
-    fn legacy_welcome() {
-        let data = serde_json::json!({"pages":[{"title":"Bienvenido a Niva Docs","text":Page::welcome().text},{"title":"Bienvenido a Niva Docs","text":"Mis notas"}],"current":0});
-        let parsed = Library::parse(&serde_json::to_vec(&data).unwrap()).unwrap();
-        assert_eq!(parsed.pages[0].title, "Bienvenido a Meridian Notes");
-        assert_eq!(parsed.pages[1].title, "Bienvenido a Niva Docs");
-    }
-    #[test]
     fn roundtrip() {
         let dir = std::env::temp_dir().join(format!("meridian-notes-{}", std::process::id()));
         let f = dir.join("pages.json");
         let mut l = Library::load(&f).unwrap();
-        l.save(&f).unwrap();
-        l.pages[0].title = "Bienvenido a Liria".into();
         l.save(&f).unwrap();
         l = Library::load(&f).unwrap();
         assert_eq!(l.pages[0].title, "Bienvenido a Meridian Notes");

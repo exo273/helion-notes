@@ -209,7 +209,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, mode: usize) {
     let board = Rc::new(Board {
         data: d.clone(),
         body: body.clone(),
-        token: format!("niva-{}-", glib::monotonic_time()),
+        token: format!("meridian-{}-", glib::monotonic_time()),
     });
     let dd = gtk::DropDown::from_strings(&["Tabla", "Galería", "Kanban"]);
     dd.set_selected(mode.min(2) as u32);

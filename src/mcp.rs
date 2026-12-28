@@ -23,7 +23,7 @@ pub fn call(l: &Library, name: &str, args: &Value, scope: Option<usize>) -> Resu
     let allowed =
         |p: &Page| !p.trash && l.shared.contains(&p.space) && scope.is_none_or(|n| p.space == n);
     match name {
-        "niva_search" => {
+        "meridian_search" => {
             let q = args["query"].as_str().unwrap_or("").to_lowercase();
             let skip = args["offset"].as_u64().unwrap_or(0) as usize;
             Ok(Value::Array(
@@ -37,7 +37,7 @@ pub fn call(l: &Library, name: &str, args: &Value, scope: Option<usize>) -> Resu
                     .collect(),
             ))
         }
-        "niva_read" => {
+        "meridian_read" => {
             let p = args["id"]
                 .as_u64()
                 .and_then(|i| l.pages.get(i as usize))
@@ -54,8 +54,8 @@ pub fn call(l: &Library, name: &str, args: &Value, scope: Option<usize>) -> Resu
 }
 pub fn definitions() -> Value {
     json!({"tools":[
- {"name":"niva_search","description":"Lista y busca páginas de Meridian compartidas. Hasta 50 por consulta. offset cuenta resultados.","inputSchema":{"type":"object","properties":{"query":{"type":"string"},"offset":{"type":"integer","minimum":0}}},"annotations":{"readOnlyHint":true}},
- {"name":"niva_read","description":"Lee hasta 16000 caracteres de una página compartida. offset cuenta caracteres.","inputSchema":{"type":"object","properties":{"id":{"type":"integer","minimum":0},"offset":{"type":"integer","minimum":0}},"required":["id"]},"annotations":{"readOnlyHint":true}}]})
+ {"name":"meridian_search","description":"Lista y busca páginas de Meridian compartidas. Hasta 50 por consulta. offset cuenta resultados.","inputSchema":{"type":"object","properties":{"query":{"type":"string"},"offset":{"type":"integer","minimum":0}}},"annotations":{"readOnlyHint":true}},
+ {"name":"meridian_read","description":"Lee hasta 16000 caracteres de una página compartida. offset cuenta caracteres.","inputSchema":{"type":"object","properties":{"id":{"type":"integer","minimum":0},"offset":{"type":"integer","minimum":0}},"required":["id"]},"annotations":{"readOnlyHint":true}}]})
 }
 fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Value> {
     let id = req.get("id")?;
@@ -94,11 +94,7 @@ fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Va
     Some(json!({"jsonrpc":"2.0","id":id,"result":result}))
 }
 pub fn serve() {
-    let path = glib::user_data_dir().join(if examples() {
-        "niva-docs/ejemplos/liria/documentos.json"
-    } else {
-        "liria/documentos.json"
-    });
+    let path = library_path(glib::user_data_dir(), examples());
     let scope = std::env::args()
         .nth(2)
         .map(|s| s.parse().unwrap_or(usize::MAX));
@@ -121,16 +117,16 @@ pub fn serve() {
 fn permissions() {
     let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
     let a = json!({"id":0});
-    assert!(call(&l, "niva_read", &a, None).is_err());
+    assert!(call(&l, "meridian_read", &a, None).is_err());
     l.shared.push(0);
-    assert!(call(&l, "niva_read", &a, Some(1)).is_err());
+    assert!(call(&l, "meridian_read", &a, Some(1)).is_err());
     assert!(
-        call(&l, "niva_read", &a, Some(0)).unwrap()["text"]
+        call(&l, "meridian_read", &a, Some(0)).unwrap()["text"]
             .as_str()
             .unwrap()
             .contains("Bocetos")
     );
     l.pages[0].trash = true;
-    assert!(call(&l, "niva_read", &a, None).is_err());
-    assert!(call(&l, "niva_delete", &a, None).is_err());
+    assert!(call(&l, "meridian_read", &a, None).is_err());
+    assert!(call(&l, "meridian_delete", &a, None).is_err());
 }
