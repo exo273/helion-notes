@@ -54,3 +54,7 @@ El último commit de cada intervalo coincide exactamente con el árbol original.
 | 287–295 | [`a0389f85`](https://github.com/exo273/helion-notes/commit/a0389f852a74aaa51718c43b69b2a57f7a8f8ffe) |
 | 296–324 | [`efb79387`](https://github.com/exo273/helion-notes/commit/efb79387167886079200db77229255e071f11c92) |
 | 325–331 | [`2032b939`](https://github.com/exo273/helion-notes/commit/2032b93970e5b8a651e9b331eb98c3c7de0a71cf) |
+
+Original Git snapshots are available under the [source-rc](https://github.com/exo273/helion-notes/tree/source-rc) tag.
+
+Las revisiones originales de Git están disponibles en la etiqueta [source-rc](https://github.com/exo273/helion-notes/tree/source-rc).
