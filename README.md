@@ -30,8 +30,8 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 Con acceso al repositorio, ejecuta lo siguiente como usuario normal.
 
 ```bash
-git clone https://github.com/exo273/helion-notes.git
-cd helion-notes
+git clone https://github.com/exo273/helion-notes-history.git
+cd helion-notes-history
 cargo build --release --locked
 cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
@@ -262,3 +262,7 @@ Consulta el [manual de uso](LEEME.md) para ver ejemplos de diagramas, los ajuste
 [Helion Notes](https://github.com/exo273/helion-notes) · [Helion Docs](https://github.com/exo273/helion-docs) · [Helion Slides](https://github.com/exo273/helion-slides) · Helion Sheets (próximamente)
 
 [Icono completo](helion-notes.svg) · [Icono tipo sticker](helion-notes-sticker.svg)
+
+## Recursos del proyecto
+
+[Logo](helion-notes.svg) · [Icono tipo sticker](helion-notes-sticker.svg) · [Convenciones de commits](CONTRIBUTING.md)

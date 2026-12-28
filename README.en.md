@@ -37,8 +37,8 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 With repository access, run these commands as a regular user.
 
 ```bash
-git clone https://github.com/exo273/helion-notes.git
-cd helion-notes
+git clone https://github.com/exo273/helion-notes-history.git
+cd helion-notes-history
 cargo build --release --locked
 cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
