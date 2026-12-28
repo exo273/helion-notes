@@ -175,15 +175,14 @@ impl Library {
                 if *i <= prev || chars.get(*i as usize) != Some(&'\u{fffc}') {
                     return Err(io::Error::other(tr("Bloque mal ubicado")));
                 }
-                if let crate::blocks::Block::Table(rows) = block {
-                    if rows.is_empty()
+                if let crate::blocks::Block::Table(rows) = block
+                    && (rows.is_empty()
                         || rows.len() > 200
                         || rows[0].is_empty()
                         || rows[0].len() > 24
-                        || rows.iter().any(|r| r.len() != rows[0].len())
-                    {
-                        return Err(io::Error::other(tr("Tabla inválida")));
-                    }
+                        || rows.iter().any(|r| r.len() != rows[0].len()))
+                {
+                    return Err(io::Error::other(tr("Tabla inválida")));
                 }
                 prev = *i;
             }
@@ -219,31 +218,6 @@ pub fn atomic(file: &Path, bytes: &[u8]) -> io::Result<()> {
         let _ = fs::remove_file(tmp);
     }
     result
-}
-#[cfg(test)]
-mod tests {
-    use super::*;
-    #[test]
-    fn roundtrip() {
-        let dir = std::env::temp_dir().join(format!("meridian-notes-{}", std::process::id()));
-        let f = dir.join("pages.json");
-        let mut l = Library::load(&f).unwrap();
-        l.save(&f).unwrap();
-        l = Library::load(&f).unwrap();
-        assert_eq!(l.pages[0].title, "Bienvenido a Meridian Notes");
-        l.pages.push(Page {
-            title: "¡Día 🪻!".into(),
-            favorite: true,
-            ..Default::default()
-        });
-        l.current = 1;
-        l.save(&f).unwrap();
-        let x = Library::load(&f).unwrap();
-        assert!(x.pages == l.pages && x.current == 1);
-        fs::write(&f, "{").unwrap();
-        assert!(Library::load(&f).is_err());
-        fs::remove_dir_all(dir).unwrap();
-    }
 }
 
 impl Page {
@@ -341,5 +315,30 @@ impl Page {
             out += "</div>"
         }
         out + "</article></html>"
+    }
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn roundtrip() {
+        let dir = std::env::temp_dir().join(format!("meridian-notes-{}", std::process::id()));
+        let f = dir.join("pages.json");
+        let mut l = Library::load(&f).unwrap();
+        l.save(&f).unwrap();
+        l = Library::load(&f).unwrap();
+        assert_eq!(l.pages[0].title, "Bienvenido a Meridian Notes");
+        l.pages.push(Page {
+            title: "¡Día 🪻!".into(),
+            favorite: true,
+            ..Default::default()
+        });
+        l.current = 1;
+        l.save(&f).unwrap();
+        let x = Library::load(&f).unwrap();
+        assert!(x.pages == l.pages && x.current == 1);
+        fs::write(&f, "{").unwrap();
+        assert!(Library::load(&f).is_err());
+        fs::remove_dir_all(dir).unwrap();
     }
 }

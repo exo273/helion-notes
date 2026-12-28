@@ -731,7 +731,7 @@ dependencies = [
 
 [[package]]
 name = "meridian-notes"
-version = "0.17.4"
+version = "1.0.0-rc.1"
 dependencies = [
  "futures-channel",
  "gtk4",

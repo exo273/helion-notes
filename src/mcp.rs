@@ -62,10 +62,15 @@ fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Va
     let params = &req["params"];
     let result = match req["method"].as_str()? {
         "initialize" => {
-            let v = match params["protocolVersion"].as_str() {
-                Some(v @ ("2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25")) => v,
-                _ => "2025-06-18",
-            };
+            let v = params["protocolVersion"]
+                .as_str()
+                .filter(|v| {
+                    matches!(
+                        *v,
+                        "2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25"
+                    )
+                })
+                .unwrap_or("2025-06-18");
             json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"meridian-notes","version":env!("CARGO_PKG_VERSION")}})
         }
         "ping" => json!({}),
@@ -106,10 +111,10 @@ pub fn serve() {
                 json!({"jsonrpc":"2.0","id":null,"error":{"code":-32700,"message":"Parse error"}}),
             ),
         };
-        if let Some(v) = response {
-            if writeln!(out, "{v}").and_then(|_| out.flush()).is_err() {
-                break;
-            }
+        if let Some(v) = response
+            && writeln!(out, "{v}").and_then(|_| out.flush()).is_err()
+        {
+            break;
         }
     }
 }
@@ -129,4 +134,17 @@ fn permissions() {
     l.pages[0].trash = true;
     assert!(call(&l, "meridian_read", &a, None).is_err());
     assert!(call(&l, "meridian_delete", &a, None).is_err());
+}
+
+#[test]
+fn negotiate_version() {
+    for (requested, expected) in [("2025-11-25", "2025-11-25"), ("unknown", "2025-06-18")] {
+        let req = json!({"id":1,"method":"initialize","params":{"protocolVersion":requested}});
+        let response = reply(&req, std::path::Path::new(""), None).unwrap();
+        assert_eq!(response["result"]["protocolVersion"], expected);
+        assert_eq!(
+            response["result"]["serverInfo"]["version"],
+            env!("CARGO_PKG_VERSION")
+        );
+    }
 }

@@ -8,12 +8,11 @@ impl Library {
     }
     pub fn align_children(&mut self) {
         let root = self.current;
-        if let Some(parent) = self.pages[root].parent {
-            if self.pages[parent].folder != self.pages[root].folder
-                || self.pages[parent].space != self.pages[root].space
-            {
-                self.pages[root].parent = None;
-            }
+        if let Some(parent) = self.pages[root].parent
+            && (self.pages[parent].folder != self.pages[root].folder
+                || self.pages[parent].space != self.pages[root].space)
+        {
+            self.pages[root].parent = None;
         }
         let mut branch = vec![false; self.pages.len()];
         branch[root] = true;
