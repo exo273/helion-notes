@@ -730,6 +730,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "meridian-notes"
+version = "0.16.0"
+dependencies = [
+ "futures-channel",
+ "gtk4",
+ "libadwaita",
+ "lopdf",
+ "serde",
+ "serde_json",
+ "soup3",
+ "sourceview5",
+ "webkit6",
+]
+
+[[package]]
 name = "miniz_oxide"
 version = "0.9.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -744,21 +759,6 @@ name = "multiversion_no_op"
 version = "1.0.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "743fb55ba31b18fb1ecef6bdc9aa2743314978ac084044301a7eee33fb99a20d"
-
-[[package]]
-name = "niva-docs"
-version = "0.16.0"
-dependencies = [
- "futures-channel",
- "gtk4",
- "libadwaita",
- "lopdf",
- "serde",
- "serde_json",
- "soup3",
- "sourceview5",
- "webkit6",
-]
 
 [[package]]
 name = "nom"

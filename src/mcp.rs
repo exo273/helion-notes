@@ -54,7 +54,7 @@ pub fn call(l: &Library, name: &str, args: &Value, scope: Option<usize>) -> Resu
 }
 pub fn definitions() -> Value {
     json!({"tools":[
- {"name":"niva_search","description":"Lista y busca páginas de Niva compartidas. Hasta 50 por consulta. offset cuenta resultados.","inputSchema":{"type":"object","properties":{"query":{"type":"string"},"offset":{"type":"integer","minimum":0}}},"annotations":{"readOnlyHint":true}},
+ {"name":"niva_search","description":"Lista y busca páginas de Meridian compartidas. Hasta 50 por consulta. offset cuenta resultados.","inputSchema":{"type":"object","properties":{"query":{"type":"string"},"offset":{"type":"integer","minimum":0}}},"annotations":{"readOnlyHint":true}},
  {"name":"niva_read","description":"Lee hasta 16000 caracteres de una página compartida. offset cuenta caracteres.","inputSchema":{"type":"object","properties":{"id":{"type":"integer","minimum":0},"offset":{"type":"integer","minimum":0}},"required":["id"]},"annotations":{"readOnlyHint":true}}]})
 }
 fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Value> {
@@ -66,7 +66,7 @@ fn reply(req: &Value, path: &std::path::Path, scope: Option<usize>) -> Option<Va
                 Some(v @ ("2024-11-05" | "2025-03-26" | "2025-06-18" | "2025-11-25")) => v,
                 _ => "2025-06-18",
             };
-            json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"niva-docs","version":env!("CARGO_PKG_VERSION")}})
+            json!({"protocolVersion":v,"capabilities":{"tools":{}},"serverInfo":{"name":"meridian-notes","version":env!("CARGO_PKG_VERSION")}})
         }
         "ping" => json!({}),
         "tools/list" => definitions(),

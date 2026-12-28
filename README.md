@@ -1,17 +1,19 @@
 <div align="center">
-  <img src="niva-docs.svg" width="88" alt="">
-  <h1>Niva Docs</h1>
+  <img src="meridian-notes.svg" width="88" alt="">
+  <h1>Meridian Notes</h1>
   <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
   Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
   <p>0.16.0 · Rust · GTK 4 · libadwaita</p>
   <p><a href="#instalación">Instalación</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 </div>
 
-![Bitácora de viaje en el editor oscuro de Niva Docs, con pestañas, subpáginas, tarjetas y herramientas de formato a la derecha](docs/editor.png)
+![Bitácora de viaje en el editor oscuro de Meridian Notes, con pestañas, subpáginas, tarjetas y herramientas de formato a la derecha](docs/editor.png)
 
-Niva Docs guarda la biblioteca en tu equipo. Puedes escribir, buscar, organizar tareas, repasar fichas y exportar a PDF sin cuenta ni conexión. Si trabajas en varios equipos, puedes sincronizar espacios con **Nextcloud**. Si usas agentes, puedes enviarles fuentes concretas o habilitar consultas de solo lectura mediante **MCP**.
+Meridian Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organizar tareas, repasar fichas y exportar a PDF sin cuenta ni conexión. Si trabajas en varios equipos, puedes sincronizar espacios con **Nextcloud**. Si usas agentes, puedes enviarles fuentes concretas o habilitar consultas de solo lectura mediante **MCP**.
 
 ## Instalación
+
+**¿Ya usabas Niva Docs?** Meridian Notes abre la misma biblioteca y conserva el historial, las fichas y los ajustes. Cierra la versión anterior antes de instalar. Los archivos de Nextcloud conservan el prefijo `Niva-` y las herramientas MCP mantienen sus nombres para que los clientes existentes sigan funcionando. Reinicia tus agentes después de actualizar.
 
 ### Desde el código fuente
 
@@ -26,30 +28,30 @@ sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webki
 Con acceso al repositorio, ejecuta lo siguiente como usuario normal.
 
 ```bash
-git clone https://github.com/exo273/niva-docs.git
-cd niva-docs
+git clone https://github.com/exo273/meridian-notes.git
+cd meridian-notes
 cargo build --release --locked
-cp "${CARGO_TARGET_DIR:-target}/release/niva-docs" ./niva-docs
+cp "${CARGO_TARGET_DIR:-target}/release/meridian-notes" ./meridian-notes
 ./instalar.sh
 ```
 
-Abre **Niva Docs** desde el menú de aplicaciones o ejecuta `~/.local/bin/niva-docs`. El instalador añade el ejecutable, el lanzador, el icono y los recursos de los editores a tu perfil de usuario. Los motores web ya están compilados. Para instalar la aplicación no necesitas Node.js ni npm.
+Abre **Meridian Notes** desde el menú de aplicaciones o ejecuta `~/.local/bin/meridian-notes`. El instalador añade el ejecutable, el lanzador, el icono y los recursos de los editores a tu perfil de usuario. Los motores web ya están compilados. Para instalar la aplicación no necesitas Node.js ni npm.
 
 ### Desde un paquete compilado
 
-Si tienes el paquete para CachyOS x86-64, instala las bibliotecas de ejecución indicadas arriba, extrae el archivo y ejecuta `./instalar.sh` dentro de la carpeta `NivaDocs`. El repositorio Git contiene el código fuente y los recursos. El ejecutable se incluye en el paquete compilado.
+Si tienes el paquete para CachyOS x86-64, instala las bibliotecas de ejecución indicadas arriba, extrae el archivo y ejecuta `./instalar.sh` dentro de la carpeta `MeridianNotes`. El repositorio Git contiene el código fuente y los recursos. El ejecutable se incluye en el paquete compilado.
 
-Para **actualizar**, cierra Niva, haz una [copia de la biblioteca](#datos-y-recuperación) y repite la instalación con el paquete nuevo. Si compilaste desde Git, ejecuta `git pull --ff-only` y repite los pasos desde `cargo build`.
+Para **actualizar**, cierra Meridian, haz una [copia de la biblioteca](#datos-y-recuperación) y repite la instalación con el paquete nuevo. Si compilaste desde Git, ejecuta `git pull --ff-only` y repite los pasos desde `cargo build`.
 
 ## Primeros pasos
 
 Para explorar la aplicación con una biblioteca de ejemplo independiente, ejecuta lo siguiente después de instalar.
 
 ```bash
-~/.local/bin/niva-ejemplos
+~/.local/bin/meridian-ejemplos
 ```
 
-Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Taller de diagramas**, pulsa **Editar** sobre un bloque para ver su fuente. Abre Niva normalmente cuando quieras trabajar en tu biblioteca personal.
+Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Taller de diagramas**, pulsa **Editar** sobre un bloque para ver su fuente. Abre Meridian normalmente cuando quieras trabajar en tu biblioteca personal.
 
 ### Crea tu primer cuaderno
 
@@ -57,7 +59,7 @@ Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Ta
 2. Pulsa **Ctrl+N**, escribe el título y pulsa **Intro**. En **Info**, asigna un nombre de cuaderno. Las páginas con el mismo nombre de cuaderno se agrupan en la biblioteca.
 3. Escribe `/` en una línea vacía para insertar un bloque. Elige **Página** para crear una subpágina o **Tarjeta** para mostrarla con vista previa. Vuelve a la página superior con **Alt+↑**.
 4. En **Estilo**, elige una ilustración o una imagen local y pulsa **Usar como portada del cuaderno**.
-5. Pulsa **Ctrl+H** y abre **Cuadernos**. Puedes alternar entre cuadrícula y lista. Niva recuerda la vista elegida.
+5. Pulsa **Ctrl+H** y abre **Cuadernos**. Puedes alternar entre cuadrícula y lista. Meridian recuerda la vista elegida.
 
 ![Biblioteca de cuadernos con portadas ilustradas y vistas previas de las páginas](docs/cuadernos.png)
 
@@ -135,11 +137,11 @@ Cada espacio se configura por separado. Puedes utilizar una carpeta gestionada p
 1. Selecciona un espacio y abre **Nextcloud** en la barra izquierda.
 2. Elige la carpeta local sincronizada o pega la URL HTTPS de WebDAV que muestra Nextcloud en Archivos. Para WebDAV, GNOME gestiona la autenticación mediante GVfs. Evita incluir credenciales en la URL.
 3. Pulsa **Sincronizar ahora**. En el segundo equipo, crea un espacio vacío del mismo nombre, selecciona la misma carpeta y sincroniza.
-4. Activa **Sincronización automática** si quieres que Niva compruebe los cambios al iniciar, después de editar y cada minuto mientras esté abierta. Vuelve a la biblioteca para aplicar las descargas.
+4. Activa **Sincronización automática** si quieres que Meridian compruebe los cambios al iniciar, después de editar y cada minuto mientras esté abierta. Vuelve a la biblioteca para aplicar las descargas.
 
 Se guarda un JSON por espacio con las páginas, la papelera, las imágenes insertadas y los bloques editables. Las portadas externas, las fichas de estudio, el historial local, las preferencias del escritorio y los permisos MCP quedan fuera.
 
-**Si hay un conflicto**, la sincronización automática se detiene para ese espacio. Pulsa **Sincronizar ahora** y compara las páginas que difieren. Puedes descargar una copia o elegir qué versión de todo el espacio conservar. La otra queda en un espacio local independiente. Niva no fusiona ediciones simultáneas.
+**Si hay un conflicto**, la sincronización automática se detiene para ese espacio. Pulsa **Sincronizar ahora** y compara las páginas que difieren. Puedes descargar una copia o elegir qué versión de todo el espacio conservar. La otra queda en un espacio local independiente. Meridian no fusiona ediciones simultáneas.
 
 ## Chat y agentes
 
@@ -158,23 +160,23 @@ Las claves introducidas en la ventana se descartan al cerrarla o cambiar de prov
 
 ### Servidor MCP de solo lectura
 
-Niva expone `niva_search` y `niva_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
+Meridian expone `niva_search` y `niva_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
 
-- Para registrar Niva en los clientes compatibles instalados, revisa y ejecuta [`./conectar-agentes.py`](conectar-agentes.py) con Python 3 después de instalar. El script modifica las configuraciones detectadas de Codex, Claude Desktop, Cursor, Antigravity y Kiro. Reinicia los clientes.
+- Para registrar Meridian en los clientes compatibles instalados, revisa y ejecuta [`./conectar-agentes.py`](conectar-agentes.py) con Python 3 después de instalar. El script modifica las configuraciones detectadas de Codex, Claude Desktop, Cursor, Antigravity y Kiro. Reinicia los clientes.
 - Para configurar otro cliente manualmente, usa una ruta absoluta y adapta este ejemplo al formato de su configuración.
 
 ```json
 {
   "mcpServers": {
-    "niva": {
-      "command": "/home/usuario/.local/bin/niva-docs",
+    "meridian": {
+      "command": "/home/usuario/.local/bin/meridian-notes",
       "args": ["--mcp"]
     }
   }
 }
 ```
 
-Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Niva solo regulan sus propias herramientas.
+Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Meridian solo regulan sus propias herramientas.
 
 ## Datos y recuperación
 
@@ -183,7 +185,7 @@ Los espacios comparten un archivo local. El directorio conserva el nombre `liria
 | Archivo o carpeta | Contenido |
 | --- | --- |
 | `documentos.json` | Biblioteca, espacios, páginas, bloques, imágenes insertadas y vistas previas. |
-| `recuperacion.json` | Copia local que Niva ofrece recuperar si falta el archivo principal o está dañado. |
+| `recuperacion.json` | Copia local que Meridian ofrece recuperar si falta el archivo principal o está dañado. |
 | `versiones/` | Hasta 30 versiones automáticas y manuales por página. |
 | `fichas.json` | Preguntas, respuestas y fechas de repaso locales. Puede conservar fichas de páginas eliminadas. |
 | `antes-nextcloud-*` | Copias locales previas a una importación desde Nextcloud. |
@@ -191,7 +193,7 @@ Los espacios comparten un archivo local. El directorio conserva el nombre `liria
 En **Info → Guardar versión** puedes crear un punto de restauración. En **Historial de versiones**, elige una fecha para abrirla como copia o restaurar el contenido y diseño anteriores. La restauración conserva la ubicación actual de la página.
 
 > [!TIP]
-> Para hacer una copia de seguridad, cierra Niva y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/liria/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Niva guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
+> Para hacer una copia de seguridad, cierra Meridian y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/liria/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Meridian guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
 
 ## Atajos
 
@@ -218,7 +220,7 @@ El proyecto usa Rust y GTK para la interfaz. Los editores de Mermaid, MathJax y 
 ```bash
 cargo fmt --check
 cargo test --locked
-NIVA_EJEMPLOS=1 cargo run --locked
+MERIDIAN_EJEMPLOS=1 cargo run --locked
 ```
 
 Para reconstruir únicamente los recursos web, instala Node.js y npm y ejecuta los siguientes comandos desde la raíz del repositorio.

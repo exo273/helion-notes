@@ -60,7 +60,7 @@ fn codex() -> Option<PathBuf> {
 fn command(provider: Provider, space: Option<usize>) -> Result<gio::Subprocess, String> {
     let launcher =
         gio::SubprocessLauncher::new(Flags::STDIN_PIPE | Flags::STDOUT_PIPE | Flags::STDERR_PIPE);
-    let dir = glib::user_cache_dir().join("niva-docs/chat");
+    let dir = glib::user_cache_dir().join("meridian-notes/chat");
     std::fs::create_dir_all(&dir).map_err(|e| e.to_string())?;
     launcher.set_cwd(dir);
     if provider == Provider::Kiro {
@@ -103,14 +103,14 @@ fn command(provider: Provider, space: Option<usize>) -> Result<gio::Subprocess, 
         args.extend([
             "-c".into(),
             format!(
-                "mcp_servers.niva.env={{XDG_DATA_HOME={},NIVA_EJEMPLOS=\"{}\"}}",
+                "mcp_servers.meridian.env={{XDG_DATA_HOME={},MERIDIAN_EJEMPLOS=\"{}\"}}",
                 serde_json::json!(glib::user_data_dir()),
                 u8::from(examples())
             ),
             "-c".into(),
-            format!("mcp_servers.niva.command={}", serde_json::json!(path)),
+            format!("mcp_servers.meridian.command={}", serde_json::json!(path)),
             "-c".into(),
-            format!("mcp_servers.niva.args=[\"--mcp\",\"{id}\"]"),
+            format!("mcp_servers.meridian.args=[\"--mcp\",\"{id}\"]"),
         ]);
     }
     args.push("-".into());
@@ -418,7 +418,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
         let prompt = if studying {
             question
         } else {
-            format!("Eres el asistente de escritura de Niva Docs. Responde en español. Historial reciente del chat:\n{history}\nSolicitud actual:\n{question}")
+            format!("Eres el asistente de escritura de Meridian Notes. Responde en español. Historial reciente del chat:\n{history}\nSolicitud actual:\n{question}")
         };
         let scope = (mode.selected() == 2).then_some(id);
         let request = if provider.api() {
@@ -505,8 +505,8 @@ fn open(u: &Rc<Ui>, studying: bool) {
         });
     });
     #[cfg(debug_assertions)]
-    if std::env::var_os("NIVA_PREVIEW").is_some()
-        && let Ok(n) = std::env::var("NIVA_PROVIDER")
+    if std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && let Ok(n) = std::env::var("MERIDIAN_PROVIDER")
         && let Ok(i) = n.parse::<u32>()
     {
         preview.set_selected(i);

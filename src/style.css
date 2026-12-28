@@ -1,4 +1,4 @@
-window.niva-docs { background: @view_bg_color; }
+window.meridian-notes { background: @view_bg_color; }
 .rail { background: @sidebar_bg_color; padding: 16px 13px; border-right: 1px solid alpha(currentColor,.085); }
 .inspector { background: @window_bg_color; padding: 18px 17px; border-left: 1px solid alpha(currentColor,.085); }
 .rail button, .inspector button { border-radius: 9px; }
@@ -49,7 +49,7 @@ button.book:hover {border-color:#9f81f5;box-shadow:0 2px 5px rgba(95,69,192,.2);
 .inspector button.preset {padding:8px 4px;border-radius:10px;font-weight:600;}
 .inspector button.preset:hover {opacity:.78;}
 .inspector button.nested {background:alpha(@accent_color,.14);color:@accent_color;}
-window.niva-docs, .inspector, .home, button.book, .rail { color: @window_fg_color; }
+window.meridian-notes, .inspector, .home, button.book, .rail { color: @window_fg_color; }
 .rail entry, .inspector entry, .rail text, .inspector entry text { color: @window_fg_color; }
 .inspector button.nested, .inspector .tabs .selected-tab, .rail .chosen {color:@window_fg_color; font-weight:600;}
 .embedded {background:@view_bg_color;color:@view_fg_color; border:1px solid alpha(@view_fg_color,.14); border-radius:12px;padding:8px 12px 12px;margin:5px 0;}

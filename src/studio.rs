@@ -120,7 +120,7 @@ pub fn launch(
         if local.is_dir() {
             local
         } else {
-            glib::user_data_dir().join("niva-docs/engines/assets")
+            glib::user_data_dir().join("meridian-notes/engines/assets")
         }
     };
     if !base.join("board.js").exists() {
@@ -132,7 +132,7 @@ pub fn launch(
     let html = include_str!("../engines/editor.html")
         .replace("NIVADATA", &glib::base64_encode(payload.as_bytes()));
     let win = gtk::Window::builder()
-        .title(format!("Niva Docs · {kind}"))
+        .title(format!("Meridian Notes · {kind}"))
         .modal(true)
         .transient_for(&parent)
         .default_width(1040)

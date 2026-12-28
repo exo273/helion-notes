@@ -35,7 +35,7 @@ use std::{
     rc::Rc,
     time::Duration,
 };
-const ID: &str = "io.local.NivaDocs";
+const ID: &str = "io.github.exo273.MeridianNotes";
 fn label(s: &str, css: &str) -> Label {
     let l = Label::new(Some(s));
     l.set_xalign(0.);
@@ -277,14 +277,17 @@ fn bind(btn: &Button, ui: &Rc<Ui>, f: impl Fn(&Rc<Ui>) + 'static) {
     });
 }
 fn examples() -> bool {
-    std::env::var("NIVA_EJEMPLOS").as_deref() == Ok("1")
+    std::env::var("MERIDIAN_EJEMPLOS")
+        .or_else(|_| std::env::var("NIVA_EJEMPLOS"))
+        .as_deref()
+        == Ok("1")
 }
 fn build(app: &adw::Application) {
     if let Some(w) = app.active_window() {
         w.present();
         return;
     }
-    let file = if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+    let file = if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
         std::env::temp_dir().join(format!("niva-preview-{}", std::process::id()))
     } else if examples() {
         glib::user_data_dir().join("niva-docs/ejemplos")
@@ -304,7 +307,7 @@ fn build(app: &adw::Application) {
         Err(e) => {
             let win = ApplicationWindow::builder()
                 .application(app)
-                .title("Niva Docs")
+                .title("Meridian Notes")
                 .build();
             win.set_child(Some(&Label::new(Some(&format!(
                 "No se pudo abrir {}\n{e}",
@@ -325,11 +328,11 @@ fn build(app: &adw::Application) {
     );
     let win = ApplicationWindow::builder()
         .application(app)
-        .title("Niva Docs")
+        .title("Meridian Notes")
         .icon_name(ID)
         .default_width(1320)
         .default_height(810)
-        .css_classes(["niva-docs"])
+        .css_classes(["meridian-notes"])
         .build();
     let bar = gtk::HeaderBar::new();
     win.set_titlebar(Some(&bar));
@@ -339,7 +342,7 @@ fn build(app: &adw::Application) {
     bar.pack_start(&up);
     let appearance = gtk::DropDown::from_strings(&["Sistema", "Claro", "Oscuro"]);
     appearance.set_selected(lib.appearance.min(2));
-    appearance.set_tooltip_text(Some("Apariencia de Niva Docs"));
+    appearance.set_tooltip_text(Some("Apariencia de Meridian"));
     appearance.add_css_class("flat");
     bar.pack_end(&appearance);
     let left = icon("sidebar-show-symbolic", "Biblioteca · Ctrl+L");
@@ -387,10 +390,10 @@ fn build(app: &adw::Application) {
     rail.add_css_class("rail");
     row.append(&rail);
     let brand = Row::new(Horizontal, 9);
-    let logo = gtk::Image::from_paintable(Some(&svg(include_bytes!("../niva-docs.svg"))));
+    let logo = gtk::Image::from_paintable(Some(&svg(include_bytes!("../meridian-notes.svg"))));
     logo.set_pixel_size(35);
     brand.append(&logo);
-    brand.append(&label("Niva Docs", "brand"));
+    brand.append(&label("Meridian", "brand"));
     rail.append(&brand);
     let space = gtk::MenuButton::builder()
         .label("Mi espacio")
@@ -804,7 +807,7 @@ fn build(app: &adw::Application) {
         win.add_action(&a);
         app.set_accels_for_action(&format!("win.{name}"), &[accel]);
     }
-    if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+    if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
         let b = u.view.buffer();
         let p = Page::welcome();
         editor::populate(&b, &p);
@@ -827,20 +830,20 @@ fn build(app: &adw::Application) {
         assert_eq!(saved.styles, copy.styles);
         assert_eq!(saved.text, copy.text);
     }
-    if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
+    if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
         lists::check(&u.view.buffer());
     }
     u.dirty.set(false);
     u.setup();
     #[cfg(debug_assertions)]
-    if std::env::var_os("NIVA_PREVIEW").is_some()
-        && let Ok(mode) = std::env::var("NIVA_DEMO")
+    if std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && let Ok(mode) = std::env::var("MERIDIAN_DEMO")
     {
         quick::demo(&u, &mode);
     }
     if cfg!(debug_assertions)
-        && std::env::var_os("NIVA_PREVIEW").is_some()
-        && std::env::var_os("NIVA_PAINT").is_some()
+        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_PAINT").is_some()
     {
         u.load();
         let b = u.view.buffer();
@@ -852,7 +855,7 @@ fn build(app: &adw::Application) {
                 &b.iter_at_offset(start + s.chars().count() as i32),
             );
         };
-        if std::env::var_os("NIVA_LIGHT").is_some() {
+        if std::env::var_os("MERIDIAN_LIGHT").is_some() {
             appearance.set_selected(1);
         }
         select("ordenar ideas");
@@ -891,14 +894,14 @@ fn build(app: &adw::Application) {
         assert!(u.save());
     }
     if cfg!(debug_assertions)
-        && std::env::var_os("NIVA_PREVIEW").is_some()
-        && std::env::var_os("NIVA_BLOCKS").is_some()
+        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_BLOCKS").is_some()
     {
         blocks::demo(&u);
     }
     if cfg!(debug_assertions)
-        && std::env::var_os("NIVA_PREVIEW").is_some()
-        && std::env::var_os("NIVA_TREE").is_some()
+        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_TREE").is_some()
     {
         let root = u.lib.borrow().current;
         let card = u
@@ -933,7 +936,7 @@ fn build(app: &adw::Application) {
         u.ascend();
         u.ascend();
         assert_eq!(u.lib.borrow().current, root);
-        let scheme = if std::env::var_os("NIVA_LIGHT").is_some() {
+        let scheme = if std::env::var_os("MERIDIAN_LIGHT").is_some() {
             1
         } else {
             2
@@ -967,7 +970,9 @@ fn build(app: &adw::Application) {
         glib::ControlFlow::Continue
     });
     #[cfg(debug_assertions)]
-    if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_DECOR").is_some() {
+    if std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_DECOR").is_some()
+    {
         u.load();
         u.title.set_text("Diario de estudio");
         fn find(w: &gtk::Widget, name: &str) -> Option<Button> {
@@ -1043,7 +1048,7 @@ fn build(app: &adw::Application) {
         swatch.emit_clicked();
         assert!(u.save());
         assert_eq!(decor::selected(&b).as_deref(), Some("deco:fill:#21b8ce"));
-        if std::env::var_os("NIVA_LIGHT").is_some() {
+        if std::env::var_os("MERIDIAN_LIGHT").is_some() {
             appearance.set_selected(1);
             u.sync();
         }
@@ -1058,20 +1063,22 @@ fn build(app: &adw::Application) {
     });
     win.present();
     #[cfg(debug_assertions)]
-    if std::env::var_os("NIVA_PREVIEW").is_some()
-        && let Ok(path) = std::env::var("NIVA_PDF")
+    if std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && let Ok(path) = std::env::var("MERIDIAN_PDF")
     {
         export::demo(win, u.current(), path);
         return;
     }
     #[cfg(debug_assertions)]
-    if std::env::var_os("NIVA_PREVIEW").is_some() && std::env::var_os("NIVA_TEST_SYNC").is_some() {
+    if std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && std::env::var_os("MERIDIAN_TEST_SYNC").is_some()
+    {
         cloud::test_watch(u, win);
         return;
     }
     if cfg!(debug_assertions)
-        && std::env::var_os("NIVA_PREVIEW").is_some()
-        && let Ok(kind) = std::env::var("NIVA_ENGINE")
+        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
+        && let Ok(kind) = std::env::var("MERIDIAN_ENGINE")
     {
         let src = if kind == "Pizarrón" {
             r##"{"elements":[{"type":"rectangle","id":"demo","x":0,"y":0,"width":200,"height":80,"strokeColor":"#7655cc","backgroundColor":"#ddd0ff","fillStyle":"solid"}]}"##
@@ -1081,7 +1088,7 @@ fn build(app: &adw::Application) {
         studio::launch(&u, &kind, src, true, move |u, m| {
             println!("OK {} {} {}", m.kind, m.source.len(), m.png.len());
             std::fs::write(
-                std::env::var("NIVA_PREVIEW").unwrap(),
+                std::env::var("MERIDIAN_PREVIEW").unwrap(),
                 glib::base64_decode(&m.png),
             )
             .unwrap();
@@ -1097,9 +1104,9 @@ fn build(app: &adw::Application) {
         return;
     }
     if cfg!(debug_assertions)
-        && let Ok(path) = std::env::var("NIVA_PREVIEW")
+        && let Ok(path) = std::env::var("MERIDIAN_PREVIEW")
     {
-        match std::env::var("NIVA_DIALOG").as_deref() {
+        match std::env::var("MERIDIAN_DIALOG").as_deref() {
             Ok("export") => {
                 let button = export.clone();
                 glib::timeout_add_local_once(Duration::from_millis(380), move || button.popup());
@@ -1113,7 +1120,7 @@ fn build(app: &adw::Application) {
             _ => (),
         }
         glib::timeout_add_local_once(Duration::from_millis(900), move || {
-            let target = match std::env::var("NIVA_DIALOG").as_deref() {
+            let target = match std::env::var("MERIDIAN_DIALOG").as_deref() {
                 Ok("export") => export.popover().unwrap().child().unwrap(),
                 Ok("spaces") => u.space.popover().unwrap().child().unwrap(),
                 Ok("chat" | "cloud") => gtk::Window::list_toplevels()
@@ -1154,13 +1161,13 @@ fn main() {
         return;
     }
 
-    glib::set_application_name("Niva Docs");
+    glib::set_application_name("Meridian Notes");
     let app = adw::Application::builder()
         .application_id(
-            if cfg!(debug_assertions) && std::env::var_os("NIVA_PREVIEW").is_some() {
-                "io.local.NivaDocs.Preview"
+            if cfg!(debug_assertions) && std::env::var_os("MERIDIAN_PREVIEW").is_some() {
+                "io.github.exo273.MeridianNotes.Preview"
             } else if examples() {
-                "io.local.NivaDocs.Examples"
+                "io.github.exo273.MeridianNotes.Examples"
             } else {
                 ID
             },
