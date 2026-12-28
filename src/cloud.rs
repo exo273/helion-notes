@@ -305,7 +305,11 @@ fn comparison(local: &Library, remote: &Library) -> String {
             .map(|(_, p)| {
                 format!(
                     "{}{}",
-                    if p.trash { "Papelera · " } else { "" },
+                    if p.trash {
+                        format!("{} · ", tr("Papelera"))
+                    } else {
+                        String::new()
+                    },
                     p.name().chars().take(37).collect::<String>()
                 )
             })
@@ -317,19 +321,25 @@ fn comparison(local: &Library, remote: &Library) -> String {
             .collect::<Vec<_>>()
             .join(" · ");
         if changed.len() > 4 {
-            names += &format!(" y {} más", changed.len() - 4);
+            names += &format!(" · +{}", changed.len() - 4);
         }
         format!(
-            "{} páginas · {} diferentes\n{}",
+            "{} {} · {} {}\n{}",
             a.pages.len(),
+            tr("páginas"),
+            tr("Diferencias"),
             changed.len(),
             names
         )
     };
     format!(
-        "Este equipo · {}\n\nNextcloud · {}\n\nElige qué versión sincronizar para todo el espacio. La otra quedará en un espacio local independiente.",
+        "{} · {}\n\nNextcloud · {}\n\n{}",
+        tr("Este equipo"),
         summary(local, remote),
-        summary(remote, local)
+        summary(remote, local),
+        tr(
+            "Elige qué versión sincronizar para todo el espacio. La otra quedará en un espacio local independiente."
+        )
     )
 }
 async fn resolve(win: &gtk::Window, local: &Library, remote: &[u8]) -> Res<bool> {
@@ -339,7 +349,11 @@ async fn resolve(win: &gtk::Window, local: &Library, remote: &[u8]) -> Res<bool>
         return Err(tr("El archivo corresponde a otro espacio.").into());
     }
     let dialog = gtk::AlertDialog::builder()
-        .message(format!("Cambios simultáneos en «{}»", here.spaces[0]))
+        .message(format!(
+            "{} · «{}»",
+            tr("Cambios simultáneos"),
+            here.spaces[0]
+        ))
         .detail(comparison(&here, &there))
         .buttons([tr("Cancelar"), tr("Usar este equipo"), tr("Usar Nextcloud")])
         .cancel_button(0)

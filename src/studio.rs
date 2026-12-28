@@ -136,6 +136,14 @@ pub fn launch(
         "Escribe una expresión",
         "Ejemplos",
         "Pizarrón",
+        "Dibuja al menos una figura antes de guardar.",
+        "Flujo",
+        "Secuencia",
+        "Estado",
+        "Circular",
+        "Suma",
+        "Raíces",
+        "Integral",
     ]
     .map(tr);
     let payload = serde_json::json!({"kind":kind,"source":source,"trial":trial,"labels":labels,"lang":i18n::language()}).to_string();

@@ -335,7 +335,8 @@ fn build(app: &adw::Application) {
                 .title("Meridian Notes")
                 .build();
             win.set_child(Some(&Label::new(Some(&format!(
-                "No se pudo abrir {}\n{e}",
+                "{} {}\n{e}",
+                tr("No se pudo abrir"),
                 file.display()
             )))));
             win.present();

@@ -1,10 +1,12 @@
 <div align="center">
   <img src="meridian-notes.svg" width="88" alt="">
   <h1>Meridian Notes</h1>
+  <p><strong>Idioma</strong><br>
+  <strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
   <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
   Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
-  <p>0.17.0 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#instalación">Instalación</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
+  <p>0.17.1 · Rust · GTK 4 · libadwaita</p>
+  <p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 </div>
 
 ![Bitácora de viaje en el editor oscuro de Meridian Notes, con pestañas, subpáginas, tarjetas y herramientas de formato a la derecha](docs/editor.png)

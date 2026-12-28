@@ -183,7 +183,7 @@ fn destination(file: &gio::File, ext: &str) -> Result<(gio::File, bool), String>
                 true,
             ))
         }
-        _ => Err(format!("Usa la extensión .{ext}")),
+        _ => Err(format!("{} .{ext}", tr("Usa la extensión"))),
     }
 }
 pub fn choose(u: &Rc<Ui>, as_pdf: bool) {
@@ -289,7 +289,7 @@ pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
         if std::env::var_os("MERIDIAN_LONG").is_some() {
             for i in 0..18 {
                 sample.pages.push(Page {
-                    title: format!("Notas adicionales {i}"),
+                    title: format!("{} {i}", tr("Notas adicionales")),
                     parent: Some(0),
                     ..Default::default()
                 });

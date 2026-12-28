@@ -52,7 +52,7 @@ if(board){
  let css=document.createElement('link');css.rel='stylesheet';css.href='board.css';document.head.append(css);load('board.js',()=>{});
 }else{
  const presets=flow?{'Flujo':'flowchart LR\n  A[Idea] --> B{Revisión}\n  B -->|Sí| C[Publicar]\n  B -->|No| A','Secuencia':'sequenceDiagram\n  Ana->>Luis: Propuesta\n  Luis-->>Ana: Aprobada','Estado':'stateDiagram-v2\n  [*] --> Idea\n  Idea --> Diseño\n  Diseño --> [*]','Circular':'pie title Horas\n  "Diseño" : 3\n  "Edición" : 2'}:{'Suma':String.raw`\sum_{i=1}^{n} i = \frac{n(n+1)}{2}`,'Raíces':String.raw`x=\frac{-b\pm\sqrt{b^2-4ac}}{2a}`,'Integral':String.raw`\int_0^1 x^2\,dx=\frac13`};
- samples.add(new Option(labels[5],''));for(const name in presets)samples.add(new Option(name,name));
+ samples.add(new Option(labels[5],''));Object.keys(presets).forEach((name,i)=>samples.add(new Option(labels[(flow?8:12)+i],name)));
  area.value=source||Object.values(presets)[0];samples.onchange=()=>{if(samples.value){area.setRangeText(presets[samples.value],0,area.value.length);samples.value='';render()}};
  area.oninput=()=>{revision++;apply.disabled=true;clearTimeout(timer);timer=setTimeout(render,300)};
  if(flow)load('flow.js',()=>{mermaid.initialize({startOnLoad:false,securityLevel:'strict',suppressErrorRendering:true});render()});

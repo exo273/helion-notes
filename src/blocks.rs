@@ -253,7 +253,10 @@ impl Ui {
                     text.set_text(if p.card { tr("Tarjeta") } else { tr("Página") });
                     copy.set_visible(false);
                 } else {
-                    body.append(&label(&format!("{old} · Página no disponible"), "subdued"))
+                    body.append(&label(
+                        &format!("{old} · {}", tr("Página no disponible")),
+                        "subdued",
+                    ))
                 }
                 del.set_tooltip_text(Some(tr(
                     "Quitar el enlace. Se conserva la página en el índice.",
