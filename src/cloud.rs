@@ -9,6 +9,20 @@ struct Binding {
     base: String,
     #[serde(default)]
     automatic: bool,
+    #[serde(default)]
+    helion: bool,
+}
+impl Binding {
+    fn prefix(&self) -> &'static str {
+        if self.helion || self.uri.is_empty() {
+            "Helion"
+        } else {
+            "Meridian"
+        }
+    }
+}
+pub fn prefix(path: &std::path::Path) -> &'static str {
+    read(path).prefix()
 }
 fn write_binding(path: &std::path::Path, binding: &Binding) -> Res<()> {
     let conf = serde_json::to_vec(binding).map_err(|e| e.to_string())?;
@@ -77,8 +91,8 @@ fn ready(u: &Ui) -> bool {
 }
 pub fn watch(u: &Rc<Ui>, button: &Button) {
     if cfg!(debug_assertions)
-        && std::env::var_os("MERIDIAN_PREVIEW").is_some()
-        && std::env::var_os("MERIDIAN_TEST_SYNC").is_none()
+        && std::env::var_os("HELION_PREVIEW").is_some()
+        && std::env::var_os("HELION_TEST_SYNC").is_none()
     {
         return;
     }
@@ -211,7 +225,7 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
     serde_json::to_vec(&copy).map_err(|e| e.to_string())
 }
 fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
-    let remote = Library::parse(data).map_err(|_| tr("Archivo de Meridian inválido o vacío"))?;
+    let remote = Library::parse(data).map_err(|_| tr("Archivo de Helion inválido o vacío"))?;
     if remote.spaces != [local.remote(local.active).to_owned()] {
         return Err(tr("El archivo corresponde a otro espacio.").into());
     }
@@ -480,13 +494,15 @@ async fn sync(
     l.active = id;
     let empty = !l.pages.iter().any(|p| p.space == id);
     let local = snapshot(&l)?;
+    let path = u.lib.borrow().binding(&u.file, id);
+    let old = read(&path);
     let name = format!(
-        "Meridian-{}.json",
+        "{}-{}.json",
+        old.prefix(),
         glib::Uri::escape_string(l.remote(id), None, true)
     );
     let file = dir.child(name);
-    let path = u.lib.borrow().binding(&u.file, id);
-    let old = read(&path);
+
     let base = if old.uri == uri { &old.base } else { "" };
     if empty && !base.is_empty() && !fork {
         return Err(tr(
@@ -611,6 +627,7 @@ async fn sync(
                 uri: uri.into(),
                 base,
                 automatic,
+                helion: old.prefix() == "Helion",
             },
         )?;
     }
@@ -639,7 +656,8 @@ pub fn dialog(u: &Rc<Ui>) {
     row.append(&label(&u.lib.borrow().spaces[id], "brand"));
     row.append(&label(
         &format!(
-            "Meridian-{}.json",
+            "{}-{}.json",
+            prefix(&u.lib.borrow().binding(&u.file, id)),
             glib::Uri::escape_string(u.lib.borrow().remote(id), None, true)
         ),
         "subdued",
@@ -692,7 +710,7 @@ pub fn dialog(u: &Rc<Ui>) {
     row.append(&auto);
     let desc = label(
         tr(
-            "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Meridian esté abierto. Las descargas se aplican al volver a la biblioteca.",
+            "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Helion esté abierto. Las descargas se aplican al volver a la biblioteca.",
         ),
         "subdued",
     );
@@ -791,7 +809,7 @@ pub fn test_watch(u: Rc<Ui>, win: ApplicationWindow) {
         let uri = dir.to_str().unwrap();
         let id = u.lib.borrow().active;
         let file = dir.join(format!(
-            "Meridian-{}.json",
+            "Helion-{}.json",
             glib::Uri::escape_string(&u.lib.borrow().spaces[id], None, true)
         ));
         sync(&u, None, id, uri, false, true).await.unwrap();
@@ -927,8 +945,7 @@ mod tests {
     }
     #[test]
     fn folder_roundtrip() {
-        let path =
-            std::env::temp_dir().join(format!("meridian-{}.json", glib::uuid_string_random()));
+        let path = std::env::temp_dir().join(format!("helion-{}.json", glib::uuid_string_random()));
         let file = gio::File::for_path(&path);
         glib::MainContext::new().block_on(async {
             let mut l = sample();

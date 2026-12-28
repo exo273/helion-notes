@@ -68,7 +68,7 @@ async fn print_html(html: &str, name: &str) -> Result<Vec<u8>, String> {
 }
 async fn print_sheet(html: &str, name: &str) -> Result<Vec<u8>, String> {
     let (file, stream) =
-        gio::File::new_tmp(Some("meridian-XXXXXX.pdf")).map_err(|e| e.to_string())?;
+        gio::File::new_tmp(Some("helion-XXXXXX.pdf")).map_err(|e| e.to_string())?;
     let tmp = Temp(file);
     stream
         .close(gio::Cancellable::NONE)
@@ -286,7 +286,7 @@ pub fn demo(win: ApplicationWindow, mut page: Page, path: String) {
             },
         ];
         sample.current = 0;
-        if std::env::var_os("MERIDIAN_LONG").is_some() {
+        if std::env::var_os("HELION_LONG").is_some() {
             for i in 0..18 {
                 sample.pages.push(Page {
                     title: format!("{} {i}", tr("Notas adicionales")),

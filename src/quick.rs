@@ -214,7 +214,7 @@ pub fn commands(u: &Rc<Ui>) {
     }
     input.grab_focus();
     #[cfg(debug_assertions)]
-    if std::env::var_os("MERIDIAN_DEMO").is_some() {
+    if std::env::var_os("HELION_DEMO").is_some() {
         input.set_text("ta");
     }
 }

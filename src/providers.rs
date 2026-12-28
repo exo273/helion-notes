@@ -66,7 +66,7 @@ impl Provider {
     pub fn hint(self) -> &'static str {
         match self {
             Self::Codex => {
-                tr("Codex usa su sesión local. El historial de Meridian se borra al cerrar.")
+                tr("Codex usa su sesión local. El historial de Helion se borra al cerrar.")
             }
             Self::Kiro => tr(
                 "Kiro Crew usa su sesión y sus permisos locales. Puede consumir créditos y usar sus propias herramientas.",
@@ -251,7 +251,7 @@ mod tests {
     #[test]
     fn api_tools() {
         let path =
-            std::env::temp_dir().join(format!("meridian-api-{}.json", glib::uuid_string_random()));
+            std::env::temp_dir().join(format!("helion-api-{}.json", glib::uuid_string_random()));
         let mut l = Library::parse(include_bytes!("../engines/samples.json")).unwrap();
         l.shared = vec![0, 1];
         l.spaces.push("Privado".into());
@@ -293,9 +293,9 @@ mod tests {
                         assert!(body.to_string().contains("Estudio de color"))
                     }
                     let (name, args) = if i == 0 {
-                        ("meridian_search", "{}")
+                        ("helion_search", "{}")
                     } else {
-                        ("meridian_read", r#"{"id":0}"#)
+                        ("helion_read", r#"{"id":0}"#)
                     };
                     json!({"role":"assistant","content":null,"tool_calls":[{"id":i.to_string(),"type":"function","function":{"name":name,"arguments":args}}]})
                 };

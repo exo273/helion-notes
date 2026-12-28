@@ -64,7 +64,7 @@ mod imp {
     }
     #[glib::object_subclass]
     impl ObjectSubclass for Cover {
-        const NAME: &'static str = "MeridianCover";
+        const NAME: &'static str = "HelionCover";
         type Type = super::Cover;
         type ParentType = gtk::Widget;
     }

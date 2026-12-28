@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Registrar el servidor MCP local después de instalar Meridian Notes."""
+"""Registrar el servidor MCP local después de instalar Helion Notes."""
 import json
 import os
 from pathlib import Path
@@ -8,16 +8,16 @@ import subprocess
 import tempfile
 
 home = Path.home()
-program = home / ".local/bin/meridian-notes"
+program = home / ".local/bin/helion-notes"
 if not program.is_file():
     raise SystemExit("Primero ejecuta instalar.sh")
 codex = shutil.which("codex") or "/usr/lib/chatgpt/resources/codex"
 if Path(codex).is_file():
     registered = json.loads(subprocess.check_output([codex, "mcp", "list", "--json"]))
-    if not any(item["name"] == "meridian" for item in registered):
-        subprocess.run([codex, "mcp", "add", "meridian", "--", str(program), "--mcp"], check=True)
+    if not any(item["name"] == "helion" for item in registered):
+        subprocess.run([codex, "mcp", "add", "helion", "--", str(program), "--mcp"], check=True)
     else:
-        print("Codex ya tiene una entrada para Meridian. Se conserva.")
+        print("Codex ya tiene una entrada para Helion. Se conserva.")
 folder = Path(os.environ.get("XDG_CONFIG_HOME") or home / ".config") / "Claude"
 def register(name,config,extra=None):
     if not config.parent.is_dir():
@@ -26,12 +26,12 @@ def register(name,config,extra=None):
     before = config.read_bytes() if config.exists() else None
     obj = json.loads(before) if before and before.strip() else {}
     servers = obj.setdefault("mcpServers", {})
-    if "meridian" in servers:
-        print(f"{name} ya tiene una entrada para Meridian. Se conserva.")
+    if "helion" in servers:
+        print(f"{name} ya tiene una entrada para Helion. Se conserva.")
         return
-    servers["meridian"] = {"command": str(program), "args": ["--mcp"], **(extra or {})}
+    servers["helion"] = {"command": str(program), "args": ["--mcp"], **(extra or {})}
     if before is not None:
-        with tempfile.NamedTemporaryFile(dir=config.parent, prefix=".antes-meridian-", delete=False) as backup:
+        with tempfile.NamedTemporaryFile(dir=config.parent, prefix=".antes-helion-", delete=False) as backup:
             backup.write(before)
             print(f"Respaldo de {name} en", backup.name)
     with tempfile.NamedTemporaryFile(dir=config.parent, mode="w", delete=False) as updated:
@@ -40,7 +40,7 @@ def register(name,config,extra=None):
         os.unlink(updated.name)
         raise SystemExit("La configuración cambió. Vuelve a ejecutar el registro.")
     os.replace(updated.name, config)
-    print(f"Reinicia {name} para activar Meridian.")
+    print(f"Reinicia {name} para activar Helion.")
 
 
 register("Claude Desktop", folder / "claude_desktop_config.json")

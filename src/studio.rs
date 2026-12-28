@@ -120,7 +120,7 @@ pub fn launch(
         if local.is_dir() {
             local
         } else {
-            glib::user_data_dir().join("meridian-notes/engines/assets")
+            glib::user_data_dir().join("helion-notes/engines/assets")
         }
     };
     if !base.join("board.js").exists() {
@@ -148,9 +148,9 @@ pub fn launch(
     .map(tr);
     let payload = serde_json::json!({"kind":kind,"source":source,"trial":trial,"labels":labels,"lang":i18n::language()}).to_string();
     let html = include_str!("../engines/editor.html")
-        .replace("MERIDIANDATA", &glib::base64_encode(payload.as_bytes()));
+        .replace("HELIONDATA", &glib::base64_encode(payload.as_bytes()));
     let win = gtk::Window::builder()
-        .title(format!("Meridian Notes · {}", tr(kind)))
+        .title(format!("Helion Notes · {}", tr(kind)))
         .modal(true)
         .transient_for(&parent)
         .default_width(1040)
@@ -167,8 +167,8 @@ pub fn launch(
     let view = web.downgrade();
     let w = win.downgrade();
     let done = Rc::new(done);
-    mgr.register_script_message_handler("meridian", None);
-    mgr.connect_script_message_received(Some("meridian"), move |_, v| {
+    mgr.register_script_message_handler("helion", None);
+    mgr.connect_script_message_received(Some("helion"), move |_, v| {
         let Some(bytes) = v.to_string_as_bytes() else {
             return;
         };
@@ -359,7 +359,7 @@ fn examples_roundtrip() {
 }
 #[test]
 fn local_imports() {
-    let dir = std::env::temp_dir().join(format!("meridian-import-{}", glib::uuid_string_random()));
+    let dir = std::env::temp_dir().join(format!("helion-import-{}", glib::uuid_string_random()));
     std::fs::create_dir(&dir).unwrap();
     let lib: Library = serde_json::from_str(include_str!("../engines/samples.json")).unwrap();
     for (_, b) in &lib.pages[2].blocks {

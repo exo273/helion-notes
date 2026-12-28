@@ -80,7 +80,7 @@ Las buenas ideas suelen empezar con una sola línea.";
             )
         };
         let mut p = Page {
-            title: tr("Bienvenido a Meridian Notes").into(),
+            title: tr("Bienvenido a Helion Notes").into(),
             text,
             cover: true,
             folder: tr("Personal").into(),
@@ -322,12 +322,12 @@ mod tests {
     use super::*;
     #[test]
     fn roundtrip() {
-        let dir = std::env::temp_dir().join(format!("meridian-notes-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("helion-notes-{}", std::process::id()));
         let f = dir.join("pages.json");
         let mut l = Library::load(&f).unwrap();
         l.save(&f).unwrap();
         l = Library::load(&f).unwrap();
-        assert_eq!(l.pages[0].title, "Bienvenido a Meridian Notes");
+        assert_eq!(l.pages[0].title, "Bienvenido a Helion Notes");
         l.pages.push(Page {
             title: "¡Día 🪻!".into(),
             favorite: true,
