@@ -1,22 +1,232 @@
-# Niva Docs
+<div align="center">
+  <img src="niva-docs.svg" width="88" alt="">
+  <h1>Niva Docs</h1>
+  <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
+  Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
+  <p>0.16.0 · Rust · GTK 4 · libadwaita</p>
+  <p><a href="#instalación">Instalación</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
+</div>
 
-Editor de notas para Linux escrito en Rust con GTK 4 y libadwaita. Organiza tus documentos por espacios y cuadernos, crea subpáginas y trabaja con tablas, tarjetas, tableros Kanban, fórmulas y diagramas. Pulsa **Ctrl+P** para exportar un PDF con todas las subpáginas, tarjetas, índice interactivo y marcadores. También puedes exportar la página abierta a HTML desde **Exportar página**.
+![Bitácora de viaje en el editor oscuro de Niva Docs, con pestañas, subpáginas, tarjetas y herramientas de formato a la derecha](docs/editor.png)
 
-La biblioteca se guarda en el equipo con historial local de hasta 30 versiones por página y una copia de recuperación. La sincronización automática o manual con Nextcloud y el acceso de agentes por MCP son opcionales.
+Niva Docs guarda la biblioteca en tu equipo. Puedes escribir, buscar, organizar tareas, repasar fichas y exportar a PDF sin cuenta ni conexión. Si trabajas en varios equipos, puedes sincronizar espacios con **Nextcloud**. Si usas agentes, puedes enviarles fuentes concretas o habilitar consultas de solo lectura mediante **MCP**.
 
-## Compilar e instalar
+## Instalación
 
-Necesitas Rust estable con Cargo, un compilador de C, pkg-config y las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6 y libsoup 3. Graphviz permite usar los diagramas simples.
+### Desde el código fuente
 
-```sh
-cargo test --locked
+Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
+
+En CachyOS o Arch Linux, si aún no tienes estas dependencias, puedes instalarlas con Pacman. Si ya gestionas Rust con rustup, omite el paquete `rust`.
+
+```bash
+sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz
+```
+
+Con acceso al repositorio, ejecuta lo siguiente como usuario normal.
+
+```bash
+git clone https://github.com/exo273/niva-docs.git
+cd niva-docs
 cargo build --release --locked
-cp target/release/niva-docs ./niva-docs
+cp "${CARGO_TARGET_DIR:-target}/release/niva-docs" ./niva-docs
 ./instalar.sh
 ```
 
-Para probar la app con una biblioteca independiente, ejecuta `./ejemplos.sh` después de compilar y copiar el ejecutable.
+Abre **Niva Docs** desde el menú de aplicaciones o ejecuta `~/.local/bin/niva-docs`. El instalador añade el ejecutable, el lanzador, el icono y los recursos de los editores a tu perfil de usuario. Los motores web ya están compilados. Para instalar la aplicación no necesitas Node.js ni npm.
 
-El repositorio incluye los recursos web locales de los editores de bloques y sus licencias en `engines/`. Solo se necesita npm si quieres reconstruir esos recursos.
+### Desde un paquete compilado
 
-Consulta el [manual en español](LEEME.md) para configurar Nextcloud, los agentes y los permisos de lectura.
+Si tienes el paquete para CachyOS x86-64, instala las bibliotecas de ejecución indicadas arriba, extrae el archivo y ejecuta `./instalar.sh` dentro de la carpeta `NivaDocs`. El repositorio Git contiene el código fuente y los recursos. El ejecutable se incluye en el paquete compilado.
+
+Para **actualizar**, cierra Niva, haz una [copia de la biblioteca](#datos-y-recuperación) y repite la instalación con el paquete nuevo. Si compilaste desde Git, ejecuta `git pull --ff-only` y repite los pasos desde `cargo build`.
+
+## Primeros pasos
+
+Para explorar la aplicación con una biblioteca de ejemplo independiente, ejecuta lo siguiente después de instalar.
+
+```bash
+~/.local/bin/niva-ejemplos
+```
+
+Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Taller de diagramas**, pulsa **Editar** sobre un bloque para ver su fuente. Abre Niva normalmente cuando quieras trabajar en tu biblioteca personal.
+
+### Crea tu primer cuaderno
+
+1. Elige un espacio o crea uno con **Nuevo espacio**. Puedes separar, por ejemplo, estudios y trabajo.
+2. Pulsa **Ctrl+N**, escribe el título y pulsa **Intro**. En **Info**, asigna un nombre de cuaderno. Las páginas con el mismo nombre de cuaderno se agrupan en la biblioteca.
+3. Escribe `/` en una línea vacía para insertar un bloque. Elige **Página** para crear una subpágina o **Tarjeta** para mostrarla con vista previa. Vuelve a la página superior con **Alt+↑**.
+4. En **Estilo**, elige una ilustración o una imagen local y pulsa **Usar como portada del cuaderno**.
+5. Pulsa **Ctrl+H** y abre **Cuadernos**. Puedes alternar entre cuadrícula y lista. Niva recuerda la vista elegida.
+
+![Biblioteca de cuadernos con portadas ilustradas y vistas previas de las páginas](docs/cuadernos.png)
+
+## Escritura y organización
+
+**Navegación.** Abre varias páginas en pestañas, marca favoritas y consulta las tareas del espacio. El índice lateral muestra la jerarquía de páginas y los encabezados del documento. **Ctrl+K** busca por título, cuaderno y contenido, incluidas las subpáginas.
+
+**Enlaces internos.** Escribe `[[`, elige una página y pulsa **Intro**. Ábrela con **Ctrl+clic**. El destino conserva los enlaces entrantes y el vínculo sigue funcionando si cambia el título. Una referencia a otra nota y una subpágina tienen usos distintos. Solo las subpáginas y tarjetas forman parte de la jerarquía que se exporta a PDF.
+
+**Edición por bloques.** Arrastra el tirador ⠿ del margen para mover un párrafo, una tabla o un bloque completo. Haz clic en él para insertar, duplicar, reordenar o eliminar. En **Formato → Más opciones** puedes convertir un párrafo en página o tarjeta.
+
+**Listas y tareas.** Escribe `-`, `1.` o `[]` seguido de un espacio. **Intro** continúa la lista, **Tab** cambia el nivel y **Ctrl+Intro** alterna una tarea. Los prefijos `#`, `##`, `###` y `>` seguidos de texto y **Intro** crean títulos, subtítulos, encabezados y citas.
+
+**Formato y diseño.** Selecciona texto para acceder a la barra flotante. El panel derecho reúne estilos de párrafo, alineación, sangría, color y resaltado personalizado. Puedes aplicar **Enfoque**, **Bloque**, **Marco** o **Línea** con un color independiente del texto.
+
+| Diseño de página | Bloques y colecciones |
+| --- | --- |
+| ![Editor claro con portada y cuatro decoraciones de párrafo](docs/decoraciones.png) | ![Selección de texto con barra flotante, tarjeta y colección en vista Kanban](docs/kanban.png) |
+
+La interfaz ofrece los modos **Sistema**, **Claro** y **Oscuro**. Cada página admite su propio tema, fuente, tamaño, interlineado y fondo plano, degradado o de puntos. La galería incluye doce temas y permite guardar combinaciones de papel, borde, texto y fondo exterior. Arrastra la portada para ajustar el encuadre o cambia el zoom entre el 100 y el 250 %.
+
+### Tablas, colecciones y contenido técnico
+
+| Herramienta | Qué puedes hacer |
+| --- | --- |
+| Tablas | Editar celdas, ordenar por columna, mover filas, ajustar alineación y formato numérico, copiar y pegar TSV desde Calc. Hasta 200 filas y 24 columnas de texto simple, sin fórmulas de hoja de cálculo. |
+| Colecciones | Alternar entre tabla, galería y Kanban sobre los mismos registros. Arrastrar fichas entre Pendiente, En curso y Listo. |
+| Código | Editar con números de línea, sangría automática y resaltado de sintaxis mediante GtkSourceView. |
+| Diagramas | Crear esquemas sencillos con Graphviz y exportarlos a SVG, o editar diagramas Mermaid. |
+| Matemáticas | Escribir expresiones TeX y previsualizarlas con MathJax. No se procesan documentos LaTeX completos. |
+| Pizarrón | Dibujar con Excalidraw y conservar la fuente editable junto a la vista previa. |
+| Imágenes y archivos | Importar PNG, JPEG, `.mmd`, `.mermaid`, `.tex` y `.excalidraw` de hasta 32 MiB mediante **Insertar → Imagen o archivo fuente**. |
+
+Mermaid, MathJax y Excalidraw se ejecutan localmente en WebKitGTK. Guarda el bloque para actualizar su vista previa. Las fotos insertadas se ajustan a un máximo de 1600 × 1200 y se almacenan como PNG. Conserva los originales si necesitas la resolución completa.
+
+## Estudio
+
+### Fichas y repaso espaciado
+
+Abre una página y pulsa **Estudiar**. Escribe una pregunta y una respuesta o selecciona antes un fragmento para usarlo como respuesta. Las fichas quedan vinculadas a la página y se repasan por espacio. En **Mis fichas** puedes corregirlas o eliminarlas.
+
+Pulsa **Mostrar respuesta** y califica cuánto te costó recordarla. Los botones indican el próximo intervalo. Para una ficha nueva se aplican estos plazos.
+
+| Otra vez | Difícil | Bien | Fácil |
+| --- | --- | --- | --- |
+| 10 minutos | 1 día | 2 días | 4 días |
+
+Los siguientes intervalos se ajustan según el repaso anterior. Las fichas funcionan sin IA y su progreso se guarda en el equipo.
+
+### Asistente de estudio y escritura
+
+1. Pulsa **IA** en la barra de selección o **Estudiar → Asistente IA**.
+2. Elige **Selección**, **Página** o **Cuaderno** y una tarea entre resumen, esquema, preguntas, fichas, redacción o consulta libre.
+3. Abre **Ver fuentes** para revisar los títulos y el texto que recibirá el proveedor. El límite es de 50 000 caracteres. Si lo superas, reduce el alcance.
+4. Envía la solicitud, revisa la respuesta y comprueba las citas. Puedes editar la propuesta antes de guardarla.
+
+**Crear nota** añade enlaces a las fuentes proporcionadas. **Reemplazar selección** inserta texto plano y guarda antes una versión de la página. **Guardar fichas** acepta una pareja por línea con el formato `pregunta | respuesta`. Las fichas se vinculan a la página abierta.
+
+> [!IMPORTANT]
+> Al enviar fuentes al asistente compartes ese texto con el proveedor elegido, aunque el espacio no esté habilitado para MCP. Las imágenes y las páginas de la papelera se excluyen. Cambiar de tarea, alcance o proveedor borra la propuesta de la ventana.
+
+## Exportación
+
+| Formato | Alcance y contenido |
+| --- | --- |
+| **PDF** · Ctrl+P | Página abierta y sus subpáginas y tarjetas visibles, en orden jerárquico. Incluye portada si está activa, texto seleccionable, decoraciones, imágenes, tablas y vistas previas. |
+| **HTML** · Exportar página | Página activa con formato básico, tablas, decoraciones y vistas previas estáticas. La portada y el contenido de las subpáginas quedan fuera. |
+
+El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión. Si hay subpáginas, incluye índice interactivo, marcadores anidados y navegación para volver al índice o subir un nivel. Para exportar solo una rama, abre su página principal antes de pulsar **Ctrl+P**.
+
+## Nextcloud
+
+Cada espacio se configura por separado. Puedes utilizar una carpeta gestionada por el cliente de escritorio o una carpeta WebDAV existente en Nextcloud.
+
+1. Selecciona un espacio y abre **Nextcloud** en la barra izquierda.
+2. Elige la carpeta local sincronizada o pega la URL HTTPS de WebDAV que muestra Nextcloud en Archivos. Para WebDAV, GNOME gestiona la autenticación mediante GVfs. Evita incluir credenciales en la URL.
+3. Pulsa **Sincronizar ahora**. En el segundo equipo, crea un espacio vacío del mismo nombre, selecciona la misma carpeta y sincroniza.
+4. Activa **Sincronización automática** si quieres que Niva compruebe los cambios al iniciar, después de editar y cada minuto mientras esté abierta. Vuelve a la biblioteca para aplicar las descargas.
+
+Se guarda un JSON por espacio con las páginas, la papelera, las imágenes insertadas y los bloques editables. Las portadas externas, las fichas de estudio, el historial local, las preferencias del escritorio y los permisos MCP quedan fuera.
+
+**Si hay un conflicto**, la sincronización automática se detiene para ese espacio. Pulsa **Sincronizar ahora** y compara las páginas que difieren. Puedes descargar una copia o elegir qué versión de todo el espacio conservar. La otra queda en un espacio local independiente. Niva no fusiona ediciones simultáneas.
+
+## Chat y agentes
+
+Abre **Chat y agentes** para elegir proveedor. Puedes conversar, adjuntar el texto de la página abierta o consultar un espacio habilitado para MCP. El chat conserva hasta 16 000 caracteres de historial reciente para dar contexto al siguiente mensaje. Cambiar de modo conserva ese contexto. Usa el botón de limpiar para empezar otra conversación.
+
+| Proveedor | Cómo se conecta |
+| --- | --- |
+| Codex | Ejecuta `codex exec` con la sesión de la CLI, en modo efímero y de solo lectura, con consola y búsqueda web desactivadas. |
+| Kiro Crew | Usa `kirocrew chat -m -` con la sesión, herramientas y permisos del agente instalado. |
+| Claude Desktop, Antigravity y Cursor | **Copiar y abrir** lleva el mensaje al portapapeles y abre el cliente. Pégalo allí y revísalo antes de enviarlo. Para usar la respuesta en el asistente, pégala en la vista editable. |
+| Hermes Agent | Requiere su servidor de API. La dirección inicial es `http://127.0.0.1:8642/v1` y el modelo es `hermes-agent`. |
+| DeepSeek | Usa una clave de API introducida en la ventana o la variable `DEEPSEEK_API_KEY`. El servicio puede generar cargos. |
+| Personalizado | Admite servidores compatibles con Chat Completions. Indica la URL base, el modelo y, si corresponde, la clave. Para conexiones remotas usa HTTPS. |
+
+Las claves introducidas en la ventana se descartan al cerrarla o cambiar de proveedor. El botón de guardar conserva la dirección y el modelo. Para consultas con herramientas, el servidor HTTP debe admitirlas o tener su propia conexión MCP.
+
+### Servidor MCP de solo lectura
+
+Niva expone `niva_search` y `niva_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
+
+- Para registrar Niva en los clientes compatibles instalados, revisa y ejecuta [`./conectar-agentes.py`](conectar-agentes.py) con Python 3 después de instalar. El script modifica las configuraciones detectadas de Codex, Claude Desktop, Cursor, Antigravity y Kiro. Reinicia los clientes.
+- Para configurar otro cliente manualmente, usa una ruta absoluta y adapta este ejemplo al formato de su configuración.
+
+```json
+{
+  "mcpServers": {
+    "niva": {
+      "command": "/home/usuario/.local/bin/niva-docs",
+      "args": ["--mcp"]
+    }
+  }
+}
+```
+
+Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Niva solo regulan sus propias herramientas.
+
+## Datos y recuperación
+
+Los espacios comparten un archivo local. El directorio conserva el nombre `liria` por compatibilidad con versiones anteriores. Si no has definido `XDG_DATA_HOME`, encontrarás los datos en `~/.local/share/liria/`.
+
+| Archivo o carpeta | Contenido |
+| --- | --- |
+| `documentos.json` | Biblioteca, espacios, páginas, bloques, imágenes insertadas y vistas previas. |
+| `recuperacion.json` | Copia local que Niva ofrece recuperar si falta el archivo principal o está dañado. |
+| `versiones/` | Hasta 30 versiones automáticas y manuales por página. |
+| `fichas.json` | Preguntas, respuestas y fechas de repaso locales. Puede conservar fichas de páginas eliminadas. |
+| `antes-nextcloud-*` | Copias locales previas a una importación desde Nextcloud. |
+
+En **Info → Guardar versión** puedes crear un punto de restauración. En **Historial de versiones**, elige una fecha para abrirla como copia o restaurar el contenido y diseño anteriores. La restauración conserva la ubicación actual de la página.
+
+> [!TIP]
+> Para hacer una copia de seguridad, cierra Niva y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/liria/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Niva guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
+
+## Atajos
+
+| Acción | Teclas |
+| --- | --- |
+| Nueva página · Guardar · Biblioteca | Ctrl+N · Ctrl+S · Ctrl+H |
+| Buscar en la barra lateral · Abrir buscador rápido | Ctrl+F · Ctrl+K |
+| Alternar panel izquierdo · derecho | Ctrl+L · Ctrl+R |
+| Pestaña siguiente · anterior · cerrar | Ctrl+Tab · Ctrl+Mayús+Tab · Ctrl+W |
+| Volver a la página superior | Alt+↑ |
+| Insertar un bloque o buscar una acción | Ctrl+Espacio o `/` en una línea vacía |
+| Crear un enlace interno · Abrirlo | `[[` · Ctrl+clic |
+| Negrita · Cursiva · Subrayado | Ctrl+B · Ctrl+I · Ctrl+U |
+| Aumentar · reducir sangría de lista | Tab · Mayús+Tab |
+| Marcar o desmarcar una tarea | Ctrl+Intro |
+| Mover un párrafo | Alt+Mayús+↑ o Alt+Mayús+↓ |
+| Deshacer · Rehacer | Ctrl+Z · Ctrl+Y |
+| Exportar a PDF | Ctrl+P |
+
+## Desarrollo
+
+El proyecto usa Rust y GTK para la interfaz. Los editores de Mermaid, MathJax y Excalidraw utilizan recursos locales de [`engines/`](engines/). El resto de la aplicación se encuentra en [`src/`](src/).
+
+```bash
+cargo fmt --check
+cargo test --locked
+NIVA_EJEMPLOS=1 cargo run --locked
+```
+
+Para reconstruir únicamente los recursos web, instala Node.js y npm y ejecuta los siguientes comandos desde la raíz del repositorio.
+
+```bash
+cd engines
+npm ci
+bash prepare.sh
+```
+
+Consulta el [manual de uso](LEEME.md) para ver ejemplos de diagramas, los ajustes de cada agente y los pasos de recuperación. Las [licencias de los componentes web](engines/licenses/) se distribuyen junto con sus recursos.
