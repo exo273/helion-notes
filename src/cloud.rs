@@ -95,7 +95,7 @@ pub fn watch(u: &Rc<Ui>, button: &Button) {
             let button = button.clone();
             app.cloud.waiting.borrow_mut().remove(&id);
             app.cloud.busy.set(true);
-            button.set_tooltip_text(Some("Sincronizando…"));
+            button.set_tooltip_text(Some(tr("Sincronizando…")));
             glib::spawn_future_local(async move {
                 let res = sync(&app, None, id, &binding.uri, false, true).await;
                 app.cloud.busy.set(false);
@@ -161,7 +161,7 @@ fn remap(p: &mut Page, ids: &HashMap<usize, usize>, space: usize) {
                 *i = *j
             } else {
                 *i = usize::MAX;
-                *title = "Página no disponible".into()
+                *title = tr("Página no disponible").into()
             }
         }
     }
@@ -197,9 +197,9 @@ fn snapshot(l: &Library) -> Res<Vec<u8>> {
     serde_json::to_vec(&copy).map_err(|e| e.to_string())
 }
 fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
-    let remote = Library::parse(data).map_err(|_| "Archivo de Meridian inválido o vacío")?;
+    let remote = Library::parse(data).map_err(|_| tr("Archivo de Meridian inválido o vacío"))?;
     if remote.spaces != [local.spaces[local.active].clone()] {
-        return Err("El archivo corresponde a otro espacio.".into());
+        return Err(tr("El archivo corresponde a otro espacio.").into());
     }
     let mut out = local.clone();
     if fork {
@@ -240,7 +240,7 @@ fn merge(local: &Library, data: &[u8], fork: bool) -> Res<Library> {
             _ => false,
         });
         if p.image.is_some() || invalid {
-            return Err("Datos externos incompatibles".into());
+            return Err(tr("Datos externos incompatibles").into());
         }
         p.local_id = originals
             .get(i)
@@ -282,9 +282,9 @@ fn folder(s: &str) -> Res<gio::File> {
     let addr = s
         .strip_prefix("https://")
         .or_else(|| s.strip_prefix("davs://"))
-        .ok_or("Usa la URL HTTPS de WebDAV o selecciona una carpeta.")?;
+        .ok_or(tr("Usa la URL HTTPS de WebDAV o selecciona una carpeta."))?;
     if addr.starts_with('/') || addr.is_empty() || addr.contains(['?', '#', '@']) {
-        return Err("Usa una URL WebDAV sin contraseña ni parámetros.".into());
+        return Err(tr("Usa una URL WebDAV sin contraseña ni parámetros.").into());
     }
     Ok(gio::File::for_uri(&format!("davs://{addr}")))
 }
@@ -334,14 +334,14 @@ fn comparison(local: &Library, remote: &Library) -> String {
 }
 async fn resolve(win: &gtk::Window, local: &Library, remote: &[u8]) -> Res<bool> {
     let here = Library::parse(&snapshot(local)?).map_err(|e| e.to_string())?;
-    let there = Library::parse(remote).map_err(|_| "Archivo remoto no válido.")?;
+    let there = Library::parse(remote).map_err(|_| tr("Archivo remoto no válido."))?;
     if here.spaces != there.spaces {
-        return Err("El archivo corresponde a otro espacio.".into());
+        return Err(tr("El archivo corresponde a otro espacio.").into());
     }
     let dialog = gtk::AlertDialog::builder()
         .message(format!("Cambios simultáneos en «{}»", here.spaces[0]))
         .detail(comparison(&here, &there))
-        .buttons(["Cancelar", "Usar este equipo", "Usar Nextcloud"])
+        .buttons([tr("Cancelar"), tr("Usar este equipo"), tr("Usar Nextcloud")])
         .cancel_button(0)
         .default_button(0)
         .modal(true)
@@ -349,7 +349,7 @@ async fn resolve(win: &gtk::Window, local: &Library, remote: &[u8]) -> Res<bool>
     match dialog.choose_future(Some(win)).await {
         Ok(1) => Ok(true),
         Ok(2) => Ok(false),
-        _ => Err("Conflicto pendiente. No se sustituyó ninguna versión.".into()),
+        _ => Err(tr("Conflicto pendiente. No se sustituyó ninguna versión.").into()),
     }
 }
 fn conflict_copy(local: &Library, remote: &[u8], keep_local: bool) -> Res<Library> {
@@ -383,7 +383,7 @@ async fn exchange(
         Ok(v) => v,
         Err(e) if e.matches(gio::IOErrorEnum::NotFound) => {
             if fork || empty || !base.is_empty() {
-                return Err("No se encontró el archivo remoto. Comprueba la carpeta y el nombre del espacio.".into());
+                return Err(tr("No se encontró el archivo remoto. Comprueba la carpeta y el nombre del espacio.").into());
             }
             let f = file
                 .create_future(gio::FileCreateFlags::PRIVATE, glib::Priority::DEFAULT)
@@ -399,7 +399,7 @@ async fn exchange(
             if let Some(e) = error {
                 return Err(e.to_string());
             }
-            return Ok((None, a, "Espacio subido".into()));
+            return Ok((None, a, tr("Espacio subido").into()));
         }
         Err(e) => return Err(e.to_string()),
     };
@@ -410,20 +410,20 @@ async fn exchange(
         plan(base, &a, &b, empty)
     };
     match choice {
-        Plan::Same => Ok((None, a, "Todo al día".into())),
+        Plan::Same => Ok((None, a, tr("Todo al día").into())),
         Plan::Push => {
-            let tag = tag.as_deref().ok_or(
+            let tag = tag.as_deref().ok_or(tr(
                 "El servidor no permite comprobar cambios. No se sobrescribió el archivo.",
-            )?;
+            ))?;
             file.replace_contents_future(local, Some(tag), false, gio::FileCreateFlags::PRIVATE)
                 .await
                 .map_err(|(_, e)| e.to_string())?;
-            Ok((None, a, "Cambios subidos".into()))
+            Ok((None, a, tr("Cambios subidos").into()))
         }
         Plan::Pull => Ok((
             Some(Incoming::Pull(data.to_vec())),
             b,
-            "Cambios descargados".into(),
+            tr("Cambios descargados").into(),
         )),
         Plan::Conflict => Ok((
             Some(Incoming::Conflict {
@@ -431,7 +431,7 @@ async fn exchange(
                 tag,
             }),
             b,
-            "Conflicto resuelto · copia local conservada".into(),
+            tr("Conflicto resuelto · copia local conservada").into(),
         )),
     }
 }
@@ -444,7 +444,7 @@ async fn sync(
     automatic: bool,
 ) -> Res<String> {
     if !u.save() {
-        return Err("No se pudo guardar la biblioteca.".into());
+        return Err(tr("No se pudo guardar la biblioteca.").into());
     }
     let dir = folder(uri)?;
     let mut l = u.lib.borrow().clone();
@@ -461,10 +461,10 @@ async fn sync(
     let old = read(&path);
     let base = if old.uri == uri { &old.base } else { "" };
     if empty && !base.is_empty() && !fork {
-        return Err(
-            "El espacio local está vacío. Usa Descargar copia para recuperar las notas remotas."
-                .into(),
-        );
+        return Err(tr(
+            "El espacio local está vacío. Usa Descargar copia para recuperar las notas remotas.",
+        )
+        .into());
     }
     if dir.has_uri_scheme("davs") {
         let op = win.map(|w| gtk::MountOperation::new(Some(w)));
@@ -481,25 +481,26 @@ async fn sync(
     u.cloud.waiting.borrow_mut().remove(&id);
     if let Some(incoming) = data {
         if matches!(incoming, Incoming::Conflict { .. }) && win.is_none() {
-            return Err(
-                "Cambios simultáneos. Pulsa Sincronizar ahora para elegir una versión.".into(),
-            );
+            return Err(tr(
+                "Cambios simultáneos. Pulsa Sincronizar ahora para elegir una versión.",
+            )
+            .into());
         }
         if win.is_none() && (!u.home.is_visible() || !ready(u)) {
             u.cloud.waiting.borrow_mut().insert(id);
-            return Ok("Descarga pendiente · vuelve a Documentos".into());
+            return Ok(tr("Descarga pendiente · vuelve a Documentos").into());
         }
         let mut upload = None;
         let mut next = match incoming {
             Incoming::Pull(data) => merge(&l, &data, fork)?,
             Incoming::Conflict { remote, tag } => {
-                let win = win.ok_or("Conflicto pendiente")?;
+                let win = win.ok_or(tr("Conflicto pendiente"))?;
                 let keep = resolve(win, &l, &remote).await?;
                 let next = conflict_copy(&l, &remote, keep)?;
                 if keep {
-                    let etag = tag.ok_or(
+                    let etag = tag.ok_or(tr(
                         "El servidor no permite comprobar cambios. No se sobrescribió el archivo.",
-                    )?;
+                    ))?;
                     upload = Some((etag, remote, snapshot(&l)?));
                 } else {
                     let (latest, _) = file
@@ -508,7 +509,7 @@ async fn sync(
                         .map_err(|e| e.to_string())?;
                     if hash(&latest) != base {
                         return Err(
-                            "Nextcloud cambió mientras elegías. Vuelve a sincronizar.".into()
+                            tr("Nextcloud cambió mientras elegías. Vuelve a sincronizar.").into(),
                         );
                     }
                 }
@@ -531,7 +532,7 @@ async fn sync(
             || u.dirty.get()
             || serde_json::to_vec(&*u.lib.borrow()).ok() != serde_json::to_vec(&l).ok()
         {
-            return Err("La biblioteca cambió. Vuelve a sincronizar.".into());
+            return Err(tr("La biblioteca cambió. Vuelve a sincronizar.").into());
         }
         l.save(
             &u.file
@@ -559,7 +560,7 @@ async fn sync(
                     || p.blocks != q.blocks
                     || p.styles != q.styles
                 {
-                    versions::record(&l, &u.file, p, "Antes de Nextcloud")
+                    versions::record(&l, &u.file, p, tr("Antes de Nextcloud"))
                         .map_err(|e| e.to_string())?;
                 }
             }
@@ -612,7 +613,9 @@ pub fn dialog(u: &Rc<Ui>) {
     let id = u.lib.borrow().active;
     row.append(&label(&u.lib.borrow().spaces[id], "brand"));
     let info = label(
-        "Este espacio incluye la papelera. Elige una carpeta sincronizada o pega la dirección WebDAV de Nextcloud.",
+        tr(
+            "Este espacio incluye la papelera. Elige una carpeta sincronizada o pega la dirección WebDAV de Nextcloud.",
+        ),
         "subdued",
     );
     info.set_wrap(true);
@@ -624,7 +627,7 @@ pub fn dialog(u: &Rc<Ui>) {
         .text(read(&path).uri)
         .build();
     row.append(&entry);
-    let choose = Button::with_label("Elegir carpeta sincronizada…");
+    let choose = Button::with_label(tr("Elegir carpeta sincronizada…"));
     row.append(&choose);
     let w = win.downgrade();
     let e = entry.clone();
@@ -643,7 +646,7 @@ pub fn dialog(u: &Rc<Ui>) {
         }
     });
     let state = label(
-        "La primera sincronización crea un archivo por espacio.",
+        tr("La primera sincronización crea un archivo por espacio."),
         "subdued",
     );
     state.set_wrap(true);
@@ -651,12 +654,14 @@ pub fn dialog(u: &Rc<Ui>) {
     if let Some(Ok(s) | Err(s)) = u.cloud.reports.borrow().get(&id) {
         state.set_text(s)
     }
-    let auto = gtk::CheckButton::with_label("Sincronización automática");
+    let auto = gtk::CheckButton::with_label(tr("Sincronización automática"));
     let existing = read(&path);
     auto.set_active(existing.uri.is_empty() || existing.automatic);
     row.append(&auto);
     let desc = label(
-        "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Meridian esté abierto. Las descargas se aplican al volver a la biblioteca.",
+        tr(
+            "Sube los cambios tras una pausa y revisa el servidor cada minuto mientras Meridian esté abierto. Las descargas se aplican al volver a la biblioteca.",
+        ),
         "subdued",
     );
     desc.set_wrap(true);
@@ -669,7 +674,7 @@ pub fn dialog(u: &Rc<Ui>) {
         let Some(app) = weak.upgrade() else { return };
         let mut saved = read(&path);
         if saved.uri.is_empty() {
-            status.set_text("Pulsa Sincronizar ahora para conectar el espacio.");
+            status.set_text(tr("Pulsa Sincronizar ahora para conectar el espacio."));
             return;
         }
         if saved.automatic == check.is_active() {
@@ -677,7 +682,7 @@ pub fn dialog(u: &Rc<Ui>) {
         }
         if app.cloud.busy.get() {
             check.set_active(saved.automatic);
-            status.set_text("Espera a que termine la sincronización.");
+            status.set_text(tr("Espera a que termine la sincronización."));
             return;
         }
         saved.automatic = check.is_active();
@@ -689,15 +694,18 @@ pub fn dialog(u: &Rc<Ui>) {
         app.cloud.polled.borrow_mut().remove(&id);
         app.cloud.waiting.borrow_mut().remove(&id);
         status.set_text(if saved.automatic {
-            "Sincronización automática activada."
+            tr("Sincronización automática activada.")
         } else {
-            "Sincronización automática en pausa."
+            tr("Sincronización automática en pausa.")
         });
     });
     let line = Row::new(Horizontal, 8);
     line.set_homogeneous(true);
     row.append(&line);
-    for (name, fork) in [("Descargar copia", true), ("Sincronizar ahora", false)] {
+    for (name, fork) in [
+        (tr("Descargar copia"), true),
+        (tr("Sincronizar ahora"), false),
+    ] {
         let b = Button::with_label(name);
         if !fork {
             b.add_css_class("suggested-action")
@@ -710,7 +718,7 @@ pub fn dialog(u: &Rc<Ui>) {
         bind(&b, u, move |u| {
             let Some(w) = w.upgrade() else { return };
             if u.cloud.busy.replace(true) {
-                state.set_text("Ya hay una sincronización en curso.");
+                state.set_text(tr("Ya hay una sincronización en curso."));
                 return;
             }
             let automatic = auto.is_active();
@@ -719,7 +727,7 @@ pub fn dialog(u: &Rc<Ui>) {
             let uri = e.text().trim().to_owned();
             w.set_sensitive(false);
             w.set_deletable(false);
-            state.set_text("Sincronizando…");
+            state.set_text(tr("Sincronizando…"));
             glib::spawn_future_local(async move {
                 let res = sync(&u, Some(&w), id, &uri, fork, automatic).await;
                 u.cloud.busy.set(false);

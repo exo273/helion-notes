@@ -94,7 +94,7 @@ impl Ui {
             title.set_tooltip_text(Some(p.name()));
             bind(&title, self, move |u| u.open(id));
             group.append(&title);
-            let close = icon("window-close-symbolic", "Cerrar pestaña");
+            let close = icon("window-close-symbolic", tr("Cerrar pestaña"));
             bind(&close, self, move |u| u.close_tab(id));
             group.append(&close);
             tabs.strip.append(&group);
@@ -176,7 +176,8 @@ impl Ui {
                     .any(|(_, b)| matches!(b,blocks::Block::Link(id,_) if *id==lib.current))
             {
                 if first {
-                    self.outline.append(&label("Enlaces entrantes", "section"));
+                    self.outline
+                        .append(&label(tr("Enlaces entrantes"), "section"));
                     first = false;
                 }
                 let btn = item("insert-link-symbolic", p.name());
@@ -295,15 +296,15 @@ pub fn palette(u: &Rc<Ui>, link: Option<i32>) {
         .default_width(550)
         .default_height(432)
         .title(if link.is_some() {
-            "Enlazar página"
+            tr("Enlazar página")
         } else {
-            "Abrir página"
+            tr("Abrir página")
         })
         .build();
     let col = Row::new(Vertical, 10);
     col.add_css_class("finder");
     let input = Entry::builder()
-        .placeholder_text("Buscar por título, cuaderno o contenido…")
+        .placeholder_text(tr("Buscar por título, cuaderno o contenido…"))
         .build();
     col.append(&input);
     let list = gtk::ListBox::new();
@@ -311,7 +312,7 @@ pub fn palette(u: &Rc<Ui>, link: Option<i32>) {
     let pane = scroll(&list);
     col.append(&pane);
     col.append(&label(
-        "↑ ↓  Seleccionar      Intro  Confirmar      Esc  Cancelar",
+        tr("↑ ↓  Seleccionar      Intro  Confirmar      Esc  Cancelar"),
         "subdued",
     ));
     dlg.set_child(Some(&col));
@@ -337,7 +338,7 @@ pub fn palette(u: &Rc<Ui>, link: Option<i32>) {
         rows.select_row(rows.row_at_index(0).as_ref());
         pane.vadjustment().set_value(0.);
     };
-    list.set_placeholder(Some(&label("No hay páginas coincidentes", "subdued")));
+    list.set_placeholder(Some(&label(tr("No hay páginas coincidentes"), "subdued")));
     refresh(&input);
     input.connect_changed(refresh);
     let weak = Rc::downgrade(u);
@@ -404,10 +405,10 @@ fn link_at(view: &TextView, x: i32, y: i32) -> Option<usize> {
     at.tags().iter().find_map(|t| target(&t.name()?))
 }
 pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
-    let find = icon("system-search-symbolic", "Abrir página · Ctrl+K");
+    let find = icon("system-search-symbolic", tr("Abrir página · Ctrl+K"));
     bind(&find, u, |u| palette(u, None));
     bar.pack_start(&find);
-    let add = icon("list-add-symbolic", "Nueva página · Ctrl+N");
+    let add = icon("list-add-symbolic", tr("Nueva página · Ctrl+N"));
     bind(&add, u, |u| u.create());
     u.tabs.bar.append(&add);
     let weak = Rc::downgrade(u);
@@ -452,7 +453,7 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
             {
                 tip.set_text(Some(&format!("Ctrl + clic para abrir «{}»", page.name())));
             } else {
-                tip.set_text(Some("Página no disponible"));
+                tip.set_text(Some(tr("Página no disponible")));
             }
             true
         });
@@ -479,7 +480,7 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
             if ok {
                 u.open(id)
             } else {
-                u.status.set_text("Enlace no disponible");
+                u.status.set_text(tr("Enlace no disponible"));
             }
         }
     });

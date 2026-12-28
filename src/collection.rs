@@ -18,19 +18,23 @@ impl Default for Collection {
     fn default() -> Self {
         Self {
             mode: 0,
-            title: "Colección".into(),
+            title: tr("Colección").into(),
             records: vec![Record::default()],
         }
     }
 }
 impl Collection {
     pub fn rows(&self) -> table::Cells {
-        let mut rows = vec![vec!["Título".into(), "Detalle".into(), "Estado".into()]];
+        let mut rows = vec![vec![
+            tr("Título").into(),
+            tr("Detalle").into(),
+            tr("Estado").into(),
+        ]];
         rows.extend(self.records.iter().map(|x| {
             vec![
                 x.name.as_str().into(),
                 x.note.as_str().into(),
-                STATES[x.status.min(2)].into(),
+                tr(STATES[x.status.min(2)]).into(),
             ]
         }));
         rows
@@ -52,7 +56,7 @@ impl Board {
     fn entry(self: &Rc<Self>, u: &Rc<Ui>, i: usize, k: usize, s: &str) -> Entry {
         let e = Entry::builder()
             .text(s)
-            .placeholder_text(["Título", "Detalle", "Colección"][k])
+            .placeholder_text([tr("Título"), tr("Detalle"), tr("Colección")][k])
             .width_chars(5)
             .hexpand(true)
             .has_frame(false)
@@ -107,7 +111,7 @@ impl Board {
                 lane.add_css_class("lane");
                 lane.add_css_class(["todo", "doing", "done"][state]);
                 let n = c.records.iter().filter(|r| r.status == state).count();
-                lane.append(&label(&format!("{name}   {n}"), "heading"));
+                lane.append(&label(&format!("{}   {n}", tr(name)), "heading"));
                 grid.attach(&lane, state as i32, 0, 1, 1);
                 let target = gtk::DropTarget::new(String::static_type(), gdk::DragAction::MOVE);
                 target.set_propagation_phase(gtk::PropagationPhase::Capture);
@@ -142,7 +146,7 @@ impl Board {
             card.set_valign(gtk::Align::Start);
             let name = self.entry(u, i, 0, &r.name);
             let note = self.entry(u, i, 1, &r.note);
-            let del = icon("edit-delete-symbolic", "Eliminar ficha");
+            let del = icon("edit-delete-symbolic", tr("Eliminar ficha"));
             let weak = Rc::downgrade(self);
             bind(&del, u, move |u| {
                 if let Some(b) = weak.upgrade() {
@@ -158,7 +162,7 @@ impl Board {
             if mode == 2 {
                 let grip = label("⠿", "subdued");
                 grip.set_cursor_from_name(Some("grab"));
-                grip.set_tooltip_text(Some("Arrastrar a otra columna"));
+                grip.set_tooltip_text(Some(tr("Arrastrar a otra columna")));
                 let drag = gtk::DragSource::new();
                 drag.set_actions(gdk::DragAction::MOVE);
                 let s = format!("{}{i}", self.token);
@@ -178,7 +182,7 @@ impl Board {
                 row.append(&note)
             }
             if mode != 2 {
-                let dd = gtk::DropDown::from_strings(&STATES);
+                let dd = gtk::DropDown::from_strings(&STATES.map(tr));
                 dd.set_selected(r.status.min(2) as u32);
                 let (weak, ui) = (Rc::downgrade(self), Rc::downgrade(u));
                 dd.connect_selected_notify(move |dd| {
@@ -211,7 +215,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, mode: usize) {
         body: body.clone(),
         token: format!("meridian-{}-", glib::monotonic_time()),
     });
-    let dd = gtk::DropDown::from_strings(&["Tabla", "Galería", "Kanban"]);
+    let dd = gtk::DropDown::from_strings(&[tr("Tabla"), tr("Galería"), "Kanban"]);
     dd.set_selected(mode.min(2) as u32);
     let b = board.clone();
     let weak = Rc::downgrade(u);
@@ -222,7 +226,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data, mode: usize) {
         }
     });
     tools.append(&dd);
-    let add = Button::with_label("+ Ficha");
+    let add = Button::with_label(&format!("+ {}", tr("Ficha")));
     tools.append(&add);
     let b = board.clone();
     bind(&add, u, move |u| {

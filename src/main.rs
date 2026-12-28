@@ -1,3 +1,6 @@
+mod i18n;
+mod spell;
+use crate::i18n::tr;
 mod agents;
 mod blocks;
 mod cards;
@@ -144,16 +147,16 @@ impl Ui {
             "user-trash-symbolic"
         });
         self.trash.set_tooltip_text(Some(if p.trash {
-            "Restaurar página"
+            tr("Restaurar página")
         } else {
-            "Mover a la papelera"
+            tr("Mover a la papelera")
         }));
         self.crumb.set_text(&format!(
             "{}   /   {}",
             if p.trash {
-                "Papelera"
+                tr("Papelera")
             } else if p.folder.is_empty() {
-                "Documentos"
+                tr("Documentos")
             } else {
                 &p.folder
             },
@@ -197,14 +200,21 @@ impl Ui {
             Ok(()) => {
                 self.cloud.saved(self.lib.borrow().active);
                 self.dirty.set(false);
+                let count = self.current().text.split_whitespace().count();
                 self.status.set_text(&format!(
-                    "Guardado  ·  {} palabras",
-                    self.current().text.split_whitespace().count()
+                    "{}  ·  {} {}",
+                    tr("Guardado"),
+                    count,
+                    if count == 1 {
+                        tr("palabra")
+                    } else {
+                        tr("palabras")
+                    }
                 ));
                 true
             }
             Err(e) => {
-                self.status.set_text("Error al guardar");
+                self.status.set_text(tr("Error al guardar"));
                 self.status.set_tooltip_text(Some(&e.to_string()));
                 false
             }
@@ -316,7 +326,7 @@ fn build(app: &adw::Application) {
     }
     let mut lib = match loaded {
         Ok(_) if examples() && !file.exists() => {
-            serde_json::from_str(include_str!("../engines/samples.json")).expect("Ejemplos")
+            serde_json::from_str(include_str!("../engines/samples.json")).expect(tr("Ejemplos"))
         }
         Ok(l) => l,
         Err(e) => {
@@ -351,30 +361,30 @@ fn build(app: &adw::Application) {
         .build();
     let bar = gtk::HeaderBar::new();
     win.set_titlebar(Some(&bar));
-    let back = icon("go-home-symbolic", "Inicio · Ctrl+H");
+    let back = icon("go-home-symbolic", tr("Inicio · Ctrl+H"));
     bar.pack_start(&back);
-    let up = icon("go-up-symbolic", "Volver a la página superior · Alt+↑");
+    let up = icon("go-up-symbolic", tr("Volver a la página superior · Alt+↑"));
     bar.pack_start(&up);
-    let appearance = gtk::DropDown::from_strings(&["Sistema", "Claro", "Oscuro"]);
+    let appearance = gtk::DropDown::from_strings(&[tr("Sistema"), tr("Claro"), tr("Oscuro")]);
     appearance.set_selected(lib.appearance.min(2));
-    appearance.set_tooltip_text(Some("Apariencia de Meridian"));
+    appearance.set_tooltip_text(Some(tr("Apariencia de Meridian")));
     appearance.add_css_class("flat");
     bar.pack_end(&appearance);
-    let left = icon("sidebar-show-symbolic", "Biblioteca · Ctrl+L");
-    let right = icon("sidebar-show-right-symbolic", "Formato · Ctrl+R");
-    let star = icon("non-starred-symbolic", "Favorito");
-    let trash = icon("user-trash-symbolic", "Mover a la papelera");
-    let undo = icon("edit-undo-symbolic", "Deshacer texto");
-    let redo = icon("edit-redo-symbolic", "Rehacer texto");
+    let left = icon("sidebar-show-symbolic", tr("Biblioteca · Ctrl+L"));
+    let right = icon("sidebar-show-right-symbolic", tr("Formato · Ctrl+R"));
+    let star = icon("non-starred-symbolic", tr("Favorito"));
+    let trash = icon("user-trash-symbolic", tr("Mover a la papelera"));
+    let undo = icon("edit-undo-symbolic", tr("Deshacer texto"));
+    let redo = icon("edit-redo-symbolic", tr("Rehacer texto"));
     let export = gtk::MenuButton::builder()
         .icon_name("document-save-as-symbolic")
-        .tooltip_text("Exportar página")
+        .tooltip_text(tr("Exportar página"))
         .css_classes(["flat"])
         .build();
     let pop = gtk::Popover::new();
     let menu = Row::new(Vertical, 3);
-    let pdf = item("x-office-document-symbolic", "Exportar a PDF");
-    let html = item("text-html-symbolic", "Exportar a HTML");
+    let pdf = item("x-office-document-symbolic", tr("Exportar a PDF"));
+    let html = item("text-html-symbolic", tr("Exportar a HTML"));
     menu.append(&pdf);
     menu.append(&html);
     pop.set_child(Some(&menu));
@@ -411,25 +421,25 @@ fn build(app: &adw::Application) {
     brand.append(&label("Meridian", "brand"));
     rail.append(&brand);
     let space = gtk::MenuButton::builder()
-        .label("Mi espacio")
+        .label(tr("Mi espacio"))
         .css_classes(["space"])
         .build();
     rail.append(&space);
-    let addspace = item("list-add-symbolic", "Nuevo espacio");
-    let create = item("list-add-symbolic", "Nueva página");
+    let addspace = item("list-add-symbolic", tr("Nuevo espacio"));
+    let create = item("list-add-symbolic", tr("Nueva página"));
     create.add_css_class("create");
     create.remove_css_class("flat");
     rail.append(&create);
     let query = gtk::SearchEntry::builder()
-        .placeholder_text("Buscar en tus notas")
+        .placeholder_text(tr("Buscar en tus notas"))
         .build();
     rail.append(&query);
     let nav = vec![
-        item("view-app-grid-symbolic", "Documentos"),
-        item("starred-symbolic", "Favoritos"),
-        item("user-trash-symbolic", "Papelera"),
-        item("folder-symbolic", "Cuadernos"),
-        item("checkbox-checked-symbolic", "Tareas"),
+        item("view-app-grid-symbolic", tr("Documentos")),
+        item("starred-symbolic", tr("Favoritos")),
+        item("user-trash-symbolic", tr("Papelera")),
+        item("folder-symbolic", tr("Cuadernos")),
+        item("checkbox-checked-symbolic", tr("Tareas")),
     ];
     for n in &nav {
         rail.append(n)
@@ -437,14 +447,14 @@ fn build(app: &adw::Application) {
     rail.append(&addspace);
     let cloud = item("folder-remote-symbolic", "Nextcloud");
     rail.append(&cloud);
-    let study_button = item("accessories-dictionary-symbolic", "Estudiar");
+    let study_button = item("accessories-dictionary-symbolic", tr("Estudiar"));
     rail.append(&study_button);
-    let chat = item("user-available-symbolic", "Chat y agentes");
+    let chat = item("user-available-symbolic", tr("Chat y agentes"));
     rail.append(&chat);
     let library = Row::new(Vertical, 4);
     let folder_list = Row::new(Vertical, 3);
     library.append(&folder_list);
-    library.append(&label("Documentos", "section"));
+    library.append(&label(tr("Documentos"), "section"));
     let list = Row::new(Vertical, 2);
     library.append(&list);
     let library_pane = scroll(&library);
@@ -465,7 +475,7 @@ fn build(app: &adw::Application) {
     cover.add_css_class("cover");
     page.append(&cover);
     let title = Entry::builder()
-        .placeholder_text("Sin título")
+        .placeholder_text(tr("Sin título"))
         .has_frame(false)
         .css_classes(["entrytitle"])
         .build();
@@ -502,15 +512,15 @@ fn build(app: &adw::Application) {
     home.add_css_class("home");
     row.append(&home);
     let head = Row::new(Horizontal, 8);
-    let heading = label("Documentos", "brand");
+    let heading = label(tr("Documentos"), "brand");
     heading.set_hexpand(true);
     heading.set_ellipsize(gtk::pango::EllipsizeMode::End);
     head.append(&heading);
-    let newbook = item("folder-new-symbolic", "Nuevo cuaderno");
+    let newbook = item("folder-new-symbolic", tr("Nuevo cuaderno"));
     newbook.set_hexpand(false);
     head.append(&newbook);
-    let tile = icon("view-grid-symbolic", "Portadas");
-    let lines = icon("view-list-symbolic", "Lista");
+    let tile = icon("view-grid-symbolic", tr("Portadas"));
+    let lines = icon("view-list-symbolic", tr("Lista"));
     head.append(&tile);
     head.append(&lines);
     home.append(&head);
@@ -536,16 +546,18 @@ fn build(app: &adw::Application) {
     row.append(&inspector);
     let stats = label("", "subdued");
     let move_to = gtk::MenuButton::builder()
-        .label("Mover a otro espacio")
+        .label(tr("Mover a otro espacio"))
         .build();
-    let folder = Entry::builder().placeholder_text("Sin cuaderno").build();
+    let folder = Entry::builder()
+        .placeholder_text(tr("Sin cuaderno"))
+        .build();
     let u = Rc::new(Ui {
         versions: Default::default(),
         tabs,
         cloud: Default::default(),
         panels: gtk::Stack::builder().vhomogeneous(false).build(),
         active_table: Default::default(),
-        cell_label: label("Celda", "section"),
+        cell_label: label(tr("Celda"), "section"),
         live: RefCell::new(vec![]),
         history: RefCell::default(),
         children,
@@ -590,6 +602,7 @@ fn build(app: &adw::Application) {
         folder_list,
         filter: RefCell::new(String::new()),
     });
+    spell::wire(&u, &bar);
     bind(&u.up, &u, |u| u.ascend());
     let weak = Rc::downgrade(&u);
     appearance.connect_selected_notify(move |d| {
@@ -615,14 +628,14 @@ fn build(app: &adw::Application) {
     library::wire(&u, &back, &newbook, &addspace, &tile, &lines);
     let style = inspector::build(&u, &tools);
     cover::wire(&u);
-    let banner = item("image-x-generic-symbolic", "Mostrar u ocultar portada");
+    let banner = item("image-x-generic-symbolic", tr("Mostrar u ocultar portada"));
     banner.add_css_class("insert");
     style.append(&banner);
     bind(&banner, &u, |u| {
         u.change(|p| p.cover = !p.cover);
         u.sync()
     });
-    let choose = item("folder-open-symbolic", "Elegir imagen");
+    let choose = item("folder-open-symbolic", tr("Elegir imagen"));
     choose.add_css_class("insert");
     style.append(&choose);
     let parent = win.downgrade();
@@ -635,7 +648,7 @@ fn build(app: &adw::Application) {
         let filters = gio::ListStore::new::<gtk::FileFilter>();
         filters.append(&filter);
         let dialog = gtk::FileDialog::builder()
-            .title("Elegir portada")
+            .title(tr("Elegir portada"))
             .filters(&filters)
             .modal(true)
             .build();
@@ -653,7 +666,7 @@ fn build(app: &adw::Application) {
                 u.cover.load(&u.current());
                 u.sync();
             } else {
-                u.status.set_text("Imagen no válida")
+                u.status.set_text(tr("Imagen no válida"))
             }
         });
     });
@@ -1171,6 +1184,9 @@ fn build(app: &adw::Application) {
     }
 }
 fn main() {
+    i18n::init();
+    // Before GTK or application worker threads start, localize native dialogs too.
+    unsafe { std::env::set_var("LANGUAGE", i18n::language()) };
     if std::env::args().nth(1).as_deref() == Some("--mcp") {
         mcp::serve();
         return;

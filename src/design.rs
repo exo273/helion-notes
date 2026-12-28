@@ -104,9 +104,9 @@ impl Design {
             self.preview.remove(&w);
         }
         let name = if p.colors.iter().any(Option::is_some) {
-            "Personalizado"
+            tr("Personalizado")
         } else {
-            NAMES.get(p.theme).copied().unwrap_or("Sistema")
+            tr(NAMES.get(p.theme).copied().unwrap_or("Sistema"))
         };
         self.preview
             .append(&miniature("theme-preview", name, p.name()));
@@ -129,7 +129,7 @@ impl Design {
         for (i, (name, colors)) in u.lib.borrow().palettes.iter().enumerate() {
             let row = Row::new(Horizontal, 4);
             let b = item("applications-graphics-symbolic", name);
-            let del = icon("edit-delete-symbolic", "Quitar estilo guardado");
+            let del = icon("edit-delete-symbolic", tr("Quitar estilo guardado"));
             let values = colors.clone();
             bind(&b, u, move |u| {
                 u.change(|p| p.colors = values.clone().map(Some));
@@ -151,17 +151,17 @@ impl Design {
         let tile = Button::builder()
             .child(&self.preview)
             .css_classes(["open-themes"])
-            .tooltip_text("Ver galería de temas")
+            .tooltip_text(tr("Ver galería de temas"))
             .build();
         parent.append(&tile);
         bind(&tile, u, gallery);
-        let open = item("view-grid-symbolic", "Galería de temas");
+        let open = item("view-grid-symbolic", tr("Galería de temas"));
         open.add_css_class("insert");
         bind(&open, u, gallery);
         parent.append(&open);
         typography(u, parent);
-        let parent = &details(parent, "Colores y temas guardados");
-        for (i, name) in ["Papel", "Borde", "Texto", "Fondo exterior"]
+        let parent = &details(parent, tr("Colores y temas guardados"));
+        for (i, name) in [tr("Papel"), tr("Borde"), tr("Texto"), tr("Fondo exterior")]
             .into_iter()
             .enumerate()
         {
@@ -175,7 +175,7 @@ impl Design {
                 .css_classes(["paint"])
                 .build();
             b.set_widget_name(&format!("sw{i}"));
-            let reset = icon("edit-undo-symbolic", "Restaurar color del tema");
+            let reset = icon("edit-undo-symbolic", tr("Restaurar color del tema"));
             bind(&reset, u, move |u| {
                 u.change(|p| p.colors[i] = None);
                 u.sync()
@@ -213,11 +213,11 @@ impl Design {
         }
         let line = Row::new(Horizontal, 6);
         let name = Entry::builder()
-            .placeholder_text("Nombre del tema")
+            .placeholder_text(tr("Nombre del tema"))
             .max_length(32)
             .hexpand(true)
             .build();
-        let save = icon("document-save-symbolic", "Guardar estos colores");
+        let save = icon("document-save-symbolic", tr("Guardar estos colores"));
         line.append(&name);
         line.append(&save);
         parent.append(&line);
@@ -306,14 +306,14 @@ fn gallery(u: &Rc<Ui>) {
     let dialog = gtk::Window::builder()
         .modal(true)
         .transient_for(&win)
-        .title("Galería de temas")
+        .title(tr("Galería de temas"))
         .default_width(790)
         .default_height(610)
         .build();
     let header = gtk::HeaderBar::new();
     dialog.set_titlebar(Some(&header));
     let filter = gtk::SearchEntry::builder()
-        .placeholder_text("Buscar tema")
+        .placeholder_text(tr("Buscar tema"))
         .build();
     header.pack_start(&filter);
     let content = Row::new(Vertical, 12);
@@ -324,7 +324,7 @@ fn gallery(u: &Rc<Ui>) {
         .column_spacing(14)
         .build();
     content.append(&grid);
-    let empty = label("No hay temas con ese nombre.", "subdued");
+    let empty = label(tr("No hay temas con ese nombre."), "subdued");
     empty.set_visible(false);
     content.append(&empty);
     let pane = scroll(&content);
@@ -336,8 +336,12 @@ fn gallery(u: &Rc<Ui>) {
         .filter(|c| *c != '\u{fffc}')
         .take(140)
         .collect::<String>();
-    let snippet = snippet.trim().lines().next().unwrap_or("Una idea para hoy");
-    let mut choices: Vec<_> = NAMES.iter().map(|n| (n.to_string(), None)).collect();
+    let snippet = snippet
+        .trim()
+        .lines()
+        .next()
+        .unwrap_or(tr("Una idea para hoy"));
+    let mut choices: Vec<_> = NAMES.iter().map(|n| (tr(n).to_string(), None)).collect();
     for (name, values) in &u.lib.borrow().palettes {
         choices.push((name.clone(), Some(values.clone())));
     }
@@ -431,12 +435,18 @@ fn details(parent: &Row, title: &str) -> Row {
     box_
 }
 fn typography(u: &Rc<Ui>, parent: &Row) {
-    let options = details(parent, "Tipografía y fondo");
+    let options = details(parent, tr("Tipografía y fondo"));
     for (index, (name, values)) in [
-        ("Fuente", ["Sans", "Serif", "Mono"]),
-        ("Tamaño", ["11 pt", "12 pt", "15 pt"]),
-        ("Interlineado", ["Corto", "Normal", "Amplio"]),
-        ("Fondo exterior", ["Plano", "Degradado", "Puntos"]),
+        (tr("Fuente"), ["Sans", "Serif", "Mono"]),
+        (tr("Tamaño"), ["11 pt", "12 pt", "15 pt"]),
+        (
+            tr("Interlineado"),
+            [tr("Corto"), tr("Normal"), tr("Amplio")],
+        ),
+        (
+            tr("Fondo exterior"),
+            [tr("Plano"), tr("Degradado"), tr("Puntos")],
+        ),
     ]
     .iter()
     .enumerate()

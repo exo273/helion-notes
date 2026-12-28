@@ -291,11 +291,11 @@ impl Ui {
             self.filter.borrow().clone()
         } else {
             [
-                "Todos los documentos",
-                "Favoritos",
-                "Papelera",
-                "Cuadernos",
-                "Tareas",
+                tr("Todos los documentos"),
+                tr("Favoritos"),
+                tr("Papelera"),
+                tr("Cuadernos"),
+                tr("Tareas"),
             ][mode]
                 .into()
         };
@@ -333,7 +333,7 @@ impl Ui {
         self.grid
             .set_max_children_per_line(if lib.compact { 1 } else { 6 });
         if !books.is_empty() {
-            self.folder_list.append(&label("Cuadernos", "section"));
+            self.folder_list.append(&label(tr("Cuadernos"), "section"));
         }
         let mut covers = Vec::new();
         for (folder, ids) in books {
@@ -357,9 +357,9 @@ impl Ui {
                         "{} {}",
                         ids.len(),
                         if ids.len() == 1 {
-                            "página"
+                            tr("página")
                         } else {
-                            "páginas"
+                            tr("páginas")
                         }
                     ),
                     lib.compact,
@@ -388,20 +388,23 @@ impl Ui {
             if home && mode != 3 {
                 let detail = if mode == 4 {
                     format!(
-                        "{} pendientes   ·   {} listas",
+                        "{} {}   ·   {} {}",
                         p.text.matches('☐').count(),
-                        p.text.matches('☑').count()
+                        tr("Pendientes"),
+                        p.text.matches('☑').count(),
+                        tr("completas")
                     )
                 } else {
                     format!(
-                        "{}{}   ·   {} palabras",
+                        "{}{}   ·   {} {}",
                         if p.favorite { "★  " } else { "" },
                         if p.folder.is_empty() {
-                            "Sin cuaderno"
+                            tr("Sin cuaderno")
                         } else {
                             &p.folder
                         },
-                        p.text.split_whitespace().count()
+                        p.text.split_whitespace().count(),
+                        tr("palabras")
                     )
                 };
                 let c = card(p, p.name(), &detail, lib.compact);
@@ -416,14 +419,14 @@ impl Ui {
         }
         self.blank.set_visible(self.grid.first_child().is_none());
         self.blank.set_text(if !q.is_empty() {
-            "No hay resultados en este espacio."
+            tr("No hay resultados en este espacio.")
         } else {
             match mode {
-                1 => "Marca una página con la estrella para verla aquí.",
-                2 => "La papelera está vacía.",
-                3 => "Crea un cuaderno para agrupar tus páginas.",
-                4 => "Añade casillas en el editor para ver las páginas con tareas.",
-                _ => "Crea tu primera página con Ctrl + N.",
+                1 => tr("Marca una página con la estrella para verla aquí."),
+                2 => tr("La papelera está vacía."),
+                3 => tr("Crea un cuaderno para agrupar tus páginas."),
+                4 => tr("Añade casillas en el editor para ver las páginas con tareas."),
+                _ => tr("Crea tu primera página con Ctrl + N."),
             }
         });
     }
@@ -458,9 +461,9 @@ pub fn wire(
             };
             let dlg = gtk::Window::builder()
                 .title(if space {
-                    "Nuevo espacio"
+                    tr("Nuevo espacio")
                 } else {
-                    "Nuevo cuaderno"
+                    tr("Nuevo cuaderno")
                 })
                 .transient_for(&w)
                 .modal(true)
@@ -474,14 +477,14 @@ pub fn wire(
             let e = Entry::builder()
                 .width_chars(32)
                 .max_length(40)
-                .placeholder_text("Nombre")
+                .placeholder_text(tr("Nombre"))
                 .activates_default(true)
                 .build();
             col.append(&e);
             let go = Button::with_label(if space {
-                "Crear espacio"
+                tr("Crear espacio")
             } else {
-                "Crear cuaderno y primera página"
+                tr("Crear cuaderno y primera página")
             });
             go.add_css_class("suggested-action");
             col.append(&go);

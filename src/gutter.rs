@@ -52,7 +52,7 @@ pub fn wire(u: &Rc<Ui>, area: &gtk::Overlay) {
         .halign(gtk::Align::Start)
         .valign(gtk::Align::Start)
         .css_classes(["block-grip", "flat"])
-        .tooltip_text("Arrastra para mover · Clic para ver opciones")
+        .tooltip_text(tr("Arrastra para mover · Clic para ver opciones"))
         .visible(false)
         .build();
     grip.set_cursor_from_name(Some("grab"));
@@ -60,11 +60,11 @@ pub fn wire(u: &Rc<Ui>, area: &gtk::Overlay) {
     let menu = Row::new(Vertical, 2);
     let current = Rc::new(Cell::new(0));
     for (sym, title, key) in [
-        ("list-add-symbolic", "Insertar debajo", "add"),
-        ("edit-copy-symbolic", "Duplicar bloque", "copy"),
-        ("go-up-symbolic", "Subir", "up"),
-        ("go-down-symbolic", "Bajar", "down"),
-        ("user-trash-symbolic", "Eliminar bloque", "delete"),
+        ("list-add-symbolic", tr("Insertar debajo"), "add"),
+        ("edit-copy-symbolic", tr("Duplicar bloque"), "copy"),
+        ("go-up-symbolic", tr("Subir"), "up"),
+        ("go-down-symbolic", tr("Bajar"), "down"),
+        ("user-trash-symbolic", tr("Eliminar bloque"), "delete"),
     ] {
         let button = item(sym, title);
         let line = current.clone();

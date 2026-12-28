@@ -13,7 +13,11 @@ pub enum Block {
 impl Block {
     pub fn table() -> Self {
         Self::Table(vec![
-            vec!["Concepto".into(), "Detalle".into(), "Estado".into()],
+            vec![
+                tr("Concepto").into(),
+                tr("Detalle").into(),
+                tr("Estado").into(),
+            ],
             vec!["".into(); 3],
             vec!["".into(); 3],
         ])
@@ -184,12 +188,12 @@ impl Ui {
         let initial = data.borrow().clone();
         let text = label(
             match &initial {
-                Block::Collection(_) => "Colección",
-                Block::Link(..) => "Subpágina",
-                Block::Table(_) => "Tabla",
-                Block::Code(..) => "Código",
-                Block::Media(m) => &m.kind,
-                Block::Diagram(_) => "Diagrama",
+                Block::Collection(_) => tr("Colección"),
+                Block::Link(..) => tr("Subpágina"),
+                Block::Table(_) => tr("Tabla"),
+                Block::Code(..) => tr("Código"),
+                Block::Media(m) => tr(&m.kind),
+                Block::Diagram(_) => tr("Diagrama"),
             },
             "heading",
         );
@@ -198,8 +202,8 @@ impl Ui {
         tools.set_hexpand(true);
         header.append(&tools);
         for (name, hint, down) in [
-            ("go-up-symbolic", "Subir bloque", false),
-            ("go-down-symbolic", "Bajar bloque", true),
+            ("go-up-symbolic", tr("Subir bloque"), false),
+            ("go-down-symbolic", tr("Bajar bloque"), true),
         ] {
             let btn = icon(name, hint);
             header.append(&btn);
@@ -211,11 +215,11 @@ impl Ui {
                 }
             });
         }
-        let copy = icon("edit-copy-symbolic", "Copiar contenido");
+        let copy = icon("edit-copy-symbolic", tr("Copiar contenido"));
         header.append(&copy);
         let del = icon(
             "edit-delete-symbolic",
-            "Eliminar bloque · Ctrl+Z para recuperar",
+            tr("Eliminar bloque · Ctrl+Z para recuperar"),
         );
         header.append(&del);
         let d = data.clone();
@@ -246,14 +250,14 @@ impl Ui {
                     let btn = self.child_button(*i, p);
                     body.append(&btn);
                     *data.borrow_mut() = Block::Link(*i, p.name().into());
-                    text.set_text(if p.card { "Tarjeta" } else { "Página" });
+                    text.set_text(if p.card { tr("Tarjeta") } else { tr("Página") });
                     copy.set_visible(false);
                 } else {
                     body.append(&label(&format!("{old} · Página no disponible"), "subdued"))
                 }
-                del.set_tooltip_text(Some(
+                del.set_tooltip_text(Some(tr(
                     "Quitar el enlace. Se conserva la página en el índice.",
-                ));
+                )));
             }
             Block::Table(_) => table::build(self, &tools, &body, &data),
             Block::Diagram(_) => diagram::build(self, &tools, &body, &data),

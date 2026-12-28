@@ -12,7 +12,7 @@ const DECISION: &str =
     "TB\nBorrador -> ¿Listo?\n¿Listo? -> Publicar\n¿Listo? -> Corregir -> Borrador";
 fn graph(s: &str) -> Result<String, String> {
     if s.len() > 6000 {
-        return Err("El diagrama supera los 6000 bytes".into());
+        return Err(tr("El diagrama supera los 6000 bytes").into());
     }
     let mut lines = s
         .lines()
@@ -74,10 +74,10 @@ edge [color="#9486be",penwidth=1.8,arrowsize=0.75];
         }
     }
     if nodes.len() > 50 || count > 80 {
-        return Err("Máximo 50 nodos y 80 conexiones".into());
+        return Err(tr("Máximo 50 nodos y 80 conexiones").into());
     }
     if nodes.is_empty() {
-        return Err("Escribe una conexión, por ejemplo Idea -> Plan".into());
+        return Err(tr("Escribe una conexión, por ejemplo Idea -> Plan").into());
     }
     Ok(out + "}")
 }
@@ -89,18 +89,20 @@ pub fn render(s: &str) -> Result<Vec<u8>, String> {
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
         .spawn()
-        .map_err(|_| "Se necesita Graphviz para dibujar")?;
+        .map_err(|_| tr("Se necesita Graphviz para dibujar"))?;
     let ok = child
         .stdin
         .take()
         .unwrap()
         .write_all(src.as_bytes())
         .is_ok();
-    let result = child.wait_with_output().map_err(|_| "No se pudo dibujar")?;
+    let result = child
+        .wait_with_output()
+        .map_err(|_| tr("No se pudo dibujar"))?;
     if ok && result.status.success() {
         Ok(result.stdout)
     } else {
-        Err("Revisa las conexiones".into())
+        Err(tr("Revisa las conexiones").into())
     }
 }
 fn preview(r: &Row, s: &str, height: i32) -> bool {
@@ -149,7 +151,7 @@ fn edit(u: &Rc<Ui>, d: &Data, body: &Row) {
     };
     let w = gtk::Window::builder()
         .transient_for(&parent)
-        .title("Editar diagrama")
+        .title(tr("Editar diagrama"))
         .default_width(720)
         .default_height(570)
         .modal(true)
@@ -169,10 +171,10 @@ fn edit(u: &Rc<Ui>, d: &Data, body: &Row) {
     let buf = text.buffer();
     buf.set_text(&source(d));
     for (title, template) in [
-        ("Proceso", FLOW),
-        ("Árbol", TREE),
-        ("Ciclo", CYCLE),
-        ("Decisión", DECISION),
+        (tr("Proceso"), FLOW),
+        (tr("Árbol"), TREE),
+        (tr("Ciclo"), CYCLE),
+        (tr("Decisión"), DECISION),
     ] {
         let b = Button::with_label(title);
         let buf = buf.clone();
@@ -197,7 +199,7 @@ fn edit(u: &Rc<Ui>, d: &Data, body: &Row) {
     plot.add_css_class("plot");
     col.append(&plot);
     preview(&plot, &source(d), 210);
-    let save = Button::with_label("Aplicar diagrama");
+    let save = Button::with_label(tr("Aplicar diagrama"));
     save.add_css_class("suggested-action");
     col.append(&save);
     let pending = Rc::new(RefCell::new(None::<glib::SourceId>));
@@ -242,10 +244,10 @@ fn edit(u: &Rc<Ui>, d: &Data, body: &Row) {
     w.present();
 }
 pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data) {
-    let b = Button::with_label("Editar");
+    let b = Button::with_label(tr("Editar"));
     b.add_css_class("flat");
     tools.append(&b);
-    let save = icon("document-save-as-symbolic", "Guardar SVG");
+    let save = icon("document-save-as-symbolic", tr("Guardar SVG"));
     tools.append(&save);
     let data = d.clone();
     bind(&save, u, move |u| {
@@ -253,7 +255,7 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data) {
             return;
         };
         let Ok(svg) = render(&source(&data)) else {
-            u.status.set_text("Error de Graphviz");
+            u.status.set_text(tr("Error de Graphviz"));
             return;
         };
         let weak = Rc::downgrade(u);
@@ -268,9 +270,9 @@ pub fn build(u: &Rc<Ui>, tools: &Row, body: &Row, d: &Data) {
                     if path.extension().is_some_and(|s| s == "svg")
                         && std::fs::write(path, svg).is_ok()
                     {
-                        u.status.set_text("Diagrama guardado")
+                        u.status.set_text(tr("Diagrama guardado"))
                     } else {
-                        u.status.set_text("No se pudo guardar el SVG")
+                        u.status.set_text(tr("No se pudo guardar el SVG"))
                     }
                 }
             });
