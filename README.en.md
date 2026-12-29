@@ -1,18 +1,37 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Language</strong><br>
-  <a href="README.md">Español</a> · <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>A notebook and document editor for Linux</strong></p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#install">Installation</a> · <a href="#language">Language and spelling</a> · <a href="#start">Getting started</a> · <a href="#study">Study</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat and agents</a> · <a href="#shortcuts">Keyboard shortcuts</a></p>
+  <p><strong>Notes · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
+
+<p align="center"><a href="README.md">Español</a> · <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#install">Installation</a> · <a href="#language">Language and spelling</a> · <a href="#start">Getting started</a> · <a href="#study">Study</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat and agents</a> · <a href="#shortcuts">Keyboard shortcuts</a></p>
 
 Write in blocks, link pages and turn notes into flashcards. Your library stays on your computer.
 
 Write, search, manage tasks, review cards and export to PDF offline without an account. Sync and AI features are optional.
 
-![A notebook and document editor for Linux](docs/editor.png)
+[Editable example · MD](showcase/en/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.en.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/en/dark/notes.webp">
+  <img src="showcase/en/light/notes.webp" width="100%" alt="Notebooks with illustrated covers">
+</picture>
+
+### AppImage · Flatpak
+
+These release candidates are in private testing. Work on copies of your files. Building requires access to the app repository and Helion Core.
+
+**AppImage** · Allow execution in file properties, then double-click the file.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+GNOME 51 is installed separately if needed. Sandboxing may restrict local agents and shared folders. If you received a TAR archive, extract it first. Local packages are unsigned.
 
 <a name="install"></a>
 
@@ -345,3 +364,11 @@ bash prepare.sh
 ```
 
 [src/](src/) · [engines/](engines/) · [Spanish manual](LEEME.md) · [Licenses](engines/licenses/)
+
+## Repositories
+
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.en.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.en.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.en.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.en.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.en.md) · [Helion Core](https://github.com/exo273/helion-core)
+
+How does Helion handle your files? Start with the samples. If something changes, share your version, distribution and steps to reproduce it with fictional data.
+
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)

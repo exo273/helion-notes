@@ -1,18 +1,37 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Taal</strong><br>
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <strong>Nederlands</strong> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>Een editor voor documenten en notitieboeken voor Linux</strong></p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#install">Installatie</a> · <a href="#language">Taal en spelling</a> · <a href="#start">Aan de slag</a> · <a href="#study">Studeren</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat en agents</a> · <a href="#shortcuts">Sneltoetsen</a></p>
+  <p><strong>Notities · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
+
+<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <strong>Nederlands</strong> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#install">Installatie</a> · <a href="#language">Taal en spelling</a> · <a href="#start">Aan de slag</a> · <a href="#study">Studeren</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat en agents</a> · <a href="#shortcuts">Sneltoetsen</a></p>
 
 Schrijf in blokken, koppel pagina’s en maak leerkaarten van je notities. Je bibliotheek blijft op je computer.
 
 Je kunt zonder account offline schrijven, zoeken, taken beheren, leerkaarten oefenen en naar PDF exporteren. Synchronisatie en AI zijn optioneel.
 
-![Een editor voor documenten en notitieboeken voor Linux](docs/editor.png)
+[Bewerkbaar voorbeeld · MD](showcase/nl/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.nl.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/nl/dark/notes.webp">
+  <img src="showcase/nl/light/notes.webp" width="100%" alt="Notitieboeken met geïllustreerde omslag">
+</picture>
+
+### AppImage · Flatpak
+
+Deze versies worden in besloten kring getest. Werk met kopieën van je bestanden. Om te bouwen heb je toegang nodig tot de repository van de app en tot Helion Core.
+
+**AppImage** · Sta uitvoering toe in de bestandseigenschappen en dubbelklik op het bestand.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+GNOME 51 wordt zo nodig apart geïnstalleerd. De sandbox kan lokale agents en gedeelde mappen beperken. Pak een eventueel TAR-archief eerst uit. De lokale pakketten zijn niet ondertekend.
 
 <a name="install"></a>
 
@@ -345,3 +364,11 @@ bash prepare.sh
 ```
 
 [src/](src/) · [engines/](engines/) · [Spaanse handleiding](LEEME.md) · [Licenties](engines/licenses/)
+
+## Repositories
+
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.nl.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.nl.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.nl.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.nl.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.nl.md) · [Helion Core](https://github.com/exo273/helion-core)
+
+Hoe gaat Helion met je bestanden om? Probeer eerst de voorbeelden. Vermeld bij verschillen de versie, je distributie en de stappen om het probleem met fictieve gegevens te reproduceren.
+
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)

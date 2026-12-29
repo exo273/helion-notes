@@ -1,18 +1,37 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Språk</strong><br>
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>En dokument- och anteckningsredigerare för Linux</strong></p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#install">Installation</a> · <a href="#language">Språk och stavning</a> · <a href="#start">Kom igång</a> · <a href="#study">Studier</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chatt och agenter</a> · <a href="#shortcuts">Kortkommandon</a></p>
+  <p><strong>Anteckningar · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
+
+<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#install">Installation</a> · <a href="#language">Språk och stavning</a> · <a href="#start">Kom igång</a> · <a href="#study">Studier</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chatt och agenter</a> · <a href="#shortcuts">Kortkommandon</a></p>
 
 Skriv i block, länka ihop sidor och skapa övningskort av dina anteckningar. Biblioteket finns kvar på din dator.
 
 Du kan skriva, söka, hantera uppgifter, repetera kort och exportera till PDF utan konto eller internetanslutning. Synkronisering och AI är valfria.
 
-![En dokument- och anteckningsredigerare för Linux](docs/editor.png)
+[Redigerbart exempel · MD](showcase/sv/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.sv.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/sv/dark/notes.webp">
+  <img src="showcase/sv/light/notes.webp" width="100%" alt="Anteckningsböcker med illustrerade covers">
+</picture>
+
+### AppImage · Flatpak
+
+Dessa versionskandidater testas i en sluten grupp. Arbeta med kopior av dina filer. För att bygga behöver du åtkomst till appens kodförråd och Helion Core.
+
+**AppImage** · Tillåt körning i filegenskaperna och dubbelklicka på filen.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+GNOME 51 installeras separat vid behov. Sandlådan kan begränsa lokala agenter och delade mappar. Packa först upp TAR-arkivet om du fått ett sådant. De lokala paketen är inte signerade.
 
 <a name="install"></a>
 
@@ -345,3 +364,11 @@ bash prepare.sh
 ```
 
 [src/](src/) · [engines/](engines/) · [Handbok på spanska](LEEME.md) · [Licenser](engines/licenses/)
+
+## Kodförråd
+
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.sv.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.sv.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.sv.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.sv.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.sv.md) · [Helion Core](https://github.com/exo273/helion-core)
+
+Hur fungerar Helion med dina filer? Börja med exemplen. Ange version, distribution och stegen för att återskapa eventuella skillnader med påhittade data.
+
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)

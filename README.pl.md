@@ -1,18 +1,37 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Język</strong><br>
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>Edytor dokumentów i notatników dla systemu Linux</strong></p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#install">Instalacja</a> · <a href="#language">Język i pisownia</a> · <a href="#start">Pierwsze kroki</a> · <a href="#study">Nauka</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Czat i agenci</a> · <a href="#shortcuts">Skróty klawiszowe</a></p>
+  <p><strong>Notatki · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
+
+<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#install">Instalacja</a> · <a href="#language">Język i pisownia</a> · <a href="#start">Pierwsze kroki</a> · <a href="#study">Nauka</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Czat i agenci</a> · <a href="#shortcuts">Skróty klawiszowe</a></p>
 
 Pisz w blokach, łącz strony i twórz fiszki z notatek. Biblioteka pozostaje na Twoim komputerze.
 
 Bez konta i dostępu do internetu możesz pisać, wyszukiwać, zarządzać zadaniami, powtarzać fiszki i eksportować do PDF. Synchronizacja i funkcje AI są opcjonalne.
 
-![Edytor dokumentów i notatników dla systemu Linux](docs/editor.png)
+[Edytowalny przykład · MD](showcase/pl/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.pl.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/pl/dark/notes.webp">
+  <img src="showcase/pl/light/notes.webp" width="100%" alt="Notebooki z ilustrowanymi okładkami">
+</picture>
+
+### AppImage · Flatpak
+
+Te wersje przedpremierowe są w trakcie zamkniętych testów. Pracuj na kopiach plików. Kompilacja wymaga dostępu do repozytorium aplikacji oraz Helion Core.
+
+**AppImage** · Zezwól na uruchamianie we właściwościach pliku i otwórz go dwukrotnym kliknięciem.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+W razie potrzeby GNOME 51 jest instalowany oddzielnie. Izolacja może ograniczać lokalnych agentów i foldery udostępnione. Najpierw rozpakuj archiwum TAR, jeśli z niego korzystasz. Lokalne pakiety nie są podpisane.
 
 <a name="install"></a>
 
@@ -345,3 +364,11 @@ bash prepare.sh
 ```
 
 [src/](src/) · [engines/](engines/) · [Instrukcja po hiszpańsku](LEEME.md) · [Licencje](engines/licenses/)
+
+## Repozytoria
+
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.pl.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.pl.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.pl.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.pl.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.pl.md) · [Helion Core](https://github.com/exo273/helion-core)
+
+Jak Helion radzi sobie z Twoimi plikami? Zacznij od przykładów. Jeśli zauważysz różnice, podaj wersję, dystrybucję i sposób odtworzenia problemu na fikcyjnych danych.
+
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)

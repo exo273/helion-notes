@@ -1,18 +1,37 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Langue</strong><br>
-  <a href="README.md">Español</a> · <a href="README.en.md">English</a> · <strong>Français</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>Un éditeur de documents et de carnets pour Linux</strong></p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#install">Installation</a> · <a href="#language">Langue et orthographe</a> · <a href="#start">Premiers pas</a> · <a href="#study">Étude</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Discussion et agents</a> · <a href="#shortcuts">Raccourcis clavier</a></p>
+  <p><strong>Notes · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
+
+<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <strong>Français</strong> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#install">Installation</a> · <a href="#language">Langue et orthographe</a> · <a href="#start">Premiers pas</a> · <a href="#study">Étude</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Discussion et agents</a> · <a href="#shortcuts">Raccourcis clavier</a></p>
 
 Rédigez vos notes par blocs, reliez vos pages et créez des fiches de révision. Votre bibliothèque reste sur votre ordinateur.
 
 Même hors ligne et sans compte, vous pouvez écrire, effectuer des recherches, gérer vos tâches, réviser et exporter vos notes en PDF. La synchronisation et les fonctions d’IA sont facultatives.
 
-![Un éditeur de documents et de carnets pour Linux](docs/editor.png)
+[Exemple modifiable · MD](showcase/fr/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.fr.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/fr/dark/notes.webp">
+  <img src="showcase/fr/light/notes.webp" width="100%" alt="Carnets avec couvertures illustrées">
+</picture>
+
+### AppImage · Flatpak
+
+Ces versions candidates sont en phase de test privé. Travaillez sur des copies de vos fichiers. La compilation nécessite un accès au dépôt de l’application et à Helion Core.
+
+**AppImage** · Autorisez l’exécution dans les propriétés du fichier, puis ouvrez-le par un double clic.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+GNOME 51 est installé séparément si nécessaire. Le bac à sable peut limiter les agents locaux et les dossiers partagés. Si vous avez reçu une archive TAR, décompressez-la d’abord. Les paquets locaux ne sont pas signés.
 
 <a name="install"></a>
 
@@ -345,3 +364,11 @@ bash prepare.sh
 ```
 
 [src/](src/) · [engines/](engines/) · [Manuel en espagnol](LEEME.md) · [Licences](engines/licenses/)
+
+## Dépôts
+
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.fr.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.fr.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.fr.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.fr.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.fr.md) · [Helion Core](https://github.com/exo273/helion-core)
+
+Comment Helion traite-t-il vos fichiers ? Essayez les exemples. En cas de différence, indiquez la version, votre distribution et les étapes à suivre pour la reproduire avec des données fictives.
+
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)

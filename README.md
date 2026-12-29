@@ -1,17 +1,35 @@
 <div align="center">
-  <img src="helion-notes.svg" width="88" alt="">
+  <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Idioma</strong><br>
-  <strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
-  <p><strong>Un editor de documentos y cuadernos para Linux.</strong><br>
-  Escribe por bloques, conecta tus páginas y convierte tus apuntes en fichas de estudio.</p>
-  <p>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
-  <p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
+  <p><strong>Notas · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
 
-![Bitácora de viaje en el editor oscuro de Helion Notes, con pestañas, subpáginas, tarjetas y herramientas de formato a la derecha](docs/editor.png)
+<p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+<p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 
 Helion Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organizar tareas, repasar fichas y exportar a PDF sin cuenta ni conexión. Si trabajas en varios equipos, puedes sincronizar espacios con **Nextcloud**. Si usas agentes, puedes enviarles fuentes concretas o habilitar consultas de solo lectura mediante **MCP**.
+
+[Ejemplo editable · MD](showcase/es/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/es/dark/notes.webp">
+  <img src="showcase/es/light/notes.webp" width="100%" alt="Cuadernos con portadas ilustradas">
+</picture>
+
+### AppImage · Flatpak
+
+Estas versiones candidatas se distribuyen en pruebas privadas. Trabaja con copias de tus archivos. Para compilar necesitas acceso al repositorio de la aplicación y a Helion Core.
+
+**AppImage** · Activa el permiso de ejecución en las propiedades del archivo y ábrelo con doble clic.
+
+**Flatpak** · Helion Notes · GNOME 51
+
+```sh
+flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
+```
+
+GNOME 51 se instala por separado si hace falta. El aislamiento puede limitar los agentes locales y las carpetas compartidas. Si recibiste un TAR, extráelo primero. Los paquetes locales no están firmados.
 
 ## Instalación
 
@@ -150,7 +168,7 @@ El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión.
 
 ## Helion Core
 
-La biblioteca privada [Helion Core](https://github.com/exo273/helion-core) comparte el transporte MCP, la configuración de agentes y funciones de sincronización con Docs y Slides. Se necesita acceso al repositorio de Core para compilar. Con Git autenticado puedes usar `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo build --locked`.
+La biblioteca privada [Helion Core](https://github.com/exo273/helion-core) comparte el transporte MCP, la configuración de agentes y funciones de sincronización con Docs, Sheets y Slides. Se necesita acceso al repositorio de Core para compilar. Con Git autenticado puedes usar `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo build --locked`.
 
 En Chat y agentes, la estrella guarda el proveedor para nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
 
@@ -257,12 +275,10 @@ bash prepare.sh
 
 Consulta el [manual de uso](LEEME.md) para ver ejemplos de diagramas, los ajustes de cada agente y los pasos de recuperación. Las [licencias de los componentes web](engines/licenses/) se distribuyen junto con sus recursos.
 
-## Suite Helion
+## Repositorios
 
-[Helion Notes](https://github.com/exo273/helion-notes) · [Helion Docs](https://github.com/exo273/helion-docs) · [Helion Slides](https://github.com/exo273/helion-slides) · Helion Sheets (próximamente)
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.md) · [Helion Core](https://github.com/exo273/helion-core)
 
-[Icono completo](helion-notes.svg) · [Icono tipo sticker](helion-notes-sticker.svg)
+¿Qué tal funciona Helion con tus archivos? Prueba primero los ejemplos. Si encuentras una diferencia, indica la versión, tu distribución y los pasos para repetirla con datos ficticios.
 
-## Recursos del proyecto
-
-[Logo](helion-notes.svg) · [Icono tipo sticker](helion-notes-sticker.svg) · [Convenciones de commits](CONTRIBUTING.md)
+[GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
