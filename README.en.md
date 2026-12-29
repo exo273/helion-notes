@@ -33,7 +33,7 @@ Release candidate. Work on copies of your files.
 flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
 ```
 
-GNOME 51 is installed separately if needed. Sandboxing may restrict local agents and shared folders. If you received a TAR archive, extract it first. Local packages are unsigned.
+GNOME 51 is installed separately if needed. Sandboxing may restrict local agents and shared folders. If you received a TAR archive, extract it first.
 
 <a name="install"></a>
 
@@ -374,6 +374,19 @@ bash prepare.sh
 How does Helion handle your files? Start with the samples. If something changes, share your version, distribution and steps to reproduce it with fictional data.
 
 [GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
+
+## Verify the signature
+
+Download the package and its .sigstore.json file to the same folder. Before opening it, run Cosign 3 with the exact package name. Proceed only if you see `Verified OK`.
+
+```sh
+file='Helion-Notes-1.0.0-rc.2-x86_64.AppImage'
+cosign verify-blob --bundle "$file.sigstore.json" \
+  --certificate-identity 'https://github.com/exo273/helion-notes/.github/workflows/sign.yml@refs/heads/main' \
+  --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' "$file"
+```
+
+[Cosign](https://docs.sigstore.dev/cosign/system_config/installation/) · [Sigstore](.github/workflows/sign.yml)
 
 ## License
 
