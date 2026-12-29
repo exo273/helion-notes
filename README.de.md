@@ -4,6 +4,8 @@
   <p><strong>Notizen · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
 
+**[Herunterladen · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+
 <p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <strong>Deutsch</strong> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Installation</a> · <a href="#language">Sprache und Rechtschreibung</a> · <a href="#start">Erste Schritte</a> · <a href="#study">Lernen</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat und Agenten</a> · <a href="#shortcuts">Tastenkürzel</a></p>
@@ -21,7 +23,7 @@ Schreiben, suchen, Aufgaben verwalten, Karten wiederholen und PDFs exportieren g
 
 ### AppImage · Flatpak
 
-Diese Vorabversionen befinden sich im geschlossenen Test. Arbeiten Sie mit Kopien Ihrer Dateien. Zum Kompilieren benötigen Sie Zugriff auf das Repository der Anwendung und auf Helion Core.
+Vorabversion. Arbeiten Sie mit Kopien Ihrer Dateien.
 
 **AppImage** · Erlauben Sie in den Dateieigenschaften die Ausführung und öffnen Sie die Datei mit einem Doppelklick.
 
@@ -53,7 +55,7 @@ Verwenden Sie unter Arch Linux oder CachyOS den Befehl unten. Überspringen Sie 
 sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz hunspell hunspell-es_es hunspell-en_us
 ```
 
-Führen Sie diese Befehle mit dem Repository-Zugriff als normaler Benutzer aus.
+[Helion Core](vendor/helion-core/) · `vendor/helion-core`
 
 ```bash
 git clone https://github.com/exo273/helion-notes.git
@@ -367,8 +369,16 @@ bash prepare.sh
 
 ## Repositorys
 
-[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.de.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.de.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.de.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.de.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.de.md) · [Helion Core](https://github.com/exo273/helion-core)
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.de.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.de.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.de.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.de.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.de.md) · [Helion Core](vendor/helion-core/)
 
 Wie kommt Helion mit Ihren Dateien zurecht? Probieren Sie zuerst die Beispiele aus. Geben Sie bei Abweichungen die Version, Ihre Distribution und die Schritte zur Reproduktion mit fiktiven Daten an.
 
 [GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
+
+## Lizenz
+
+Helion Suite steht unter der **AGPL-3.0**, damit die Software auch in der Cloud frei bleibt. Wer eine geänderte Fassung verbreitet, muss die Lizenz beibehalten und den zugehörigen Quellcode bereitstellen. Bei einem Netzwerkdienst muss dieser Code allen, die mit der geänderten Fassung über das Netz interagieren, kostenlos angeboten werden. Ihre Dokumente (XLSX, DOCX, PDF usw.) bleiben Ihre eigenen und unterliegen durch die Nutzung der Apps nicht der AGPL.
+
+*Drittkomponenten behalten ihre ursprünglichen Lizenzen.*
+
+[AGPL-3.0-only](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

@@ -4,6 +4,8 @@
   <p><strong>Заметки · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
 
+**[Скачать · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+
 <p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <strong>Русский</strong></p>
 
 <p><a href="#install">Установка</a> · <a href="#language">Язык и правописание</a> · <a href="#start">Первые шаги</a> · <a href="#study">Учёба</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат и агенты</a> · <a href="#shortcuts">Сочетания клавиш</a></p>
@@ -21,7 +23,7 @@
 
 ### AppImage · Flatpak
 
-Эти релиз-кандидаты проходят закрытое тестирование. Работайте с копиями файлов. Для сборки нужен доступ к репозиторию приложения и Helion Core.
+Релиз-кандидат. Работайте с копиями файлов.
 
 **AppImage** · Разрешите запуск в свойствах файла и откройте его двойным щелчком.
 
@@ -53,7 +55,7 @@ Git · Rust 2024 + Cargo · `pkg-config` · GTK ≥ 4.12 · libadwaita ≥ 1.5 �
 sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz hunspell hunspell-es_es hunspell-en_us
 ```
 
-С доступом к репозиторию запустите эти команды как обычный пользователь.
+[Helion Core](vendor/helion-core/) · `vendor/helion-core`
 
 ```bash
 git clone https://github.com/exo273/helion-notes.git
@@ -367,8 +369,16 @@ bash prepare.sh
 
 ## Репозитории
 
-[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.ru.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.ru.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.ru.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.ru.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.ru.md) · [Helion Core](https://github.com/exo273/helion-core)
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.ru.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.ru.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.ru.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.ru.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.ru.md) · [Helion Core](vendor/helion-core/)
 
 Как Helion работает с вашими файлами? Начните с примеров. Если заметите различия, укажите версию, дистрибутив и шаги для воспроизведения на вымышленных данных.
 
 [GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
+
+## Лицензия
+
+Helion Suite распространяется под **AGPL-3.0**, чтобы оставаться свободным ПО и в облаке. Распространяя изменённую версию, сохраните лицензию и предоставьте соответствующий исходный код. Если вы предлагаете её как сетевой сервис, бесплатно предложите этот код всем, кто взаимодействует с ней удалённо. Ваши документы (XLSX, DOCX, PDF и другие) остаются вашими. Использование приложений не распространяет на них AGPL.
+
+*Сторонние компоненты сохраняют исходные лицензии.*
+
+[AGPL-3.0-only](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

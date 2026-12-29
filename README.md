@@ -4,6 +4,8 @@
   <p><strong>Notas · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
 
+**[Descargar · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+
 <p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
@@ -19,7 +21,7 @@ Helion Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organiz
 
 ### AppImage · Flatpak
 
-Estas versiones candidatas se distribuyen en pruebas privadas. Trabaja con copias de tus archivos. Para compilar necesitas acceso al repositorio de la aplicación y a Helion Core.
+Versión candidata. Trabaja con copias de tus archivos.
 
 **AppImage** · Activa el permiso de ejecución en las propiedades del archivo y ábrelo con doble clic.
 
@@ -45,7 +47,7 @@ En CachyOS o Arch Linux, si aún no tienes estas dependencias, puedes instalarla
 sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz hunspell hunspell-es_es hunspell-en_us
 ```
 
-Con acceso al repositorio, ejecuta lo siguiente como usuario normal.
+[Helion Core](vendor/helion-core/) · `vendor/helion-core`
 
 ```bash
 git clone https://github.com/exo273/helion-notes.git
@@ -168,7 +170,7 @@ El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión.
 
 ## Helion Core
 
-La biblioteca privada [Helion Core](https://github.com/exo273/helion-core) comparte el transporte MCP, la configuración de agentes y funciones de sincronización con Docs, Sheets y Slides. Se necesita acceso al repositorio de Core para compilar. Con Git autenticado puedes usar `CARGO_NET_GIT_FETCH_WITH_CLI=true cargo build --locked`.
+La biblioteca [Helion Core](vendor/helion-core/) comparte el transporte MCP, la configuración de agentes y la sincronización con Docs, Sheets y Slides. El código necesario para compilar viene incluido.
 
 En Chat y agentes, la estrella guarda el proveedor para nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
 
@@ -277,8 +279,16 @@ Consulta el [manual de uso](LEEME.md) para ver ejemplos de diagramas, los ajuste
 
 ## Repositorios
 
-[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.md) · [Helion Core](https://github.com/exo273/helion-core)
+[Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.md) · [Helion Core](vendor/helion-core/)
 
 ¿Qué tal funciona Helion con tus archivos? Prueba primero los ejemplos. Si encuentras una diferencia, indica la versión, tu distribución y los pasos para repetirla con datos ficticios.
 
 [GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
+
+## Licencia
+
+Helion Suite se distribuye bajo la **AGPL-3.0** para mantener el proyecto libre y transparente, también en la nube. Al distribuir una versión modificada debes mantener la licencia y facilitar el código fuente correspondiente. Si la modificas para ofrecerla en red, debes ofrecer ese código gratuitamente a quienes interactúen con ella a distancia. Tus documentos (XLSX, DOCX, PDF, etc.) siguen siendo tuyos. El uso de las aplicaciones no los somete a la AGPL.
+
+*Los componentes de terceros conservan sus licencias originales.*
+
+[AGPL-3.0-only](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)
