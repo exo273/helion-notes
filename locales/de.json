@@ -657,5 +657,8 @@
   "Diseño industrial": "Industriedesign",
   "Icono de la aplicación": "App-Symbol",
   "Completo": "Vollständig",
-  "Configuración": "Einstellungen"
+  "Configuración": "Einstellungen",
+  "Cierra y vuelve a abrir la aplicación para usar el nuevo idioma.": "Schließe die App und öffne sie erneut, um die neue Sprache zu verwenden.",
+  "Elegir icono…": "Symbol auswählen…",
+  "Elige un archivo PNG o SVG válido de hasta 5 MB.": "Wähle eine gültige PNG- oder SVG-Datei bis 5 MB."
 }
