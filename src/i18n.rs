@@ -27,8 +27,8 @@ pub struct Preferences {
 impl Default for Preferences {
     fn default() -> Self {
         Self {
-            language: "es".into(),
-            dictionary: "es_ES".into(),
+            language: "en".into(),
+            dictionary: "en_US".into(),
             enabled: true,
         }
     }
@@ -73,18 +73,18 @@ pub fn init() {
     let code = LANGUAGES
         .iter()
         .find(|(code, _)| *code == prefs.language)
-        .unwrap_or(&LANGUAGES[0])
+        .unwrap_or(&LANGUAGES[1])
         .0;
     let _ = LOCALE.set((code.into(), catalog(code)));
 }
 pub fn language() -> &'static str {
-    LOCALE.get().map_or("es", |x| &x.0)
+    LOCALE.get().map_or("en", |x| &x.0)
 }
 pub fn language_name() -> &'static str {
     LANGUAGES
         .iter()
         .find(|(code, _)| *code == language())
-        .unwrap_or(&LANGUAGES[0])
+        .unwrap_or(&LANGUAGES[1])
         .1
 }
 pub fn tr(source: &str) -> &str {
@@ -112,7 +112,7 @@ fn complete_catalogs() {
 #[test]
 fn readmes_link_all_languages() {
     let file = |code: &str| match code {
-        "es" => "README.md".to_owned(),
+        "en" => "README.md".to_owned(),
         _ => format!("README.{code}.md"),
     };
     for (code, name) in LANGUAGES {
