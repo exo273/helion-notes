@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+New installations start in English. Existing language preferences are preserved. Settings offers 14 interface languages and previews for built in and custom PNG or SVG icons. The restart notice uses the current interface language.
+
+Open Settings to manage appearance, spelling, Nextcloud, the preferred agent and MCP access for the active space. API keys stay in the chat session. The original welcome note follows language changes until you edit it.
+
+## Cambios pendientes de publicación
+
+Las instalaciones nuevas se inician en inglés. Se conserva el idioma elegido anteriormente. Configuración permite elegir entre 14 idiomas y previsualizar los iconos incluidos o personalizados en PNG o SVG. El aviso de reinicio usa el idioma activo.
+
+Configuración reúne apariencia, ortografía, Nextcloud, el agente preferido y el acceso MCP del espacio activo. Las claves de API permanecen en la sesión de chat. La bienvenida cambia de idioma mientras siga intacta.
+
 ## Helion Notes 1.0.0-rc.2 · Linux x86_64
 
 Organize notebooks in spaces, link nested pages and export a PDF with a clickable table of contents.
