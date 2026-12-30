@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 Engelska är standardspråket. Använd knappen på den övre baren för att välja mellan de fjorton språk som anges ovan. Applicera ändringen och starta om programmet. Dina anteckningar förblir oförändrade.
 
-**abc** → Språk och stavning → Gränssnittsspråk → Tillämpa
+**Inställningar → Allmänt** → Gränssnittsspråk → Tillämpa
 
-**abc** → Skrivspråk → Kontrollera stavning
+**Inställningar → Allmänt** → Kontrollera stavning → Skrivspråk
 
 Skrivspråket ändras omedelbart och är oberoende av gränssnittet. Högerklicka på ett understruket ord för att korrigera det, ignorera det tillfälligt eller lägga till det i din ordbok.
 
@@ -239,7 +239,7 @@ PDF-filer genereras lokalt på vita A4-sidor. Dokument med undersidor inkluderar
 
 ## Nextcloud
 
-1. Välj ett utrymme och öppna Nextcloud i sidofältet.
+1. **Inställningar → Allmänt** → **Nextcloud**
 
 2. Välj en mapp som synkroniseras av skrivbordsklienten eller klistra in HTTPS-adressen för en befintlig WebDAV-mapp. GNOME hanterar autentisering genom GVfs. Håll referenser ur adressen.
 
@@ -279,7 +279,7 @@ Nycklar som anges i fönstret kasseras när du stänger eller byter leverantöre
 
 De två verktygen använder standardinmatning och utgång. De utesluter raderade sidor och returnerar text utan bilddata.
 
-`helion_search` · `helion_read` · **Dela detta utrymme via MCP**
+`helion_search` · `helion_read` · **Inställningar → Chatt och agenter** → **Dela detta utrymme via MCP**
 
 Granska manuset innan du kör det efter installationen. Den ändrar konfigurationen av upptäckta kunder. Starta om dessa kunder efteråt.
 

@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 Domyślnym językiem jest angielski. Użyj przycisku na górnym pasku, aby wybrać spośród czternastu języków wymienionych powyżej. Zastosuj zmianę i ponownie uruchom aplikację. Twoje notatki pozostają bez zmian.
 
-**abc** → Język i pisownia → Język interfejsu → Zastosuj
+**Ustawienia → Ogólne** → Język interfejsu → Zastosuj
 
-**abc** → Język pisania → Sprawdź pisownię
+**Ustawienia → Ogólne** → Sprawdź pisownię → Język pisania
 
 Język pisania zmienia się natychmiast i jest niezależny od interfejsu. Right- click podkreślone słowo, aby go poprawić, zignorować go tymczasowo lub dodać go do słownika.
 
@@ -239,7 +239,7 @@ Pliki PDF są generowane lokalnie na białych stronach A4. Dokumenty z podstrona
 
 ## Nextcloud
 
-1. Wybierz przestrzeń i otwórz Nextcloud w pasku bocznym.
+1. **Ustawienia → Ogólne** → **Nextcloud**
 
 2. Wybierz folder synchronizowany przez klienta pulpitu lub wklej adres HTTPS istniejącego folderu WebDAV. GNOME obsługuje uwierzytelnianie przez GVfs. Nie wpuszczaj referencji do adresu.
 
@@ -279,7 +279,7 @@ Klucze wprowadzone do okna są wyrzucane po zamknięciu lub zmianie dostawcy. Ty
 
 Dwa narzędzia wykorzystują standardowe wejście i wyjście. Wyłączają one usunięte strony i zwracają tekst bez danych obrazkowych.
 
-`helion_search` · `helion_read` · **Podziel się tą przestrzenią przez MCP**
+`helion_search` · `helion_read` · **Ustawienia → Czat i agenci** → **Podziel się tą przestrzenią przez MCP**
 
 Przegląd skryptu przed uruchomieniem go po instalacji. Zmienia konfigurację wykrytych klientów. Po wszystkim przywróć klientów.
 

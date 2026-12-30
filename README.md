@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 English is the default language. Use the button on the top bar to choose from the fourteen languages listed above. Apply the change and restart the application. Your notes remain unchanged.
 
-**abc** → Language and spelling → Interface language → Apply
+**Settings → General** → Interface language → Apply
 
-**abc** → Writing language → Check spelling
+**Settings → General** → Check spelling → Writing language
 
 The writing language changes immediately and is independent of the interface. Right-click an underlined word to correct it, ignore it temporarily or add it to your dictionary.
 
@@ -239,7 +239,7 @@ PDF files are generated locally on white A4 pages. Documents with subpages inclu
 
 ## Nextcloud
 
-1. Select a space and open Nextcloud in the sidebar.
+1. **Settings → General** → **Nextcloud**
 
 2. Choose a folder synced by the desktop client or paste the HTTPS address of an existing WebDAV folder. GNOME handles authentication through GVfs. Keep credentials out of the address.
 
@@ -256,6 +256,8 @@ Conflicts pause automatic sync for that space. Sync manually to compare pages. D
 <a name="chat"></a>
 
 ## Chat and agents
+
+Use **Settings → Chat and agents** to set the default provider, edit custom endpoints and manage MCP access for the active space. Enter temporary API keys in the chat window.
 
 Choose a provider to chat, attach the current page as text or query a shared space. The last 16,000 characters of conversation provide context even when you switch modes. Clear the chat to start over.
 
@@ -279,7 +281,7 @@ Keys entered in the window are discarded when you close it or change providers. 
 
 The two tools use standard input and output. They exclude deleted pages and return text without image data.
 
-`helion_search` · `helion_read` · **Share this space via MCP**
+`helion_search` · `helion_read` · **Settings → Chat and agents** → **Share this space via MCP**
 
 Review the script before running it after installation. It modifies the configuration of detected clients. Restart those clients afterwards.
 

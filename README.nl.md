@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 Engels is de standaardtaal. Gebruik de knop op de bovenste balk om te kiezen uit de veertien bovenstaande talen. Pas de wijziging toe en herstart de toepassing. Uw notities blijven ongewijzigd.
 
-**abc** → Taal en spelling → Interfacetaal → Toepassen
+**Instellingen → Algemeen** → Interfacetaal → Toepassen
 
-**abc** → Schrijftaal → Spelling controleren
+**Instellingen → Algemeen** → Spelling controleren → Schrijftaal
 
 De schrijftaal verandert onmiddellijk en is onafhankelijk van de interface. Klik met de rechtermuisknop op een onderstreept woord om het te corrigeren, tijdelijk te negeren of toe te voegen aan uw woordenboek.
 
@@ -239,7 +239,7 @@ PDF-bestanden worden lokaal gegenereerd op witte A4 pagina's. Documenten met sub
 
 ## Nextcloud
 
-1. Selecteer een spatie en open Nextcloud in de zijbalk.
+1. **Instellingen → Algemeen** → **Nextcloud**
 
 2. Kies een map gesynchroniseerd door de desktopclient of plak het HTTPS-adres van een bestaande WebDAV-map. GNOME behandelt authenticatie via GVfs. Hou referenties buiten het adres.
 
@@ -279,7 +279,7 @@ Sleutels die in het venster zijn ingevoerd, worden weggegooid wanneer u deze slu
 
 De twee tools maken gebruik van standaard input en output. Ze sluiten verwijderde pagina's uit en retourneren tekst zonder beeldgegevens.
 
-`helion_search` · `helion_read` · **Deel deze ruimte via MCP**
+`helion_search` · `helion_read` · **Instellingen → Chat en agenten** → **Deel deze ruimte via MCP**
 
 Bekijk het script voordat het wordt uitgevoerd na de installatie. Het wijzigt de configuratie van gedetecteerde klanten. Start die klanten daarna opnieuw op.
 

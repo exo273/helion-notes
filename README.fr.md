@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 L’anglais est la langue par défaut. Utilisez le bouton de la barre supérieure pour choisir parmi les quatorze langues énumérées ci-dessus. Appliquer la modification et redémarrer l'application. Vos notes restent inchangées.
 
-**abc** → Langue et orthographe → Langue de l’interface → Appliquer
+**Paramètres → Général** → Langue de l’interface → Appliquer
 
-**abc** → Langue de rédaction → Vérifier l’orthographe
+**Paramètres → Général** → Vérifier l’orthographe → Langue de rédaction
 
 La langue d'écriture change immédiatement et est indépendante de l'interface. Faites un clic droit sur un mot souligné pour le corriger, ignorez-le temporairement ou ajoutez-le à votre dictionnaire.
 
@@ -239,7 +239,7 @@ Les fichiers PDF sont générés localement sur les pages blanches A4. Les docum
 
 ## Nextcloud
 
-1. Sélectionnez un espace et ouvrez Nextcloud dans la barre latérale.
+1. **Paramètres → Général** → **Nextcloud**
 
 2. Choisissez un dossier synchronisé par le client du bureau ou collez l'adresse HTTPS d'un dossier WebDAV existant. GNOME gère l'authentification via GVfs. Gardez les lettres de créances hors de l'adresse.
 
@@ -279,7 +279,7 @@ Les clés entrées dans la fenêtre sont rejetées lorsque vous fermez ou change
 
 Les deux outils utilisent l'entrée et la sortie standard. Ils excluent les pages supprimées et renvoient le texte sans données d'image.
 
-`helion_search` · `helion_read` · **Partagez cet espace via MCP**
+`helion_search` · `helion_read` · **Paramètres → Chat et agents** → **Partagez cet espace via MCP**
 
 Passez en revue le script avant de l'exécuter après l'installation. Il modifie la configuration des clients détectés. Redémarrez ces clients après.
 

@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 Limba implicită este engleza. Utilizaţi butonul de pe bara de sus pentru a alege din cele paisprezece limbi enumerate mai sus. Aplicați modificarea și reporniți aplicația. Notele tale rămân neschimbate.
 
-**abc** → Limbă și ortografie → Limba interfeței → Aplică
+**Setări → General** → Limba interfeței → Aplică
 
-**abc** → Limba de scriere → Verifică ortografia
+**Setări → General** → Verifică ortografia → Limba de scriere
 
 Limbajul scris se schimbă imediat și este independent de interfață. Faceți clic dreapta pe un cuvânt subliniat pentru a-l corecta, ignora temporar sau adăugați-l în dicționar.
 
@@ -239,7 +239,7 @@ Fişierele PDF sunt generate local pe pagini albe A4. Documentele cu subpagini i
 
 ## Nextcloud
 
-1. Alegeți un spațiu și deschideți Nextcloud în bara laterală.
+1. **Setări → General** → **Nextcloud**
 
 2. Alegeți un dosar sincronizat de clientul desktop sau lipiți adresa HTTPS a unui dosar WebDAV existent. GNOME se ocupă de autentificare prin GVfs. Păstrați acreditările în afara adresei.
 
@@ -279,7 +279,7 @@ Cheile introduse în fereastră sunt aruncate atunci când închideți sau modif
 
 Cele două instrumente folosesc intrare standard și de ieșire. Ele exclud paginile șterse și returnează textul fără date de imagine.
 
-`helion_search` · `helion_read` · **Împărtășiți acest spațiu prin intermediul MCP**
+`helion_search` · `helion_read` · **Setări → Chat și agenți** → **Împărtășiți acest spațiu prin intermediul MCP**
 
 Revizuiți script-ul înainte de a-l rula după instalare. Modifica configuratia clientilor detectati. Reporneşte clienţii după aceea.
 

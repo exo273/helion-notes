@@ -92,9 +92,9 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 Výchozím jazykem je angličtina. Pomocí tlačítka na horním panelu si můžete vybrat ze čtrnácti jazyků uvedených výše. Aplikujte změnu a restartujte aplikaci. Vaše poznámky zůstávají nezměněny.
 
-**abc** → Jazyk a pravopis → Jazyk rozhraní → Použít
+**Nastavení → Obecné** → Jazyk rozhraní → Použít
 
-**abc** → Jazyk psaní → Kontrola pravopisu
+**Nastavení → Obecné** → Kontrola pravopisu → Jazyk psaní
 
 Jazyk psaní se okamžitě mění a je nezávislý na rozhraní. Pravým tlačítkem myši na podtržené slovo opravit, ignorovat dočasně nebo přidat do slovníku.
 
@@ -239,7 +239,7 @@ Soubory PDF jsou generovány lokálně na bílých stránkách A4. Dokumenty s p
 
 ## Nextcloud
 
-1. Vyberte prostor a otevřete Nextcloud v postranním panelu.
+1. **Nastavení → Obecné** → **Nextcloud**
 
 2. Zvolte složku synchronizovanou se stolním klientem nebo vložte adresu HTTPS existující složky WebDAV. GNOME zpracovává autentizaci přes GVfs. Udržet doklady mimo adresu.
 
@@ -279,7 +279,7 @@ Klíče zadané v okně jsou vyřazeny, když je zavřete nebo změníte poskyto
 
 Oba nástroje používají standardní vstup a výstup. Vylučují smazány stránky a vrací text bez údajů o snímcích.
 
-`helion_search` · `helion_read` · **Sdílet tento prostor přes MCP**
+`helion_search` · `helion_read` · **Nastavení → Chat a agenti** → **Sdílet tento prostor přes MCP**
 
 Před spuštěním scriptu po instalaci. Upravuje konfiguraci detekovaných klientů. Obnovit ty klienty potom.
 

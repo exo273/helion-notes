@@ -172,13 +172,13 @@ El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión.
 
 La biblioteca [Helion Core](vendor/helion-core/) comparte el transporte MCP, la configuración de agentes y la sincronización con Docs, Sheets y Slides. El código necesario para compilar viene incluido.
 
-En Chat y agentes, la estrella guarda el proveedor para nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
+En **Configuración → Chat y agentes**, pulsa **Guardar** para elegir el proveedor de las nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
 
 ## Nextcloud
 
 Cada espacio se configura por separado. Puedes utilizar una carpeta gestionada por el cliente de escritorio o una carpeta WebDAV existente en Nextcloud.
 
-1. Selecciona un espacio y abre **Nextcloud** en la barra izquierda.
+1. **Configuración → General** → **Nextcloud**
 2. Elige la carpeta local sincronizada o pega la URL HTTPS de WebDAV que muestra Nextcloud en Archivos. Para WebDAV, GNOME gestiona la autenticación mediante GVfs. Evita incluir credenciales en la URL.
 3. Pulsa **Sincronizar ahora**. En el segundo equipo, crea un espacio vacío del mismo nombre, selecciona la misma carpeta y sincroniza.
 4. Activa **Sincronización automática** si quieres que Helion compruebe los cambios al iniciar, después de editar y cada minuto mientras esté abierta. Vuelve a la biblioteca para aplicar las descargas.
@@ -220,7 +220,7 @@ Helion expone `helion_search` y `helion_read` mediante la entrada y salida está
 }
 ```
 
-Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Helion solo regulan sus propias herramientas.
+En **Configuración → Chat y agentes**, activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Helion solo regulan sus propias herramientas.
 
 ## Datos y recuperación
 
