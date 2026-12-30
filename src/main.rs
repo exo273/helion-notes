@@ -421,6 +421,7 @@ fn build(app: &adw::Application) {
     let brand = Row::new(Horizontal, 9);
     let logo =
         gtk::Image::from_paintable(Some(&svg(include_bytes!("../helion-notes-sticker.svg"))));
+    helion_core::appearance::bind(&logo);
     logo.set_pixel_size(35);
     brand.append(&logo);
     brand.append(&label("Helion", "brand"));
@@ -1203,6 +1204,11 @@ fn main() {
     }
     legacy::connect();
     helion_core::localize(i18n::tr);
+    helion_core::appearance::register(
+        "io.github.exo273.HelionNotes",
+        include_bytes!("../helion-notes.svg"),
+        include_bytes!("../helion-notes-sticker.svg"),
+    );
     i18n::init();
     // Before GTK or application worker threads start, localize native dialogs too.
     unsafe { std::env::set_var("LANGUAGE", i18n::language()) };

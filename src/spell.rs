@@ -224,8 +224,8 @@ fn settings(
     prefs: Preferences,
 ) {
     let menu = gtk::MenuButton::builder()
-        .icon_name("tools-check-spelling-symbolic")
-        .tooltip_text(tr("Idioma y ortografía"))
+        .icon_name("preferences-system-symbolic")
+        .tooltip_text(tr("Configuración"))
         .css_classes(["flat"])
         .build();
     bar.pack_end(&menu);
@@ -244,6 +244,7 @@ fn settings(
             .unwrap_or(0) as u32,
     );
     col.append(&ui);
+    let icon = helion_core::appearance::Picker::append(&col);
     let toggle = gtk::CheckButton::with_label(tr("Revisar ortografía"));
     toggle.set_active(prefs.enabled);
     toggle.set_sensitive(!paths.is_empty());
@@ -307,7 +308,7 @@ fn settings(
             enabled,
             dictionary: code.clone(),
         };
-        if p.save().is_err() {
+        if p.save().is_err() || icon.as_ref().is_some_and(|i| i.apply().is_err()) {
             status.set_text(tr("No se pudo guardar."));
             return;
         }
