@@ -48,7 +48,7 @@ impl Preferences {
     }
 }
 type Catalog = HashMap<String, String>;
-fn catalog(code: &str) -> Catalog {
+pub(crate) fn catalog(code: &str) -> Catalog {
     let data = match code {
         "en" => include_str!("../locales/en.json"),
         "fr" => include_str!("../locales/fr.json"),

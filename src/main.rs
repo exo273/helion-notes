@@ -346,6 +346,9 @@ fn build(app: &adw::Application) {
             return;
         }
     };
+    if !examples() {
+        lib.localize_starter();
+    }
     versions::identify(&mut lib);
     design::appearance(lib.appearance);
     let css = gtk::CssProvider::new();

@@ -52,6 +52,11 @@ impl Page {
         }
     }
     pub fn welcome() -> Self {
+        Self::welcome_in(crate::i18n::language())
+    }
+    fn welcome_in(code: &str) -> Self {
+        let catalog = crate::i18n::catalog(code);
+        let tr = |key: &'static str| catalog.get(key).map_or(key, String::as_str);
         let spanish = "Este es tu espacio para escribir, ordenar ideas y darles forma. Todo lo que crees aquí se guarda en tu equipo.
 
 Una página en blanco
@@ -63,7 +68,7 @@ Prueba el editor
 ☐  Oculta los paneles laterales para escribir sin distracciones.
 
 Las buenas ideas suelen empezar con una sola línea.";
-        let text = if crate::i18n::language() == "es" {
+        let text = if code == "es" {
             spanish.to_owned()
         } else {
             format!(
@@ -132,6 +137,39 @@ fn spaces() -> Vec<String> {
     vec![tr("Mi espacio").into()]
 }
 impl Library {
+    // Only the pristine initial notebook can follow a locale change.
+    // Never infer a template from its title or rewrite imported documents.
+    pub fn localize_starter(&mut self) {
+        if self.pages.len() != 1
+            || self.spaces.len() != 1
+            || self.pages[0].modified != 0
+            || !self.shared.is_empty()
+            || self.pages[0].title == tr("Bienvenido a Helion Notes")
+        {
+            return;
+        }
+        for (code, _) in crate::i18n::LANGUAGES {
+            let mut original = Page::welcome_in(code);
+            original.local_id.clone_from(&self.pages[0].local_id);
+            if original != self.pages[0] {
+                continue;
+            }
+            let catalog = crate::i18n::catalog(code);
+            if self.spaces[0]
+                != catalog
+                    .get("Mi espacio")
+                    .map_or("Mi espacio", String::as_str)
+            {
+                return;
+            }
+            let mut next = Page::welcome();
+            next.local_id = original.local_id;
+            self.pages[0] = next;
+            self.spaces = spaces();
+            break;
+        }
+    }
+
     pub fn load(file: &Path) -> io::Result<Self> {
         let bytes = match fs::read(file) {
             Ok(b) => b,
@@ -340,5 +378,28 @@ mod tests {
         fs::write(&f, "{").unwrap();
         assert!(Library::load(&f).is_err());
         fs::remove_dir_all(dir).unwrap();
+    }
+}
+
+#[test]
+fn only_untouched_starters_follow_language() {
+    let mut lib =
+        Library::load(&std::env::temp_dir().join(gtk::glib::uuid_string_random().as_str()))
+            .unwrap();
+    for (lang, _) in crate::i18n::LANGUAGES {
+        let mut page = Page::welcome_in(lang);
+        page.local_id = "stable".into();
+        lib.spaces[0] = crate::i18n::catalog(lang)
+            .get("Mi espacio")
+            .cloned()
+            .unwrap_or("Mi espacio".into());
+        lib.pages[0] = page.clone();
+        lib.pages[0].text.push('!');
+        lib.localize_starter();
+        assert!(lib.pages[0].text.ends_with('!'));
+        lib.pages[0] = page;
+        lib.localize_starter();
+        assert_eq!(lib.pages[0].text, Page::welcome().text, "{lang}");
+        assert_eq!(lib.pages[0].local_id, "stable");
     }
 }
