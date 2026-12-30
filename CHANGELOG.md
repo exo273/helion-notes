@@ -2,11 +2,15 @@
 
 ## Unreleased
 
+Notes falls back to a solid color when the SVG helper cannot start.
+
 New installations start in English. Existing language preferences are preserved. Settings offers 14 interface languages and previews for built in and custom PNG or SVG icons. The restart notice uses the current interface language.
 
 Open Settings to manage appearance, spelling, Nextcloud, the preferred agent and MCP access for the active space. API keys stay in the chat session. The original welcome note follows language changes until you edit it.
 
 ## Cambios pendientes de publicación
+
+Notes usa un color sólido si el cargador SVG no se puede iniciar.
 
 Las instalaciones nuevas se inician en inglés. Se conserva el idioma elegido anteriormente. Configuración permite elegir entre 14 idiomas y previsualizar los iconos incluidos o personalizados en PNG o SVG. El aviso de reinicio usa el idioma activo.
 

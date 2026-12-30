@@ -78,7 +78,17 @@ fn scroll(w: &impl IsA<gtk::Widget>) -> ScrolledWindow {
         .build()
 }
 fn svg(data: &'static [u8]) -> gdk::Texture {
-    gdk::Texture::from_bytes(&glib::Bytes::from_static(data)).unwrap()
+    // A missing SVG helper must not prevent access to the notebook library.
+    gdk::Texture::from_bytes(&glib::Bytes::from_static(data)).unwrap_or_else(|_| {
+        gdk::MemoryTexture::new(
+            1,
+            1,
+            gdk::MemoryFormat::R8g8b8a8,
+            &glib::Bytes::from_static(&[120, 89, 193, 255]),
+            4,
+        )
+        .upcast()
+    })
 }
 struct Ui {
     versions: versions::State,
