@@ -560,7 +560,7 @@ mod tests {
             r#"{"pages":[{"title":"Apuntes","text":"☐ Leer","folder":"Clase","favorite":true,"trash":false,"cover":true,"styles":[["bold",0,1]]}],"current":0}"#,
         )
         .unwrap();
-        assert_eq!(l.spaces, ["Mi espacio"]);
+        assert_eq!(l.spaces, [tr("Mi espacio")]);
         for mode in [0, 1, 3, 4, 5] {
             assert!(l.matches(&l.pages[0], mode, "Clase", "leer"));
         }

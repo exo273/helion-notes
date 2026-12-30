@@ -69,16 +69,21 @@ pub(crate) fn catalog(code: &str) -> Catalog {
 }
 static LOCALE: OnceLock<(String, Catalog)> = OnceLock::new();
 pub fn init() {
-    let prefs = Preferences::load();
-    let code = LANGUAGES
-        .iter()
-        .find(|(code, _)| *code == prefs.language)
-        .unwrap_or(&LANGUAGES[1])
-        .0;
-    let _ = LOCALE.set((code.into(), catalog(code)));
+    locale();
+}
+fn locale() -> &'static (String, Catalog) {
+    LOCALE.get_or_init(|| {
+        let prefs = Preferences::load();
+        let code = LANGUAGES
+            .iter()
+            .find(|(code, _)| *code == prefs.language)
+            .unwrap_or(&LANGUAGES[1])
+            .0;
+        (code.into(), catalog(code))
+    })
 }
 pub fn language() -> &'static str {
-    LOCALE.get().map_or("en", |x| &x.0)
+    &locale().0
 }
 pub fn language_name() -> &'static str {
     LANGUAGES
@@ -88,10 +93,7 @@ pub fn language_name() -> &'static str {
         .1
 }
 pub fn tr(source: &str) -> &str {
-    LOCALE
-        .get()
-        .and_then(|x| x.1.get(source))
-        .map_or(source, String::as_str)
+    locale().1.get(source).map_or(source, String::as_str)
 }
 #[test]
 fn complete_catalogs() {

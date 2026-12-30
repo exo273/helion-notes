@@ -465,7 +465,11 @@ mod tests {
             let q = &restored.pages[restored.current];
             assert_eq!(
                 q.title,
-                p.title.clone() + if copy { " · Recuperada" } else { "" }
+                if copy {
+                    format!("{} · {}", p.title, tr("Recuperada"))
+                } else {
+                    p.title.clone()
+                }
             );
             assert_eq!(q.folder, "Nuevo");
             assert_eq!(q.local_id == p.local_id, !copy);

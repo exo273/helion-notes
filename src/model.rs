@@ -365,7 +365,7 @@ mod tests {
         let mut l = Library::load(&f).unwrap();
         l.save(&f).unwrap();
         l = Library::load(&f).unwrap();
-        assert_eq!(l.pages[0].title, "Bienvenido a Helion Notes");
+        assert_eq!(l.pages[0].title, tr("Bienvenido a Helion Notes"));
         l.pages.push(Page {
             title: "¡Día 🪻!".into(),
             favorite: true,
