@@ -660,5 +660,6 @@
   "Configuración": "Settings",
   "Cierra y vuelve a abrir la aplicación para usar el nuevo idioma.": "Close and reopen the app to use the new language.",
   "Elegir icono…": "Choose icon…",
-  "Elige un archivo PNG o SVG válido de hasta 5 MB.": "Choose a valid PNG or SVG file up to 5 MB."
+  "Elige un archivo PNG o SVG válido de hasta 5 MB.": "Choose a valid PNG or SVG file up to 5 MB.",
+  "Cerrar": "Close"
 }
