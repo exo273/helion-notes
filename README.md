@@ -1,29 +1,31 @@
 <div align="center">
   <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Notas · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
+  <p><strong>Notes · Linux x86_64</strong><br>1.0.0-rc.2 · Rust · GTK 4 · libadwaita</p>
 </div>
 
-**[Descargar · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+**[Download · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><strong>Español</strong> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
-<p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
+<p><a href="#install">Installation</a> · <a href="#language">Language and spelling</a> · <a href="#start">Getting started</a> · <a href="#study">Study</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat and agents</a> · <a href="#shortcuts">Keyboard shortcuts</a></p>
 
-Helion Notes guarda la biblioteca en tu equipo. Puedes escribir, buscar, organizar tareas, repasar fichas y exportar a PDF sin cuenta ni conexión. Si trabajas en varios equipos, puedes sincronizar espacios con **Nextcloud**. Si usas agentes, puedes enviarles fuentes concretas o habilitar consultas de solo lectura mediante **MCP**.
+Write in blocks, link pages and turn notes into flashcards. Your library stays on your computer.
 
-[Ejemplo editable · MD](showcase/es/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md)
+Write, search, manage tasks, review cards and export to PDF offline without an account. Sync and AI features are optional.
+
+[Editable example · MD](showcase/en/notes.md) · [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md)
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="showcase/es/dark/notes.webp">
-  <img src="showcase/es/light/notes.webp" width="100%" alt="Cuadernos con portadas ilustradas">
+  <source media="(prefers-color-scheme: dark)" srcset="showcase/en/dark/notes.webp">
+  <img src="showcase/en/light/notes.webp" width="100%" alt="Notebooks with illustrated covers">
 </picture>
 
 ### AppImage · Flatpak
 
-Versión candidata. Trabaja con copias de tus archivos.
+Release candidate. Work on copies of your files.
 
-**AppImage** · Activa el permiso de ejecución en las propiedades del archivo y ábrelo con doble clic.
+**AppImage** · Allow execution in file properties, then double-click the file.
 
 **Flatpak** · Helion Notes · GNOME 51
 
@@ -31,17 +33,23 @@ Versión candidata. Trabaja con copias de tus archivos.
 flatpak install --user ./Helion-Notes-1.0.0-rc.2-x86_64.flatpak
 ```
 
-GNOME 51 se instala por separado si hace falta. El aislamiento puede limitar los agentes locales y las carpetas compartidas. Si recibiste un TAR, extráelo primero.
+GNOME 51 is installed separately if needed. Sandboxing may restrict local agents and shared folders. If you received a TAR archive, extract it first.
 
-## Instalación
+<a name="install"></a>
 
-**Actualización desde una instalación anterior.** Si tu biblioteca está en otra ubicación, cierra la aplicación y haz una copia antes de actualizar. En una instalación vacía, copia `documentos.json`, `recuperacion.json`, `versiones/` y `fichas.json` si existen a `${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`. No sobrescribas una biblioteca existente. Comprueba tus notas antes de reconectar Nextcloud. El nombre remoto es `Helion-<espacio>.json`. Actualiza los clientes MCP con la configuración de esta página y reinícialos.
+## Installation
 
-### Desde el código fuente
+Close the application and back up your library before upgrading. Never overwrite an existing library. Check your notes before reconnecting to Nextcloud.
 
-Necesitas Git, Rust estable con Cargo y soporte para la edición 2024, un compilador de C, `glib-compile-resources` y `pkg-config`. Instala también las bibliotecas de desarrollo de GTK 4.12 o posterior, libadwaita 1.5 o posterior, GtkSourceView 5, WebKitGTK 6, Hunspell 1.7 y libsoup 3. Graphviz es opcional y se usa para los diagramas simples.
+<a name="build"></a>
 
-En CachyOS o Arch Linux, si aún no tienes estas dependencias, puedes instalarlas con Pacman. Si ya gestionas Rust con rustup, omite el paquete `rust`.
+### Build from source
+
+Install a C compiler and the following development packages. Graphviz is optional for simple diagrams.
+
+Git · Rust 2024 + Cargo · `pkg-config` · GTK ≥ 4.12 · libadwaita ≥ 1.5 · GtkSourceView 5 · WebKitGTK 6 · Hunspell 1.7 · libsoup 3
+
+On Arch Linux or CachyOS, use the command below. Skip the Rust package if you already use rustup.
 
 ```bash
 sudo pacman -S --needed base-devel git rust gtk4 libadwaita gtksourceview5 webkitgtk-6.0 libsoup3 graphviz hunspell hunspell-es_es hunspell-en_us
@@ -57,157 +65,227 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 ./instalar.sh
 ```
 
-Abre **Helion Notes** desde el menú de aplicaciones o ejecuta `~/.local/bin/helion-notes`. El instalador añade el ejecutable, el lanzador, el icono y los recursos de los editores a tu perfil de usuario. Los motores web ya están compilados. Para instalar la aplicación no necesitas Node.js ni npm.
+Open the application from the desktop menu. The installer adds the launcher, icon and editor resources to your user profile. The web components are already built.
 
-### Desde un paquete compilado
+`~/.local/bin/helion-notes`
 
-Si tienes el paquete para CachyOS x86-64, instala las bibliotecas de ejecución indicadas arriba, extrae el archivo y ejecuta `./instalar.sh` dentro de la carpeta `HelionNotes`. El repositorio Git contiene el código fuente y los recursos. El ejecutable se incluye en el paquete compilado.
+<a name="package"></a>
 
-Para **actualizar**, cierra Helion, haz una [copia de la biblioteca](#datos-y-recuperación) y repite la instalación con el paquete nuevo. Si compilaste desde Git, ejecuta `git pull --ff-only` y repite los pasos desde `cargo build`.
+### Prebuilt package
 
-## Idiomas y ortografía
+Install the runtime libraries listed above. Extract the archive and run the installer inside the application folder. Only the prebuilt package contains the executable.
 
-Abre **Idioma y ortografía** con el botón **abc** de la barra superior. El español es el idioma inicial. También puedes elegir inglés, francés, alemán, italiano, portugués, neerlandés, polaco, sueco, checo, rumano, griego, ucraniano o ruso. Pulsa **Aplicar** y vuelve a abrir Helion para cambiar la interfaz. Tus notas conservan su idioma. Algunas traducciones automáticas aún requieren revisión y ciertos controles externos pueden aparecer en otro idioma.
+CachyOS x86-64 · `cd HelionNotes` → `./instalar.sh`
 
-El **Idioma de escritura** se aplica al momento de guardar la preferencia y es independiente de la interfaz. Activa **Revisar ortografía** y haz clic derecho sobre una palabra subrayada para corregirla, ignorarla temporalmente o añadirla al diccionario personal. El corrector revisa el cuerpo de la nota sin conexión, omite código, enlaces y direcciones de correo y no comprueba gramática.
+To upgrade from source, close the application, back up your data and run the following commands.
 
-Instala Hunspell 1.7 (para compilar en Debian, `libhunspell-dev`) y los diccionarios que necesites. Helion busca diccionarios del sistema y de ONLYOFFICE. También puedes colocar pares UTF-8 como `es_ES.aff` y `es_ES.dic` en `~/.local/share/helion-notes/dictionaries/` y reiniciar. Las palabras personales se guardan por idioma en `~/.local/share/helion-notes/words/` y las preferencias en `~/.config/helion-notes/language.json`.
+```bash
+git pull --ff-only
+cargo build --release --locked
+cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
+./instalar.sh
+```
 
-## Primeros pasos
+<a name="language"></a>
 
-Para explorar la aplicación con una biblioteca de ejemplo independiente, ejecuta lo siguiente después de instalar.
+## Language and spelling
+
+English is the default language. Use the button on the top bar to choose from the fourteen languages listed above. Apply the change and restart the application. Your notes remain unchanged.
+
+**abc** → Language and spelling → Interface language → Apply
+
+**abc** → Writing language → Check spelling
+
+The writing language changes immediately and is independent of the interface. Right-click an underlined word to correct it, ignore it temporarily or add it to your dictionary.
+
+The offline spelling checker skips code, links and email addresses. It checks the body of the note for spelling only.
+
+Install the dictionaries you need. You can use system dictionaries or those included with ONLYOFFICE. For additional languages, put both UTF-8 dictionary files in the folder below and restart.
+
+Hunspell 1.7 · Debian `libhunspell-dev` · `~/.local/share/helion-notes/dictionaries/` → `es_ES.aff` + `es_ES.dic`
+
+<a name="start"></a>
+
+## Getting started
+
+Run this command after installation to explore a separate sample library.
 
 ```bash
 ~/.local/bin/helion-ejemplos
 ```
 
-Prueba **Estudio de color** para cambiar entre tabla, galería y Kanban. En **Taller de diagramas**, pulsa **Editar** sobre un bloque para ver su fuente. Abre Helion normalmente cuando quieras trabajar en tu biblioteca personal.
+Try the table, gallery and Kanban views in the first example. Edit a block in the second example to see its source. Launch the application normally to return to your own notes.
 
-### Crea tu primer cuaderno
+**Estudio de color** · **Taller de diagramas**
 
-1. Elige un espacio o crea uno con **Nuevo espacio**. Puedes separar, por ejemplo, estudios y trabajo.
-2. Pulsa **Ctrl+N**, escribe el título y pulsa **Intro**. En **Info**, asigna un nombre de cuaderno. Las páginas con el mismo nombre de cuaderno se agrupan en la biblioteca.
-3. Escribe `/` en una línea vacía para insertar un bloque. Elige **Página** para crear una subpágina o **Tarjeta** para mostrarla con vista previa. Vuelve a la página superior con **Alt+↑**.
-4. En **Estilo**, elige una ilustración o una imagen local y pulsa **Usar como portada del cuaderno**.
-5. Pulsa **Ctrl+H** y abre **Cuadernos**. Puedes alternar entre cuadrícula y lista. Helion recuerda la vista elegida.
+<a name="book"></a>
 
-**Editar espacio**
+### Your first notebook
 
-Buscar icono… · Oficina · Derecho · Balanza · Medicina · Ingeniería · Artes y medios · [Lucide](icons/LICENSE-Lucide)
+1. Choose a space or create one to separate work and study.
 
-Hay 64 iconos distribuidos en ocho categorías. Puedes buscar por nombre o categoría. Pulsa el lápiz junto al nombre de un espacio para cambiar su nombre o icono. Al eliminarlo, Helion guarda primero una copia local de la biblioteca. El nombre remoto no cambia.
+2. Create a page, enter a title and press Enter. In the information panel, assign a notebook name. Pages with the same notebook name appear together.
+
+3. Type a slash on a blank line to create a subpage or a card with a preview. Use the parent page shortcut to go back.
+
+4. Open the style panel and choose an illustration or a local image for the notebook cover.
+
+5. Return to the library and open your notebooks. The application remembers your choice of grid or list view.
+
+**Ctrl+N** → New page · `/` → Page or card · **Alt+↑** → Parent page · **Ctrl+H** → Notebooks
+
+**Edit space**
+
+Search icons… · Office · Law · Scales · Medicine · Engineering · Arts and media · [Lucide](icons/LICENSE-Lucide)
+
+Click the pencil next to a space to change its name or icon. Before deleting a space, Helion saves a local backup of the library. The remote name stays the same.
 
 `antes-eliminar-espacio-*.json`
 
-![Biblioteca de cuadernos con portadas ilustradas y vistas previas de las páginas](docs/cuadernos.png)
+![Your first notebook](docs/cuadernos.png)
 
-## Escritura y organización
+<a name="write"></a>
 
-**Navegación.** Abre varias páginas en pestañas, marca favoritas y consulta las tareas del espacio. El índice lateral muestra la jerarquía de páginas y los encabezados del documento. **Ctrl+K** busca por título, cuaderno y contenido, incluidas las subpáginas.
+## Writing and organizing
 
-**Enlaces internos.** Escribe `[[`, elige una página y pulsa **Intro**. Ábrela con **Ctrl+clic**. El destino conserva los enlaces entrantes y el vínculo sigue funcionando si cambia el título. Una referencia a otra nota y una subpágina tienen usos distintos. Solo las subpáginas y tarjetas forman parte de la jerarquía que se exporta a PDF.
+Open pages in tabs, mark favorites and view tasks for the current space. The sidebar shows subpages and headings. Quick search covers titles, notebooks and page content.
 
-**Edición por bloques.** Arrastra el tirador ⠿ del margen para mover un párrafo, una tabla o un bloque completo. Haz clic en él para insertar, duplicar, reordenar o eliminar. En **Formato → Más opciones** puedes convertir un párrafo en página o tarjeta.
+`[[` → **Enter** · **Ctrl+🖱** · **Ctrl+K**
 
-**Listas y tareas.** Escribe `-`, `1.` o `[]` seguido de un espacio. **Intro** continúa la lista, **Tab** cambia el nivel y **Ctrl+Intro** alterna una tarea. Los prefijos `#`, `##`, `###` y `>` seguidos de texto y **Intro** crean títulos, subtítulos, encabezados y citas.
+Type two opening square brackets, choose a page and press Enter. Hold Ctrl and click the link to open it. Links survive title changes. Only subpages and cards belong to the page hierarchy in the PDF.
 
-**Formato y diseño.** Selecciona texto para acceder a la barra flotante. El panel derecho reúne estilos de párrafo, alineación, sangría, color y resaltado personalizado. Puedes aplicar **Enfoque**, **Bloque**, **Marco** o **Línea** con un color independiente del texto.
+Drag the handle in the margin to move a block. Click it to insert, duplicate, reorder or delete blocks. Advanced formatting options let you turn a paragraph into a page or card.
 
-| Diseño de página | Bloques y colecciones |
-| --- | --- |
-| ![Editor claro con portada y cuatro decoraciones de párrafo](docs/decoraciones.png) | ![Selección de texto con barra flotante, tarjeta y colección en vista Kanban](docs/kanban.png) |
+`-` · `1.` · `[]` · `#` · `##` · `###` · `>`
 
-La interfaz ofrece los modos **Sistema**, **Claro** y **Oscuro**. Cada página admite su propio tema, fuente, tamaño, interlineado y fondo plano, degradado o de puntos. La galería incluye doce temas y permite guardar combinaciones de papel, borde, texto y fondo exterior. Arrastra la portada para ajustar el encuadre o cambia el zoom entre el 100 y el 250 %.
+Type a list marker followed by a space. Press Enter to continue the list or Tab to change the level. Use one to three hash signs for headings or a greater-than sign for a quotation. Enter the text and press Enter.
 
-### Tablas, colecciones y contenido técnico
+Select text to display the floating toolbar. Use the right panel to adjust alignment, indentation, text color and highlighting. Paragraph decorations have their own colors.
 
-| Herramienta | Qué puedes hacer |
-| --- | --- |
-| Tablas | Editar celdas, ordenar por columna, mover filas, ajustar alineación y formato numérico, copiar y pegar TSV desde Calc. Hasta 200 filas y 24 columnas de texto simple, sin fórmulas de hoja de cálculo. |
-| Colecciones | Alternar entre tabla, galería y Kanban sobre los mismos registros. Arrastrar fichas entre Pendiente, En curso y Listo. |
-| Código | Editar con números de línea, sangría automática y resaltado de sintaxis mediante GtkSourceView. |
-| Diagramas | Crear esquemas sencillos con Graphviz y exportarlos a SVG, o editar diagramas Mermaid. |
-| Matemáticas | Escribir expresiones TeX y previsualizarlas con MathJax. No se procesan documentos LaTeX completos. |
-| Pizarrón | Dibujar con Excalidraw y conservar la fuente editable junto a la vista previa. |
-| Imágenes y archivos | Importar PNG, JPEG, `.mmd`, `.mermaid`, `.tex` y `.excalidraw` de hasta 32 MiB mediante **Insertar → Imagen o archivo fuente**. |
+Focus · Block · Frame · Line
 
-Mermaid, MathJax y Excalidraw se ejecutan localmente en WebKitGTK. Guarda el bloque para actualizar su vista previa. Las fotos insertadas se ajustan a un máximo de 1600 × 1200 y se almacenan como PNG. Conserva los originales si necesitas la resolución completa.
+Choose a light or dark interface or follow the system theme. Each page has its own font, spacing and background. Choose from twelve themes or save your own combination of paper, border, text and background colors.
 
-## Estudio
+Drag the cover to adjust the crop. Zoom ranges from 100% to 250%.
 
-### Fichas y repaso espaciado
+![Writing and organizing](docs/decoraciones.png)
 
-Abre una página y pulsa **Estudiar**. Escribe una pregunta y una respuesta o selecciona antes un fragmento para usarlo como respuesta. Las fichas quedan vinculadas a la página y se repasan por espacio. En **Mis fichas** puedes corregirlas o eliminarlas.
+![Tables, collections and technical content](docs/kanban.png)
 
-Pulsa **Mostrar respuesta** y califica cuánto te costó recordarla. Los botones indican el próximo intervalo. Para una ficha nueva se aplican estos plazos.
+<a name="tools"></a>
 
-| Otra vez | Difícil | Bien | Fácil |
-| --- | --- | --- | --- |
-| 10 minutos | 1 día | 2 días | 4 días |
+### Tables, collections and technical content
 
-Los siguientes intervalos se ajustan según el repaso anterior. Las fichas funcionan sin IA y su progreso se guarda en el equipo.
+- **Table · TSV** — Edit cells, sort columns, move rows and paste tabular data from Calc. Tables support up to 200 rows and 24 columns of plain text without spreadsheet formulas.
 
-### Asistente de estudio y escritura
+- **Collection · Kanban** — Switch between table, gallery and Kanban views of the same records. Drag cards between columns to change their status.
 
-1. Pulsa **IA** en la barra de selección o **Estudiar → Asistente IA**.
-2. Elige **Selección**, **Página** o **Cuaderno** y una tarea entre resumen, esquema, preguntas, fichas, redacción o consulta libre.
-3. Abre **Ver fuentes** para revisar los títulos y el texto que recibirá el proveedor. El límite es de 50 000 caracteres. Si lo superas, reduce el alcance.
-4. Envía la solicitud, revisa la respuesta y comprueba las citas. Puedes editar la propuesta antes de guardarla.
+- **Code · GtkSourceView** — Use line numbers, automatic indentation and syntax highlighting.
 
-**Crear nota** añade enlaces a las fuentes proporcionadas. **Reemplazar selección** inserta texto plano y guarda antes una versión de la página. **Guardar fichas** acepta una pareja por línea con el formato `pregunta | respuesta`. Las fichas se vinculan a la página abierta.
+- **Graphviz · Mermaid** — Create simple diagrams and export them as SVG or edit Mermaid diagrams.
+
+- **Math · TeX / MathJax** — Preview mathematical expressions. Full LaTeX documents are not supported.
+
+- **Whiteboard · Excalidraw** — Keep the editable drawing alongside its preview.
+
+- **Images and files · PNG, JPEG, `.mmd`, `.mermaid`, `.tex`, `.excalidraw`** — Import images or editable source files up to 32 MiB.
+
+The web editors run locally. Save the block to refresh its preview. Photos are stored as PNG images with a maximum size of 1600 × 1200 pixels. Keep the originals for full resolution.
+
+<a name="study"></a>
+
+## Study
+
+<a name="cards"></a>
+
+### Flashcards and spaced repetition
+
+Open a page and create a question and answer. You can select text first to use it as the answer. Cards are linked to their source page and grouped by space. You can edit or delete them later.
+
+Reveal the answer and rate how hard it was to remember. The first review uses the intervals below. Later intervals depend on your previous rating. Progress is saved locally and review works without AI.
+
+Again | Hard | Good | Easy
+--- | --- | --- | ---
+10 min | 24 h | 48 h | 96 h
+
+<a name="ai"></a>
+
+### Study and writing assistant
+
+1. Open the assistant from the selection toolbar or study panel.
+
+2. Choose a selection, page or notebook. Request a summary, outline, questions, flashcards, writing help or a custom task.
+
+3. Review the sources before sending. Reduce the scope if you exceed 50,000 characters.
+
+4. Check the response and citations. Edit the result before saving it.
+
+A new note links back to the sources. Replacing a selection saves a version first and inserts plain text. To save flashcards, put one question and answer on each line separated by a vertical bar.
 
 > [!IMPORTANT]
-> Al enviar fuentes al asistente compartes ese texto con el proveedor elegido, aunque el espacio no esté habilitado para MCP. Las imágenes y las páginas de la papelera se excluyen. Cambiar de tarea, alcance o proveedor borra la propuesta de la ventana.
+> Sending sources shares their text with the chosen provider even if the space is not shared via MCP. Images and deleted pages are excluded. Changing the task, scope or provider clears the draft.
 
-## Exportación
+<a name="export"></a>
 
-| Formato | Alcance y contenido |
-| --- | --- |
-| **PDF** · Ctrl+P | Página abierta y sus subpáginas y tarjetas visibles, en orden jerárquico. Incluye portada si está activa, texto seleccionable, decoraciones, imágenes, tablas y vistas previas. |
-| **HTML** · Exportar página | Página activa con formato básico, tablas, decoraciones y vistas previas estáticas. La portada y el contenido de las subpáginas quedan fuera. |
+## Export
 
-El PDF se genera localmente en A4, con fondo blanco y tipografía de impresión. Si hay subpáginas, incluye índice interactivo, marcadores anidados y navegación para volver al índice o subir un nivel. Para exportar solo una rama, abre su página principal antes de pulsar **Ctrl+P**.
+- **PDF · Ctrl+P** — Export the current page with its visible subpages and cards in order. The document includes the optional cover, selectable text, decorations, images, tables and previews.
 
-## Helion Core
+- **HTML** — Export just the current page with basic formatting, tables, decorations and static previews. The cover and child pages are excluded.
 
-La biblioteca [Helion Core](vendor/helion-core/) comparte el transporte MCP, la configuración de agentes y la sincronización con Docs, Sheets y Slides. El código necesario para compilar viene incluido.
+PDF files are generated locally on white A4 pages. Documents with subpages include a clickable index, nested bookmarks and links back to the index or parent page. Open a subpage first to export just that branch.
 
-En Chat y agentes, la estrella guarda el proveedor para nuevas ventanas de la suite. La última carpeta de Nextcloud vinculada se propone en espacios nuevos. Los permisos y vínculos existentes siguen siendo independientes.
+<a name="sync"></a>
 
 ## Nextcloud
 
-Cada espacio se configura por separado. Puedes utilizar una carpeta gestionada por el cliente de escritorio o una carpeta WebDAV existente en Nextcloud.
+1. Select a space and open Nextcloud in the sidebar.
 
-1. Selecciona un espacio y abre **Nextcloud** en la barra izquierda.
-2. Elige la carpeta local sincronizada o pega la URL HTTPS de WebDAV que muestra Nextcloud en Archivos. Para WebDAV, GNOME gestiona la autenticación mediante GVfs. Evita incluir credenciales en la URL.
-3. Pulsa **Sincronizar ahora**. En el segundo equipo, crea un espacio vacío del mismo nombre, selecciona la misma carpeta y sincroniza.
-4. Activa **Sincronización automática** si quieres que Helion compruebe los cambios al iniciar, después de editar y cada minuto mientras esté abierta. Vuelve a la biblioteca para aplicar las descargas.
+2. Choose a folder synced by the desktop client or paste the HTTPS address of an existing WebDAV folder. GNOME handles authentication through GVfs. Keep credentials out of the address.
 
-Se guarda un JSON por espacio con las páginas, la papelera, las imágenes insertadas y los bloques editables. Las portadas externas, las fichas de estudio, el historial local, las preferencias del escritorio y los permisos MCP quedan fuera.
+3. Sync now. On the second computer, create an empty space with the same name, choose the same folder and sync again.
 
-**Si hay un conflicto**, la sincronización automática se detiene para ese espacio. Pulsa **Sincronizar ahora** y compara las páginas que difieren. Puedes descargar una copia o elegir qué versión de todo el espacio conservar. La otra queda en un espacio local independiente. Helion no fusiona ediciones simultáneas.
+4. Automatic sync checks for changes on startup, after edits and every minute while the application is open. Return to the library to apply downloads.
 
-## Chat y agentes
+`Helion-<espacio>.json`
 
-Abre **Chat y agentes** para elegir proveedor. Puedes conversar, adjuntar el texto de la página abierta o consultar un espacio habilitado para MCP. El chat conserva hasta 16 000 caracteres de historial reciente para dar contexto al siguiente mensaje. Cambiar de modo conserva ese contexto. Usa el botón de limpiar para empezar otra conversación.
+Each space has one file containing pages, trash, embedded images and editable blocks. External covers, flashcards, local history, desktop settings and MCP permissions are excluded.
 
-| Proveedor | Cómo se conecta |
-| --- | --- |
-| Codex | Ejecuta `codex exec` con la sesión de la CLI, en modo efímero y de solo lectura, con consola y búsqueda web desactivadas. |
-| Kiro Crew | Usa `kirocrew chat -m -` con la sesión, herramientas y permisos del agente instalado. |
-| Claude Desktop, Antigravity y Cursor | **Copiar y abrir** lleva el mensaje al portapapeles y abre el cliente. Pégalo allí y revísalo antes de enviarlo. Para usar la respuesta en el asistente, pégala en la vista editable. |
-| Hermes Agent | Requiere su servidor de API. La dirección inicial es `http://127.0.0.1:8642/v1` y el modelo es `hermes-agent`. |
-| DeepSeek | Usa una clave de API introducida en la ventana o la variable `DEEPSEEK_API_KEY`. El servicio puede generar cargos. |
-| Personalizado | Admite servidores compatibles con Chat Completions. Indica la URL base, el modelo y, si corresponde, la clave. Para conexiones remotas usa HTTPS. |
+Conflicts pause automatic sync for that space. Sync manually to compare pages. Download a copy or choose which version of the entire space to keep. The other version goes into a separate local space. Simultaneous edits are not merged.
 
-Las claves introducidas en la ventana se descartan al cerrarla o cambiar de proveedor. El botón de guardar conserva la dirección y el modelo. Para consultas con herramientas, el servidor HTTP debe admitirlas o tener su propia conexión MCP.
+<a name="chat"></a>
 
-### Servidor MCP de solo lectura
+## Chat and agents
 
-Helion expone `helion_search` y `helion_read` mediante la entrada y salida estándar del proceso. Ambas herramientas excluyen la papelera. La lectura devuelve texto y omite el contenido de las imágenes.
+Choose a provider to chat, attach the current page as text or query a shared space. The last 16,000 characters of conversation provide context even when you switch modes. Clear the chat to start over.
 
-- Para registrar Helion en los clientes compatibles instalados, revisa y ejecuta [`./conectar-agentes.py`](conectar-agentes.py) con Python 3 después de instalar. El script modifica las configuraciones detectadas de Codex, Claude Desktop, Cursor, Antigravity y Kiro. Reinicia los clientes.
-- Para configurar otro cliente manualmente, usa una ruta absoluta y adapta este ejemplo al formato de su configuración.
+- **Codex · `codex exec`** — Uses the local command line session in temporary read-only mode with shell access and web search disabled.
+
+- **Kiro Crew · `kirocrew chat -m -`** — Uses the session, tools and permissions of the installed agent.
+
+- **Claude Desktop · Antigravity · Cursor** — Copy the message and open the client. Paste and review the message before sending it. Paste the reply back into the assistant to edit it.
+
+- **Hermes Agent · `http://127.0.0.1:8642/v1` · `hermes-agent`** — Start the API server and check the default address and model.
+
+- **DeepSeek · `DEEPSEEK_API_KEY`** — Enter an API key or use the environment variable. Charges may apply.
+
+- **Custom · Chat Completions** — Enter the base address, model and optional key. Use HTTPS for remote connections.
+
+Keys entered in the window are discarded when you close it or change providers. Only the address and model are saved. The server must support tool calls or have its own MCP connection to use tools.
+
+<a name="mcp"></a>
+
+### Read-only MCP server
+
+The two tools use standard input and output. They exclude deleted pages and return text without image data.
+
+`helion_search` · `helion_read` · **Share this space via MCP**
+
+Review the script before running it after installation. It modifies the configuration of detected clients. Restart those clients afterwards.
+
+Python 3 · [`./conectar-agentes.py`](conectar-agentes.py) · Codex, Claude Desktop, Cursor, Antigravity, Kiro
+
+For manual configuration, replace the example path with your absolute executable path and adapt the settings to your client.
 
 ```json
 {
@@ -220,46 +298,58 @@ Helion expone `helion_search` y `helion_read` mediante la entrada y salida está
 }
 ```
 
-Activa **Compartir este espacio por MCP** solo donde quieras permitir la lectura. Los clientes externos pueden consultar **todos los espacios habilitados**. Al desmarcar la opción se revocan futuras consultas. El contenido ya entregado al agente puede permanecer en su historial. Los permisos de Helion solo regulan sus propias herramientas.
+> [!IMPORTANT]
+> Enable sharing only for spaces you want agents to read. External clients can query all enabled spaces. Turning off sharing stops future requests. Previously shared content may remain in the agent history. These permissions apply only to the tools provided by this application.
 
-## Datos y recuperación
+<a name="data"></a>
 
-Los espacios comparten un archivo local. Si no has definido `XDG_DATA_HOME`, encontrarás los datos en `~/.local/share/helion-notes/`.
+## Data and recovery
 
-| Archivo o carpeta | Contenido |
-| --- | --- |
-| `documentos.json` | Biblioteca, espacios, páginas, bloques, imágenes insertadas y vistas previas. |
-| `recuperacion.json` | Copia local que Helion ofrece recuperar si falta el archivo principal o está dañado. |
-| `versiones/` | Hasta 30 versiones automáticas y manuales por página. |
-| `fichas.json` | Preguntas, respuestas y fechas de repaso locales. Puede conservar fichas de páginas eliminadas. |
-| `antes-nextcloud-*` | Copias locales previas a una importación desde Nextcloud. |
+All spaces share one local library. Close the application and copy the entire data folder to another device. Back up external cover images separately because they are referenced by path. The application does not encrypt these files. Store your backups in a private location.
 
-En **Info → Guardar versión** puedes crear un punto de restauración. En **Historial de versiones**, elige una fecha para abrirla como copia o restaurar el contenido y diseño anteriores. La restauración conserva la ubicación actual de la página.
+`${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/`
 
-> [!TIP]
-> Para hacer una copia de seguridad, cierra Helion y copia toda la carpeta `${XDG_DATA_HOME:-$HOME/.local/share}/helion-notes/` en otro dispositivo. Incluye por separado las imágenes de portada, que se referencian por su ruta local. Helion guarda los archivos JSON sin cifrado propio. Utiliza ubicaciones privadas para los datos y las copias.
+- **`documentos.json`** — Spaces, pages, blocks, embedded images and previews.
 
-## Atajos
+- **`recuperacion.json`** — Local recovery copy offered when the main file is missing or damaged.
 
-| Acción | Teclas |
-| --- | --- |
-| Nueva página · Guardar · Biblioteca | Ctrl+N · Ctrl+S · Ctrl+H |
-| Buscar en la barra lateral · Abrir buscador rápido | Ctrl+F · Ctrl+K |
-| Alternar panel izquierdo · derecho | Ctrl+L · Ctrl+R |
-| Pestaña siguiente · anterior · cerrar | Ctrl+Tab · Ctrl+Mayús+Tab · Ctrl+W |
-| Volver a la página superior | Alt+↑ |
-| Insertar un bloque o buscar una acción | Ctrl+Espacio o `/` en una línea vacía |
-| Crear un enlace interno · Abrirlo | `[[` · Ctrl+clic |
-| Negrita · Cursiva · Subrayado | Ctrl+B · Ctrl+I · Ctrl+U |
-| Aumentar · reducir sangría de lista | Tab · Mayús+Tab |
-| Marcar o desmarcar una tarea | Ctrl+Intro |
-| Mover un párrafo | Alt+Mayús+↑ o Alt+Mayús+↓ |
-| Deshacer · Rehacer | Ctrl+Z · Ctrl+Y |
-| Exportar a PDF | Ctrl+P |
+- **`versiones/`** — Up to 30 automatic and manual versions per page.
 
-## Desarrollo
+- **`fichas.json`** — Questions, answers and review dates. Cards from deleted pages may remain.
 
-El proyecto usa Rust y GTK para la interfaz. Los editores de Mermaid, MathJax y Excalidraw utilizan recursos locales de [`engines/`](engines/). El resto de la aplicación se encuentra en [`src/`](src/).
+- **`antes-nextcloud-*`** — Local copies made before importing from Nextcloud.
+
+- **`words/`** — Personal dictionaries for each writing language.
+
+- **`~/.config/helion-notes/language.json`** — Interface language and spelling preferences.
+
+Save a version in the information panel. In the version history, choose a date to open a copy or restore the previous content and design. The page stays in its current location.
+
+<a name="shortcuts"></a>
+
+## Keyboard shortcuts
+
+Action | Keys
+--- | ---
+New page · Save · Documents | Ctrl+N · Ctrl+S · Ctrl+H
+Search your notes · Open page | Ctrl+F · Ctrl+K
+Documents · Format | Ctrl+L · Ctrl+R
+Next · Previous · Close tab | Ctrl+Tab · Ctrl+Shift+Tab · Ctrl+W
+Parent page | Alt+↑
+Insert | Ctrl+Space · `/`
+Link page · Open page | `[[` · Ctrl+🖱
+Bold · Italic · Underline | Ctrl+B · Ctrl+I · Ctrl+U
+Increase indent · Decrease indent | Tab · Shift+Tab
+Task | Ctrl+Enter
+Move block up · Move block down | Alt+Shift+↑ · Alt+Shift+↓
+Undo · Redo | Ctrl+Z · Ctrl+Y
+Export to PDF | Ctrl+P
+
+<a name="dev"></a>
+
+## Development
+
+Run the formatting checks, tests and sample application from the project root.
 
 ```bash
 cargo fmt --check
@@ -267,7 +357,7 @@ cargo test --locked
 HELION_EJEMPLOS=1 cargo run --locked
 ```
 
-Para reconstruir únicamente los recursos web, instala Node.js y npm y ejecuta los siguientes comandos desde la raíz del repositorio.
+Only install Node.js and npm if you want to rebuild the web components.
 
 ```bash
 cd engines
@@ -275,19 +365,19 @@ npm ci
 bash prepare.sh
 ```
 
-Consulta el [manual de uso](LEEME.md) para ver ejemplos de diagramas, los ajustes de cada agente y los pasos de recuperación. Las [licencias de los componentes web](engines/licenses/) se distribuyen junto con sus recursos.
+[src/](src/) · [engines/](engines/) · [Spanish manual](LEEME.md) · [Licenses](engines/licenses/)
 
-## Repositorios
+## Repositories
 
 [Helion Suite](https://github.com/exo273/helion-suite/blob/main/README.md) · [Helion Docs](https://github.com/exo273/helion-docs/blob/main/README.md) · [Helion Sheets](https://github.com/exo273/helion-sheets/blob/main/README.md) · [Helion Slides](https://github.com/exo273/helion-slides/blob/main/README.md) · [Helion Notes](https://github.com/exo273/helion-notes/blob/main/README.md) · [Helion Core](vendor/helion-core/)
 
-¿Qué tal funciona Helion con tus archivos? Prueba primero los ejemplos. Si encuentras una diferencia, indica la versión, tu distribución y los pasos para repetirla con datos ficticios.
+How does Helion handle your files? Start with the samples. If something changes, share your version, distribution and steps to reproduce it with fictional data.
 
 [GitHub Issues](https://github.com/exo273/helion-notes/issues/new?template=feedback.md) · [CONTRIBUTING.md](CONTRIBUTING.md) · [SVG](helion-notes.svg) · [Sticker](helion-notes-sticker.svg)
 
-## Verificar la firma
+## Verify the signature
 
-Descarga el paquete y su archivo .sigstore.json en la misma carpeta. Antes de abrirlo, usa Cosign 3 con el nombre exacto del paquete. Continúa solo si aparece `Verified OK`.
+Download the package and its .sigstore.json file to the same folder. Before opening it, run Cosign 3 with the exact package name. Proceed only if you see `Verified OK`.
 
 ```sh
 file='Helion-Notes-1.0.0-rc.2-x86_64.AppImage'
@@ -298,10 +388,10 @@ cosign verify-blob --bundle "$file.sigstore.json" \
 
 [Cosign](https://docs.sigstore.dev/cosign/system_config/installation/) · [Sigstore](.github/workflows/sign.yml)
 
-## Licencia
+## License
 
-Helion Suite se distribuye bajo la **AGPL-3.0** para mantener el proyecto libre y transparente, también en la nube. Al distribuir una versión modificada debes mantener la licencia y facilitar el código fuente correspondiente. Si la modificas para ofrecerla en red, debes ofrecer ese código gratuitamente a quienes interactúen con ella a distancia. Tus documentos (XLSX, DOCX, PDF, etc.) siguen siendo tuyos. El uso de las aplicaciones no los somete a la AGPL.
+Helion Suite is released under **AGPL-3.0** to keep it open over time, including in the cloud. If you distribute a modified version, retain the license and provide the corresponding source. If you run a modified version as a network service, offer that source free of charge to everyone who interacts with it remotely. Your documents (XLSX, DOCX, PDF, etc.) remain yours. Using the apps does not put them under the AGPL.
 
-*Los componentes de terceros conservan sus licencias originales.*
+*Third-party components retain their original licenses.*
 
 [AGPL-3.0-only](LICENSE) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)

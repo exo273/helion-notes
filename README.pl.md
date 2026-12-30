@@ -6,7 +6,7 @@
 
 **[Pobierz · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <strong>Polski</strong> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Instalacja</a> · <a href="#language">Język i pisownia</a> · <a href="#start">Pierwsze kroki</a> · <a href="#study">Nauka</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Czat i agenci</a> · <a href="#shortcuts">Skróty klawiszowe</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Język i pisownia
 
-Język hiszpański jest językiem domyślnym. Użyj przycisku na górnym pasku, aby wybrać spośród czternastu języków wymienionych powyżej. Zastosuj zmianę i ponownie uruchom aplikację. Twoje notatki pozostają bez zmian.
+Domyślnym językiem jest angielski. Użyj przycisku na górnym pasku, aby wybrać spośród czternastu języków wymienionych powyżej. Zastosuj zmianę i ponownie uruchom aplikację. Twoje notatki pozostają bez zmian.
 
 **abc** → Język i pisownia → Język interfejsu → Zastosuj
 

@@ -6,7 +6,7 @@
 
 **[Scarica · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <strong>Italiano</strong> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <strong>Italiano</strong> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Installazione</a> · <a href="#language">Lingua e ortografia</a> · <a href="#start">Primi passi</a> · <a href="#study">Studio</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat e agenti</a> · <a href="#shortcuts">Scorciatoie da tastiera</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Lingua e ortografia
 
-Lo spagnolo è la lingua di default. Utilizzare il pulsante nella barra superiore per scegliere tra le quattordici lingue elencate sopra. Applicare il cambiamento e riavviare l'applicazione. Le tue note rimangono invariate.
+La lingua predefinita è l’inglese. Utilizzare il pulsante nella barra superiore per scegliere tra le quattordici lingue elencate sopra. Applicare il cambiamento e riavviare l'applicazione. Le tue note rimangono invariate.
 
 **abc** → Lingua e ortografia → Lingua dell’interfaccia → Applica
 

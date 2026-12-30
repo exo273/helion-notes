@@ -6,7 +6,7 @@
 
 **[Stáhnout · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <strong>Čeština</strong> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <strong>Čeština</strong> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Instalace</a> · <a href="#language">Jazyk a pravopis</a> · <a href="#start">Začínáme</a> · <a href="#study">Studium</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat a agenti</a> · <a href="#shortcuts">Klávesové zkratky</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Jazyk a pravopis
 
-Španělština je výchozí jazyk. Pomocí tlačítka na horním panelu si můžete vybrat ze čtrnácti jazyků uvedených výše. Aplikujte změnu a restartujte aplikaci. Vaše poznámky zůstávají nezměněny.
+Výchozím jazykem je angličtina. Pomocí tlačítka na horním panelu si můžete vybrat ze čtrnácti jazyků uvedených výše. Aplikujte změnu a restartujte aplikaci. Vaše poznámky zůstávají nezměněny.
 
 **abc** → Jazyk a pravopis → Jazyk rozhraní → Použít
 

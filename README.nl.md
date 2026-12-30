@@ -6,7 +6,7 @@
 
 **[Downloaden · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <strong>Nederlands</strong> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <strong>Nederlands</strong> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Installatie</a> · <a href="#language">Taal en spelling</a> · <a href="#start">Aan de slag</a> · <a href="#study">Studeren</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat en agents</a> · <a href="#shortcuts">Sneltoetsen</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Taal en spelling
 
-Spaans is de standaardtaal. Gebruik de knop op de bovenste balk om te kiezen uit de veertien bovenstaande talen. Pas de wijziging toe en herstart de toepassing. Uw notities blijven ongewijzigd.
+Engels is de standaardtaal. Gebruik de knop op de bovenste balk om te kiezen uit de veertien bovenstaande talen. Pas de wijziging toe en herstart de toepassing. Uw notities blijven ongewijzigd.
 
 **abc** → Taal en spelling → Interfacetaal → Toepassen
 

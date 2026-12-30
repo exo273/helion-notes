@@ -6,7 +6,7 @@
 
 **[Hämta · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <strong>Svenska</strong> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Installation</a> · <a href="#language">Språk och stavning</a> · <a href="#start">Kom igång</a> · <a href="#study">Studier</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chatt och agenter</a> · <a href="#shortcuts">Kortkommandon</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Språk och stavning
 
-Spanska är standardspråket. Använd knappen på den övre baren för att välja mellan de fjorton språk som anges ovan. Applicera ändringen och starta om programmet. Dina anteckningar förblir oförändrade.
+Engelska är standardspråket. Använd knappen på den övre baren för att välja mellan de fjorton språk som anges ovan. Applicera ändringen och starta om programmet. Dina anteckningar förblir oförändrade.
 
 **abc** → Språk och stavning → Gränssnittsspråk → Tillämpa
 

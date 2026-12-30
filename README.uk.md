@@ -6,7 +6,7 @@
 
 **[Завантажити · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <strong>Українська</strong> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <strong>Українська</strong> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Встановлення</a> · <a href="#language">Мова й правопис</a> · <a href="#start">Перші кроки</a> · <a href="#study">Навчання</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат і агенти</a> · <a href="#shortcuts">Клавіатурні скорочення</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Мова й правопис
 
-Іспанська мова за замовчуванням. Використовуйте кнопку на верхній панелі, щоб вибрати з чотирнадцяти мов, перерахованих вище. Застосувати зміни і перезапустити додаток. Ваші ноти залишаються незмінними.
+Мова за замовчуванням — англійська. Використовуйте кнопку на верхній панелі, щоб вибрати з чотирнадцяти мов, перерахованих вище. Застосувати зміни і перезапустити додаток. Ваші ноти залишаються незмінними.
 
 **abc** → Мова та правопис → Мова інтерфейсу → Застосувати
 

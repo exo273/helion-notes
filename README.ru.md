@@ -6,7 +6,7 @@
 
 **[Скачать · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <strong>Русский</strong></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <strong>Русский</strong></p>
 
 <p><a href="#install">Установка</a> · <a href="#language">Язык и правописание</a> · <a href="#start">Первые шаги</a> · <a href="#study">Учёба</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Чат и агенты</a> · <a href="#shortcuts">Сочетания клавиш</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Язык и правописание
 
-Испанский язык является языком по умолчанию. Используйте кнопку на верхней панели, чтобы выбрать из четырнадцати языков, перечисленных выше. Применить изменение и перезапустить приложение. Ваши заметки остаются неизменными.
+Язык по умолчанию — английский. Используйте кнопку на верхней панели, чтобы выбрать из четырнадцати языков, перечисленных выше. Применить изменение и перезапустить приложение. Ваши заметки остаются неизменными.
 
 **abc** → Язык и правописание → Язык интерфейса → Применить
 

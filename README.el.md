@@ -6,7 +6,7 @@
 
 **[Λήψη · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <strong>Ελληνικά</strong> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <strong>Ελληνικά</strong> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Εγκατάσταση</a> · <a href="#language">Γλώσσα και ορθογραφία</a> · <a href="#start">Πρώτα βήματα</a> · <a href="#study">Μελέτη</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Συνομιλία και πράκτορες</a> · <a href="#shortcuts">Συντομεύσεις πληκτρολογίου</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Γλώσσα και ορθογραφία
 
-Τα ισπανικά είναι η προεπιλεγμένη γλώσσα. Χρησιμοποιήστε το κουμπί στην πάνω μπάρα για να επιλέξετε από τις δεκατέσσερις γλώσσες που αναφέρονται παραπάνω. Εφαρμόστε την αλλαγή και επανεκκινήστε την εφαρμογή. Οι σημειώσεις σου παραμένουν αμετάβλητες.
+Η προεπιλεγμένη γλώσσα είναι τα αγγλικά. Χρησιμοποιήστε το κουμπί στην πάνω μπάρα για να επιλέξετε από τις δεκατέσσερις γλώσσες που αναφέρονται παραπάνω. Εφαρμόστε την αλλαγή και επανεκκινήστε την εφαρμογή. Οι σημειώσεις σου παραμένουν αμετάβλητες.
 
 **abc** → Γλώσσα και ορθογραφία → Γλώσσα διεπαφής → Εφαρμογή
 

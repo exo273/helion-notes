@@ -6,7 +6,7 @@
 
 **[Herunterladen · 1.0.0-rc.2](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.2)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
-<p align="center"><a href="README.md">Español</a> · <a href="README.en.md">English</a> · <a href="README.fr.md">Français</a> · <strong>Deutsch</strong> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+<p align="center"><a href="README.es.md">Español</a> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <strong>Deutsch</strong> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
 <p><a href="#install">Installation</a> · <a href="#language">Sprache und Rechtschreibung</a> · <a href="#start">Erste Schritte</a> · <a href="#study">Lernen</a> · <a href="#sync">Nextcloud</a> · <a href="#chat">Chat und Agenten</a> · <a href="#shortcuts">Tastenkürzel</a></p>
 
@@ -90,7 +90,7 @@ cp "${CARGO_TARGET_DIR:-target}/release/helion-notes" ./helion-notes
 
 ## Sprache und Rechtschreibung
 
-Spanisch ist die Standardsprache. Verwenden Sie die Schaltfläche in der oberen Leiste, um aus den vierzehn oben aufgeführten Sprachen auszuwählen. Wenden Sie die Änderung an und starten Sie die Anwendung neu. Ihre Notizen bleiben unverändert.
+Englisch ist die Standardsprache. Verwenden Sie die Schaltfläche in der oberen Leiste, um aus den vierzehn oben aufgeführten Sprachen auszuwählen. Wenden Sie die Änderung an und starten Sie die Anwendung neu. Ihre Notizen bleiben unverändert.
 
 **abc** → Sprache und Rechtschreibung → Oberflächensprache → Anwenden
 
