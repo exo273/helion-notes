@@ -216,25 +216,42 @@ fn scan(b: &gtk::TextBuffer, tag: &gtk::TextTag, state: &State) {
     }
 }
 fn settings(
-    bar: &gtk::HeaderBar,
+    window: &gtk::Window,
+    appearance: &gtk::DropDown,
+    cloud: &Button,
     u: &Rc<Ui>,
     tag: &gtk::TextTag,
     state: &State,
     paths: BTreeMap<String, PathBuf>,
     prefs: Preferences,
 ) {
-    let menu = gtk::MenuButton::builder()
-        .icon_name("preferences-system-symbolic")
-        .tooltip_text(tr("Configuración"))
-        .css_classes(["flat"])
+    let root = Row::new(Vertical, 6);
+    window.set_child(Some(&root));
+    let stack = gtk::Stack::new();
+    let tabs = gtk::StackSwitcher::builder()
+        .stack(&stack)
+        .halign(gtk::Align::Center)
+        .margin_top(12)
         .build();
-    bar.pack_end(&menu);
-    let pop = gtk::Popover::new();
-    menu.set_popover(Some(&pop));
+    root.append(&tabs);
+    root.append(&stack);
     let col = Row::new(Vertical, 9);
     col.add_css_class("connections");
-    col.set_width_request(300);
-    pop.set_child(Some(&col));
+    stack.add_titled(&scroll(&col), Some("general"), tr("General"));
+    let agents = Row::new(Vertical, 10);
+    agents.add_css_class("connections");
+    stack.add_titled(&scroll(&agents), Some("agents"), tr("Chat y agentes"));
+    let weak = Rc::downgrade(u);
+    window.connect_show(move |_| {
+        if let Some(u) = weak.upgrade() {
+            while let Some(child) = agents.first_child() {
+                agents.remove(&child);
+            }
+            agents::preferences(&u, &agents);
+        }
+    });
+    col.append(&label(tr("Apariencia de Helion"), "section"));
+    col.append(appearance);
     col.append(&label(tr("Idioma de la interfaz"), "section"));
     let ui = gtk::DropDown::from_strings(&LANGUAGES.map(|(_, name)| name));
     ui.set_selected(
@@ -268,6 +285,9 @@ fn settings(
             .position(|s| s == &prefs.dictionary)
             .map_or(gtk::INVALID_LIST_POSITION, |n| n as u32),
     );
+    if dict.selected() == gtk::INVALID_LIST_POSITION {
+        toggle.set_active(false);
+    }
     dict.set_sensitive(!codes.is_empty());
     col.append(&dict);
     let status = label(
@@ -286,6 +306,15 @@ fn settings(
     let save = Button::with_label(tr("Aplicar"));
     save.add_css_class("suggested-action");
     col.append(&save);
+    col.append(&gtk::Separator::new(Horizontal));
+    col.append(cloud);
+    let weak_window = window.downgrade();
+    bind(cloud, u, move |u| {
+        if let Some(win) = weak_window.upgrade() {
+            win.set_visible(false);
+        }
+        cloud::dialog(u);
+    });
     let state = state.clone();
     let tag = tag.clone();
     let last = std::cell::Cell::new(ui.selected());
@@ -314,7 +343,7 @@ fn settings(
             return;
         }
         if last.replace(ui.selected()) != ui.selected() {
-            helion_core::language_saved(&u.view);
+            helion_core::language_saved(&ui);
         }
         state.replace(next);
         scan(&u.view.buffer(), &tag, &state);
@@ -325,7 +354,7 @@ fn settings(
         });
     });
 }
-pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
+pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar, appearance: &gtk::DropDown, cloud: &Button) {
     let paths = dictionaries();
     let mut prefs = Preferences::load();
     if prefs.dictionary == "en_US"
@@ -347,7 +376,22 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar) {
         .build();
     let b = u.view.buffer();
     b.tag_table().add(&tag);
-    settings(bar, u, &tag, &state, paths, prefs);
+    let menu = icon("preferences-system-symbolic", tr("Configuración"));
+    bar.pack_end(&menu);
+    let window = gtk::Window::builder()
+        .title(tr("Configuración"))
+        .modal(true)
+        .hide_on_close(true)
+        .destroy_with_parent(true)
+        .default_width(490)
+        .default_height(600)
+        .build();
+    settings(&window, appearance, cloud, u, &tag, &state, paths, prefs);
+    menu.connect_clicked(move |button| {
+        let parent = button.root().and_downcast::<gtk::Window>();
+        window.set_transient_for(parent.as_ref());
+        window.present();
+    });
     let pending = Rc::new(RefCell::new(None::<glib::SourceId>));
     let (st, t) = (state.clone(), tag.clone());
     b.connect_changed(move |b| {

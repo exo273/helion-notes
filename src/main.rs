@@ -376,7 +376,7 @@ fn build(app: &adw::Application) {
     appearance.set_selected(lib.appearance.min(2));
     appearance.set_tooltip_text(Some(tr("Apariencia de Helion")));
     appearance.add_css_class("flat");
-    bar.pack_end(&appearance);
+
     let left = icon("sidebar-show-symbolic", tr("Biblioteca · Ctrl+L"));
     let right = icon("sidebar-show-right-symbolic", tr("Formato · Ctrl+R"));
     let star = icon("non-starred-symbolic", tr("Favorito"));
@@ -455,7 +455,7 @@ fn build(app: &adw::Application) {
     }
     rail.append(&addspace);
     let cloud = item("folder-remote-symbolic", "Nextcloud");
-    rail.append(&cloud);
+
     let study_button = item("accessories-dictionary-symbolic", tr("Estudiar"));
     rail.append(&study_button);
     let chat = item("user-available-symbolic", tr("Chat y agentes"));
@@ -611,7 +611,7 @@ fn build(app: &adw::Application) {
         folder_list,
         filter: RefCell::new(String::new()),
     });
-    spell::wire(&u, &bar);
+    spell::wire(&u, &bar, &appearance, &cloud);
     bind(&u.up, &u, |u| u.ascend());
     let weak = Rc::downgrade(&u);
     appearance.connect_selected_notify(move |d| {
@@ -632,7 +632,7 @@ fn build(app: &adw::Application) {
     });
     bind(&study_button, &u, cards::dialog);
     bind(&chat, &u, agents::dialog);
-    bind(&cloud, &u, cloud::dialog);
+
     cloud::watch(&u, &cloud);
     library::wire(&u, &back, &newbook, &addspace, &tile, &lines);
     let style = inspector::build(&u, &tools);

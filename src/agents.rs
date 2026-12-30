@@ -66,21 +66,6 @@ fn open(u: &Rc<Ui>, studying: bool) {
     row.append(&title);
     let agent = gtk::DropDown::from_strings(&providers::NAMES.map(tr));
     row.append(&agent);
-    let prefer = Button::from_icon_name("starred-symbolic");
-    prefer.set_tooltip_text(Some("Usar este agente por defecto en Helion"));
-    let pick = agent.clone();
-    prefer.connect_clicked(move |button| match providers::prefer(pick.selected()) {
-        Ok(()) => button.set_tooltip_text(Some("Agente guardado para la suite")),
-        Err(e) => button.set_tooltip_text(Some(&e)),
-    });
-    row.append(&prefer);
-    let share = gtk::CheckButton::with_label(tr("Compartir este espacio por MCP"));
-    share.set_active(u.lib.borrow().shared.contains(&id));
-    layout.append(&share);
-    let hint = note(tr(
-        "Los agentes conectados pueden buscar y leer las páginas de los espacios compartidos. Se excluyen la papelera y las imágenes.",
-    ));
-    layout.append(&hint);
     let mode = gtk::DropDown::from_strings(&[
         tr("Solo conversación"),
         tr("Adjuntar texto de esta página"),
@@ -98,15 +83,9 @@ fn open(u: &Rc<Ui>, studying: bool) {
         .placeholder_text(tr("Clave de API · solo para esta sesión"))
         .show_peek_icon(true)
         .build();
-    let save = icon(
-        "document-save-symbolic",
-        tr("Guardar URL y modelo en este equipo"),
-    );
-    let fields = Row::new(Horizontal, 6);
-    fields.append(&model);
-    fields.append(&save);
     settings.append(&url);
-    settings.append(&fields);
+    settings.append(&model);
+    url.set_editable(false);
     settings.append(&key);
     settings.set_visible(false);
     layout.append(&settings);
@@ -132,8 +111,6 @@ fn open(u: &Rc<Ui>, studying: bool) {
     layout.append(&pane);
     if let Some((_, actions, _)) = &panel {
         layout.append(actions);
-        share.set_visible(false);
-        hint.set_visible(false)
     }
     layout.append(&state);
     let line = Row::new(Horizontal, 8);
@@ -174,27 +151,6 @@ fn open(u: &Rc<Ui>, studying: bool) {
         }
         glib::Propagation::Proceed
     });
-    let weak = Rc::downgrade(u);
-    let status = state.clone();
-    share.connect_toggled(move |b| {
-        let Some(u) = weak.upgrade() else { return };
-        let old = u.lib.borrow().shared.clone();
-        if old.contains(&id) == b.is_active() {
-            return;
-        }
-        {
-            let mut l = u.lib.borrow_mut();
-            l.shared.retain(|&x| x != id);
-            if b.is_active() {
-                l.shared.push(id)
-            }
-        }
-        if !u.persist() {
-            u.lib.borrow_mut().shared = old;
-            b.set_active(!b.is_active());
-            status.set_text(tr("No se pudo guardar el permiso."))
-        }
-    });
     let buffer = view.buffer();
     clear.connect_clicked(move |_| buffer.set_text(""));
     let button = send.downgrade();
@@ -207,29 +163,6 @@ fn open(u: &Rc<Ui>, studying: bool) {
     let status = state.clone();
     let transcript = view.buffer();
     let context = mode.clone();
-    {
-        let url = url.clone();
-        let model = model.clone();
-        let state = state.clone();
-        let a = agent.downgrade();
-        save.connect_clicked(move |_| {
-            if let Some(a) = a.upgrade() {
-                let result = save_api(
-                    Provider::get(a.selected()),
-                    url.text().trim(),
-                    model.text().trim(),
-                );
-                state.set_text(
-                    &result
-                        .map(|_| {
-                            tr("URL y modelo guardados. La clave solo se usa en esta ventana.")
-                                .to_string()
-                        })
-                        .unwrap_or_else(|e| e),
-                )
-            }
-        });
-    }
     let pass = key.clone();
     let buf = view.buffer();
     url.connect_changed(move |_| {
@@ -253,7 +186,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
         model_field.set_text(&m);
         box_api.set_visible(provider.api());
         addr.set_visible(provider != Provider::DeepSeek);
-        save.set_visible(provider != Provider::DeepSeek);
+        model_field.set_editable(provider == Provider::DeepSeek);
         button.set_label(if provider.desktop().is_some() {
             tr("Copiar y abrir")
         } else {
@@ -290,7 +223,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
                 state.set_text(tr("Abre una página activa antes de adjuntarla."));
                 return;
             }
-            2 if !share.is_active() => {
+            2 if !u.lib.borrow().shared.contains(&id) => {
                 state.set_text(tr("Activa el permiso MCP del espacio primero."));
                 return;
             }
@@ -364,7 +297,7 @@ fn open(u: &Rc<Ui>, studying: bool) {
             mode.clone().upcast(),
             agent.clone().upcast(),
             clear.clone().upcast(),
-            share.clone().upcast(),
+
         ];
         if let Some((controls,actions,_))=&panel{widgets.push(controls.clone().upcast());widgets.push(actions.clone().upcast());widgets.push(view.clone().upcast());}
         for w in &widgets {
@@ -419,4 +352,86 @@ fn open(u: &Rc<Ui>, studying: bool) {
     }
     win.present();
     input.grab_focus();
+}
+
+pub fn preferences(u: &Rc<Ui>, layout: &Row) {
+    let id = u.lib.borrow().active;
+    let name = label(&u.lib.borrow().spaces[id], "section");
+    name.set_ellipsize(gtk::pango::EllipsizeMode::End);
+    layout.append(&name);
+    let weak = Rc::downgrade(u);
+    let status = note("");
+    layout.append(&status);
+    let share = gtk::CheckButton::with_label(tr("Compartir este espacio por MCP"));
+    share.set_active(u.lib.borrow().shared.contains(&id));
+    layout.append(&share);
+    let hint = note(tr(
+        "Los agentes conectados pueden buscar y leer las páginas de los espacios compartidos. Se excluyen la papelera y las imágenes.",
+    ));
+    layout.append(&hint);
+    share.connect_toggled(move |b| {
+        let Some(u) = weak.upgrade() else { return };
+        let old = u.lib.borrow().shared.clone();
+        if old.contains(&id) == b.is_active() {
+            return;
+        }
+        {
+            let mut l = u.lib.borrow_mut();
+            l.shared.retain(|&x| x != id);
+            if b.is_active() {
+                l.shared.push(id)
+            }
+        }
+        if !u.persist() {
+            u.lib.borrow_mut().shared = old;
+            b.set_active(!b.is_active());
+            status.set_text(tr("No se pudo guardar el permiso."))
+        }
+    });
+
+    layout.append(&gtk::Separator::new(Horizontal));
+    layout.append(&label(tr("Chat y agentes"), "section"));
+    let agent = gtk::DropDown::from_strings(&providers::NAMES.map(tr));
+    let url = Entry::builder()
+        .placeholder_text("URL · https://…/v1")
+        .build();
+    let model = Entry::builder()
+        .placeholder_text(tr("Nombre del modelo"))
+        .build();
+    let save = Button::with_label(tr("Guardar"));
+    save.add_css_class("suggested-action");
+    layout.append(&agent);
+    layout.append(&url);
+    layout.append(&model);
+    layout.append(&save);
+    let result = note("");
+    layout.append(&result);
+    let addr = url.clone();
+    let field = model.clone();
+    let message = result.clone();
+    let refresh = move |a: &gtk::DropDown| {
+        let provider = Provider::get(a.selected());
+        let custom = matches!(provider, Provider::Custom | Provider::Hermes);
+        let (base, name) = load_api(provider);
+        addr.set_text(&base);
+        field.set_text(&name);
+        addr.set_visible(custom);
+        field.set_visible(custom);
+        message.set_text(provider.hint());
+    };
+    agent.set_selected(providers::preferred());
+    refresh(&agent);
+    agent.connect_selected_notify(refresh);
+    save.connect_clicked(move |_| {
+        let provider = Provider::get(agent.selected());
+        let saved = if matches!(provider, Provider::Custom | Provider::Hermes) {
+            save_api(provider, url.text().trim(), model.text().trim())
+        } else {
+            Ok(())
+        };
+        match saved.and_then(|_| providers::prefer(agent.selected())) {
+            Ok(()) => result.set_text(tr("Guardado")),
+            Err(e) => result.set_text(&e),
+        }
+    });
 }
