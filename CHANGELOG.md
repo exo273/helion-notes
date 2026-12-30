@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0-rc.27
 
 Notes falls back to a solid color when the SVG helper cannot start.
 
