@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.38
+
+This release rebuilds Notes for the RC38 suite. There are no functional changes to Notes since RC27. Notes is outside the OpenDocument comparison.
+
 ## 1.0.0-rc.27
 
 Notes falls back to a solid color when the SVG helper cannot start.
