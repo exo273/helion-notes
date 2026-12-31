@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-rc.53
+
+Notes is rebuilt with the RC53 suite version. There are no functional changes since RC38. Notes is outside the OpenDocument test set.
+
 ## 1.0.0-rc.38
 
 This release rebuilds Notes for the RC38 suite. There are no functional changes to Notes since RC27. Notes is outside the OpenDocument comparison.
