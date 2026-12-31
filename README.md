@@ -1,10 +1,10 @@
 <div align="center">
   <img src="helion-notes.svg" width="80" alt="">
   <h1>Helion Notes</h1>
-  <p><strong>Notes · Linux x86_64</strong><br>1.0.0-rc.27 · Rust · GTK 4 · libadwaita</p>
+  <p><strong>Notes · Linux x86_64</strong><br>1.0.0-rc.38 · Rust · GTK 4 · libadwaita</p>
 </div>
 
-**[Download · 1.0.0-rc.27](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.27)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+**[Download · 1.0.0-rc.38](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.38)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
 <p align="center"><a href="README.es.md">Español</a> · <strong>English</strong> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
 
@@ -30,7 +30,7 @@ Release candidate. Work on copies of your files.
 **Flatpak** · Helion Notes · GNOME 51
 
 ```sh
-flatpak install --user ./Helion-Notes-1.0.0-rc.27-x86_64.flatpak
+flatpak install --user ./Helion-Notes-1.0.0-rc.38-x86_64.flatpak
 ```
 
 GNOME 51 is installed separately if needed. Sandboxing may restrict local agents and shared folders. If you received a TAR archive, extract it first.
@@ -382,7 +382,7 @@ How does Helion handle your files? Start with the samples. If something changes,
 Download the package and its .sigstore.json file to the same folder. Before opening it, run Cosign 3 with the exact package name. Proceed only if you see `Verified OK`.
 
 ```sh
-file='Helion-Notes-1.0.0-rc.27-x86_64.AppImage'
+file='Helion-Notes-1.0.0-rc.38-x86_64.AppImage'
 cosign verify-blob --bundle "$file.sigstore.json" \
   --certificate-identity 'https://github.com/exo273/helion-notes/.github/workflows/sign.yml@refs/heads/main' \
   --certificate-oidc-issuer 'https://token.actions.githubusercontent.com' "$file"
