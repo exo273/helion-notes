@@ -175,12 +175,15 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
         });
     }
     let tabs = Row::new(Horizontal, 2);
-    tabs.add_css_class("tabs");
+    helion_core::styles::init();
+        tabs.add_css_class("tabs");
+    tabs.add_css_class("helion-notes-tabs");
     parent.append(&tabs);
     parent.append(&gtk::Separator::new(Horizontal));
     parent.append(&stack);
     let [ins, fmt, style, info] =
-        [tr("Insertar"), tr("Formato"), tr("Estilo"), tr("Info")].map(|name| {
+        ["Insertar", "Formato", "Estilo", "Info"].map(|key| {
+            let name = tr(key);
             let v = Row::new(Vertical, 6);
             stack.add_named(&v, Some(name));
             let btn = Button::builder()
@@ -189,6 +192,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                 .hexpand(true)
                 .css_classes(["flat"])
                 .build();
+            helion_core::styles::command(&btn, key);
             tabs.append(&btn);
             let st = stack.clone();
             btn.connect_clicked(move |_| st.set_visible_child_name(name));

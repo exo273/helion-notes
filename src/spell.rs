@@ -238,6 +238,7 @@ fn settings(
     let col = Row::new(Vertical, 9);
     col.add_css_class("connections");
     stack.add_titled(&scroll(&col), Some("general"), tr("General"));
+    let styles = helion_core::styles::Picker::append(&stack);
     let agents = Row::new(Vertical, 10);
     agents.add_css_class("connections");
     stack.add_titled(&scroll(&agents), Some("agents"), tr("Chat y agentes"));
@@ -302,10 +303,10 @@ fn settings(
     );
     status.set_wrap(true);
     status.set_max_width_chars(32);
-    col.append(&status);
+    root.append(&status);
     let save = Button::with_label(tr("Aplicar"));
     save.add_css_class("suggested-action");
-    col.append(&save);
+    root.append(&save);
     col.append(&gtk::Separator::new(Horizontal));
     col.append(cloud);
     let weak_window = window.downgrade();
@@ -338,7 +339,7 @@ fn settings(
             enabled,
             dictionary: code.clone(),
         };
-        if icon.as_ref().is_some_and(|i| i.apply().is_err()) || p.save().is_err() {
+        if styles.apply().is_err() || icon.as_ref().is_some_and(|i| i.apply().is_err()) || p.save().is_err() {
             status.set_text(tr("No se pudo guardar."));
             return;
         }
