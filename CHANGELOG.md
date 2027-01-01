@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased · GTK ribbon and Helion CLI 1.0 RC1
+
+The editor keeps Insert, Format, Style and Info in the side panel. Choose the ribbon for labeled icons. Use the CLI to inspect a library and export individual notes.
+
+Headless PDF output paginates note text and block descriptions. Use HTML for rich content. Spanish spelling can use the bundled dictionary.
+
+[Interface](docs/ribbon/notes.en.png) · [CLI guide](https://github.com/exo273/helion-suite/blob/main/docs/CLI.md) · [Validation](https://github.com/exo273/helion-suite/blob/main/docs/VALIDATION.md)
+
 ## 1.0.0-rc.53
 
 Notes is rebuilt with the RC53 suite version. There are no functional changes since RC38. Notes is outside the OpenDocument test set.
