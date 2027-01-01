@@ -69,58 +69,7 @@ impl Dictionary {
     }
 }
 fn dictionaries() -> BTreeMap<String, PathBuf> {
-    let mut out = BTreeMap::new();
-    let mut dirs = vec![
-        glib::user_data_dir().join("helion-notes/dictionaries"),
-        glib::user_data_dir().join("hunspell"),
-        PathBuf::from("/usr/share/hunspell"),
-        PathBuf::from("/usr/share/myspell/dicts"),
-        PathBuf::from("/usr/share/myspell"),
-    ];
-    dirs.extend(
-        fs::read_dir("/opt/onlyoffice/desktopeditors/dictionaries")
-            .into_iter()
-            .flatten()
-            .flatten()
-            .map(|e| e.path()),
-    );
-    for dir in dirs {
-        for file in fs::read_dir(dir).into_iter().flatten().flatten() {
-            let p = file.path();
-            if p.extension().and_then(|x| x.to_str()) != Some("dic") {
-                continue;
-            }
-            let Some(stem) = p.file_stem().and_then(|s| s.to_str()) else {
-                continue;
-            };
-            let code = stem.replace('-', "_");
-            if !code
-                .split('_')
-                .all(|s| (2..=8).contains(&s.len()) && s.bytes().all(|b| b.is_ascii_alphabetic()))
-                || code.starts_with("hyph_")
-            {
-                continue;
-            }
-            let aff = p.with_extension("aff");
-            if std::io::BufRead::lines(std::io::BufReader::new(match fs::File::open(aff) {
-                Ok(f) => f,
-                Err(_) => continue,
-            }))
-            .take(80)
-            .map_while(Result::ok)
-            .any(|line| {
-                line.trim_start_matches('\u{feff}')
-                    .split_whitespace()
-                    .take(2)
-                    .collect::<Vec<_>>()
-                    .join(" ")
-                    .eq_ignore_ascii_case("SET UTF-8")
-            }) {
-                out.entry(code).or_insert(p);
-            }
-        }
-    }
-    out
+    helion_core::dictionaries::dictionaries("helion-notes")
 }
 fn words_path(code: &str) -> PathBuf {
     glib::user_data_dir()
@@ -289,6 +238,24 @@ fn settings(
     if dict.selected() == gtk::INVALID_LIST_POSITION {
         toggle.set_active(false);
     }
+    // Follow the UI language only while the dictionary follows the previous language.
+    let chooser = dict.downgrade();
+    let old = std::cell::Cell::new(ui.selected());
+    let available = paths.clone();
+    let options = codes.clone();
+    ui.connect_selected_notify(move |ui| {
+        let previous = old.replace(ui.selected());
+        if let (Some(dict), Some((code, _))) =
+            (chooser.upgrade(), LANGUAGES.get(ui.selected() as usize))
+            && options.get(dict.selected() as usize).is_none_or(|current| {
+                current.split('_').next() == LANGUAGES.get(previous as usize).map(|v| v.0)
+            })
+            && let Some(next) = helion_core::dictionaries::resolve(&available, code)
+            && let Some(index) = options.iter().position(|s| s == next)
+        {
+            dict.set_selected(index as u32);
+        }
+    });
     dict.set_sensitive(!codes.is_empty());
     col.append(&dict);
     let status = label(
@@ -339,7 +306,10 @@ fn settings(
             enabled,
             dictionary: code.clone(),
         };
-        if styles.apply().is_err() || icon.as_ref().is_some_and(|i| i.apply().is_err()) || p.save().is_err() {
+        if styles.apply().is_err()
+            || icon.as_ref().is_some_and(|i| i.apply().is_err())
+            || p.save().is_err()
+        {
             status.set_text(tr("No se pudo guardar."));
             return;
         }
@@ -358,11 +328,10 @@ fn settings(
 pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar, appearance: &gtk::DropDown, cloud: &Button) {
     let paths = dictionaries();
     let mut prefs = Preferences::load();
-    if prefs.dictionary == "en_US"
-        && !paths.contains_key("en_US")
-        && let Some(code) = paths.keys().find(|s| s.starts_with("en_") || *s == "en")
+    if let Some(code) = helion_core::dictionaries::resolve(&paths, &prefs.dictionary)
+        .or_else(|| helion_core::dictionaries::resolve(&paths, &prefs.language))
     {
-        prefs.dictionary = code.clone()
+        prefs.dictionary = code.to_owned();
     }
     let state = Rc::new(RefCell::new(
         paths
@@ -514,7 +483,7 @@ pub fn wire(u: &Rc<Ui>, bar: &gtk::HeaderBar, appearance: &gtk::DropDown, cloud:
 #[test]
 fn check_spanish() {
     let paths = dictionaries();
-    let Some(p) = paths.get("es_ES") else { return };
+    let p = paths.get("es_ES").expect("Spanish dictionary");
     let c = Checker::load("es_ES", p).unwrap();
     assert!(c.dict.correct("ortografía"));
     assert!(!c.dict.correct("ortograffa"));
@@ -528,4 +497,26 @@ fn check_spanish() {
         c.mistakes("día \u{fffc} ortograffa https://ejemplo.zz"),
         [(6, 16)]
     );
+}
+
+#[test]
+fn spanish_fallback_and_regional_alias() {
+    let path = helion_core::dictionaries::bundled_spanish().unwrap();
+    let mut pairs = vec![path];
+    if std::env::var_os("HELION_TEST_UBUNTU").is_some() {
+        let paths = dictionaries();
+        let alias = &paths["es_CL"];
+        assert!(alias.is_symlink());
+        assert_eq!(
+            alias.canonicalize().unwrap(),
+            paths["es_ES"].canonicalize().unwrap()
+        );
+        pairs.push(alias.clone());
+    }
+    for path in pairs {
+        let dict = Dictionary::open(&path).unwrap();
+        assert!(dict.correct("ortografía") && dict.correct("pingüino"));
+        assert!(!dict.correct("ortograffa"));
+        assert!(dict.suggest("documnto").iter().any(|s| s == "documento"));
+    }
 }
