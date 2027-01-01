@@ -4,9 +4,15 @@
   <p><strong>Notas · Linux x86_64</strong><br>1.0.0-rc.53 · Rust · GTK 4 · libadwaita</p>
 </div>
 
-**[Descargar · 1.0.0-rc.53](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.53)** · [Changelog](CHANGELOG.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
+**[Descargar · 1.0.0-rc.53](https://github.com/exo273/helion-notes/releases/tag/v1.0.0-rc.53)** · [Changelog](CHANGELOG.md) · [Novedades](https://github.com/exo273/helion-suite/blob/main/docs/WHATS_NEW.es.md) · [Issues](https://github.com/exo273/helion-notes/issues) · Markdown · PDF
 
 <p align="center"><strong>Español</strong> · <a href="README.md">English</a> · <a href="README.fr.md">Français</a> · <a href="README.de.md">Deutsch</a> · <a href="README.it.md">Italiano</a> · <a href="README.pt.md">Português</a> · <a href="README.nl.md">Nederlands</a> · <a href="README.pl.md">Polski</a> · <a href="README.sv.md">Svenska</a> · <a href="README.cs.md">Čeština</a> · <a href="README.ro.md">Română</a> · <a href="README.el.md">Ελληνικά</a> · <a href="README.uk.md">Українська</a> · <a href="README.ru.md">Русский</a></p>
+
+**En main · compila desde el código fuente**
+
+El editor mantiene Insertar, Formato, Estilo e Información en el panel lateral. Elige la cinta para ver los iconos con sus nombres. La CLI permite consultar bibliotecas y exportar notas.
+
+![Helion Notes · Formato y colores junto a la nota de bienvenida](docs/ribbon/notes.es.png)
 
 <p><a href="#instalación">Instalación</a> · <a href="#idiomas-y-ortografía">Idiomas</a> · <a href="#primeros-pasos">Primeros pasos</a> · <a href="#estudio">Estudio</a> · <a href="#nextcloud">Nextcloud</a> · <a href="#chat-y-agentes">Agentes</a> · <a href="#atajos">Atajos</a> · <a href="LEEME.md">Manual</a></p>
 
