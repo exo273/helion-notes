@@ -192,7 +192,7 @@ pub fn build(u: &Rc<Ui>, parent: &Row) -> Row {
                 .hexpand(true)
                 .css_classes(["flat"])
                 .build();
-            helion_core::styles::command(&btn, key);
+            helion_core::styles::named(&btn, key, tr(key));
             tabs.append(&btn);
             let st = stack.clone();
             btn.connect_clicked(move |_| st.set_visible_child_name(name));
