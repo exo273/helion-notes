@@ -1207,7 +1207,9 @@ fn build(app: &adw::Application) {
         });
     }
 }
+mod headless;
 fn main() {
+    helion_core::cli::dispatch("notes", "Library JSON, HTML, TXT. text and HTML/TXT use --index N (one-based, default current page).", headless::run);
     if std::env::args_os()
         .nth(1)
         .is_some_and(|arg| arg == "--version")
