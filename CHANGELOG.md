@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased · GTK ribbon and Helion CLI 1.0 RC1
+## 1.0.0-rc.58 · GTK ribbon and Helion CLI 1.0 RC1
 
 The editor keeps Insert, Format, Style and Info in the side panel. Choose the ribbon for labeled icons. Use the CLI to inspect a library and export individual notes.
 
